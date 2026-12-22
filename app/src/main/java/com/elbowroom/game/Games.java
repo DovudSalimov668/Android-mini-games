@@ -1,0 +1,176 @@
+package com.elbowroom.game;
+
+import com.elbowroom.game.games.*;
+
+/** The catalogue of minigames. */
+public final class Games {
+    private Games() {}
+
+    public static final int COUNT = 50;
+
+    public static final String[] NAME = {
+            "Bumper Blobs",
+            "Slime Trails",
+            "Lighthouse Leap",
+            "Gravity Goons",
+            "Tug of Goo",
+            "Balloon Bluff",
+            "Honk!",
+            "Snack Stack",
+            "Moo Landing",
+            "Tank Tango",
+            "Hot Potato",
+            "Red Light, Green Goose",
+            "Lily Leap",
+            "Gone Fishing",
+            "Orbit Hoppers",
+            "Pogo Painters",
+            "Pong Prison",
+            "Feed the Beast",
+            "Cat and Mice",
+            "Magnet Mutts",
+            "Tick Tock",
+            "Liar Lizard",
+            "Pancake Panic",
+            "Plinko Pals",
+            "Drum Circle",
+            "Plank You",
+            "Chicken Dive",
+            "Dutch Donuts",
+            "Stink Tag",
+            "Magpie Mayhem",
+            "Crumble Floor",
+            "Snow Siege",
+            "Ninja Heist",
+            "Sheep Herd",
+            "Sunny Spot",
+            "Disco Octopus",
+            "Quad Hockey",
+            "Penguin Curling",
+            "Simon Slime",
+            "Odd One Out",
+            "Half Baked",
+            "Perfect Shape",
+            "Spin Cycle",
+            "Wobbly Waiter",
+            "Burger Rush",
+            "Lumber Jam",
+            "Shell Shuffle",
+            "Croc Dentist",
+            "Ink Flood",
+            "Fence Farm",
+    };
+
+    /** One sentence that is enough to start playing. */
+    public static final String[] RULE = {
+            "Hold to wind up, let go to ram. Outlive the others on the ice. Three heats.",
+            "Hold to turn. Every press turns the other way. Do not touch slime. Three heats.",
+            "Press to jump when the beam sweeps past.",
+            "Press to flip gravity. Dodge the spikes on both sides.",
+            "Mash to pull the doughnut home. Press on the glow for triple pull. First to 2.",
+            "Hold to inflate, let go to bank it. Biggest balloon that did not pop wins.",
+            "Press on HONK! and nothing but HONK! Lies cost a point.",
+            "Press to drop each slice. Line them up for the tallest sandwich.",
+            "Hold to fire the jetpack. Soft landings score more. Land as often as you can.",
+            "Your tank spins by itself. Press to shoot, hold to drive.",
+            "Press when the pointer faces a rival to throw the potato. Do not be holding it.",
+            "Hold to run. Freeze when the goose looks back.",
+            "Press to hop forward from log to log. Every crossing is a point.",
+            "Hold to sink the hook, let go to reel in. Gold fish hide deep. Avoid eels.",
+            "Press to leap off your planet. Grab stars, bump flyers to steal theirs.",
+            "You never stop hopping. Press to turn right. Paint the most tiles.",
+            "Your paddle slides by itself. Press to reverse it. Guard your wall.",
+            "Hold to aim the distance, let go to throw. Hit the open mouth.",
+            "Mice: hold to nibble. Cat: press to slam. Everyone gets a turn as the cat.",
+            "Hold to switch on your magnet. Pull in bones, not bombs.",
+            "Press at the exact second. The clock hides halfway.",
+            "Press only when the lizard tells the truth.",
+            "Press to flip when it is golden brown. Not raw, not black.",
+            "Press to drop a ball. Aim for the 10. The buckets keep moving.",
+            "Press when each note hits the ring. Ten in a row earns a bonus.",
+            "Hold to grow a plank, let go to drop it. Reach the next tower exactly.",
+            "Press to open your parachute as LOW as you dare, but above 150 m.",
+            "The price keeps falling. Press to buy. Most donuts wins.",
+            "Drag to run. If you stink, touch somebody before the cloud bursts.",
+            "Drag to fly. Bring treasure to your nest, or rob someone else's.",
+            "Drag to run, lift to jump. The floor falls behind you.",
+            "Drag to run, lift to throw a snowball.",
+            "You are invisible! Drag, follow your footprints, take gems, avoid the light.",
+            "Drag your dog. Sheep run away from it. Push them into your pen.",
+            "Drag to walk, lift to pounce. Be alone in the sunbeam to score.",
+            "Drag to dodge. Do not get hit by the bubbles.",
+            "Your finger is the mallet. Guard your corner, score in the others.",
+            "Drag to aim, lift to slide. Finish close to the middle.",
+            "Listen to the slimes, then repeat their song.",
+            "One of them is different. Tap it first.",
+            "Swipe a line to cut the cookie exactly in half.",
+            "Draw the shape in one stroke, as perfectly as you can.",
+            "Rub in circles to spin. Follow the arrow, it flips.",
+            "The plates are toppling! Slide your finger the way they fall to catch them.",
+            "Tap the layers on the ticket, from the bottom up.",
+            "Tap left or right to chop. Do not stand under a branch.",
+            "Watch the acorn, then tap the right cup. Fast answers score more.",
+            "Take turns pressing teeth: 1, 2, then 3 points. PASS before it bites.",
+            "Take turns. Tap a colour next to your blob to absorb it. Biggest blob wins.",
+            "Take turns drawing fences. Close a field to win it and go again.",
+    };
+
+    /** MiniGame.BTN, STICK, PAD or TURN. */
+    public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3};
+
+    public static MiniGame make(int id) {
+        switch (id) {
+            case 0: return new BumperBlobs();
+            case 1: return new SlimeTrails();
+            case 2: return new LighthouseLeap();
+            case 3: return new GravityGoons();
+            case 4: return new TugOfGoo();
+            case 5: return new BalloonBluff();
+            case 6: return new Honk();
+            case 7: return new SnackStack();
+            case 8: return new MooLanding();
+            case 9: return new TankTango();
+            case 10: return new HotPotato();
+            case 11: return new RedLightGoose();
+            case 12: return new LilyLeap();
+            case 13: return new GoneFishing();
+            case 14: return new OrbitHoppers();
+            case 15: return new PogoPainters();
+            case 16: return new PongPrison();
+            case 17: return new FeedTheBeast();
+            case 18: return new CatAndMice();
+            case 19: return new MagnetMutts();
+            case 20: return new TickTock();
+            case 21: return new LiarLizard();
+            case 22: return new PancakePanic();
+            case 23: return new PlinkoPals();
+            case 24: return new DrumCircle();
+            case 25: return new PlankYou();
+            case 26: return new ChickenDive();
+            case 27: return new DutchDonuts();
+            case 28: return new StinkTag();
+            case 29: return new MagpieMayhem();
+            case 30: return new CrumbleFloor();
+            case 31: return new SnowSiege();
+            case 32: return new NinjaHeist();
+            case 33: return new SheepHerd();
+            case 34: return new SunnySpot();
+            case 35: return new DiscoOctopus();
+            case 36: return new QuadHockey();
+            case 37: return new PenguinCurling();
+            case 38: return new SimonSlime();
+            case 39: return new OddOneOut();
+            case 40: return new HalfBaked();
+            case 41: return new PerfectShape();
+            case 42: return new SpinCycle();
+            case 43: return new WobblyWaiter();
+            case 44: return new BurgerRush();
+            case 45: return new LumberJam();
+            case 46: return new ShellShuffle();
+            case 47: return new CrocDentist();
+            case 48: return new InkFlood();
+            case 49: return new FenceFarm();
+            default: throw new IllegalArgumentException("No game " + id);
+        }
+    }
+}

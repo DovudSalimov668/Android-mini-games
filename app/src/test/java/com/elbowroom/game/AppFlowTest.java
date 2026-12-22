@@ -1,0 +1,206 @@
+package com.elbowroom.game;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowSystemClock;
+
+import java.time.Duration;
+import java.util.Random;
+
+/** Runs the real activity on Android 8.0, 8.1 and 9 at the resolution of an Honor 9 Lite. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {26, 27, 28}, qualifiers = "w720dp-h360dp-land-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class AppFlowTest {
+    private static final int PW = 2160, PH = 1080;
+    /** Finger positions in pixels, one well inside each player's corner or panel. */
+    private static final float[][] THUMB = {{500, 900}, {1500, 200}, {1500, 900}, {500, 200}};
+
+    private ActivityController<MainActivity> app;
+    private GameView view;
+    private Shell shell;
+    private final Bitmap screen = Bitmap.createBitmap(PW / 4, PH / 4, Bitmap.Config.ARGB_8888);
+    private int fingers;
+
+    private void launch(int people, int robots) {
+        RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).edit()
+                .putInt("humans", people).putInt("bots", robots).commit();
+        app = Robolectric.buildActivity(MainActivity.class).setup();
+        view = (GameView) ((ViewGroup) app.get().findViewById(android.R.id.content)).getChildAt(0);
+        view.measure(View.MeasureSpec.makeMeasureSpec(PW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(PH, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, PW, PH);
+        shell = view.shell;
+        fingers = 0;
+    }
+
+    private void frames(int k) {
+        Canvas c = new Canvas(screen);
+        c.scale(0.25f, 0.25f);
+        for (int i = 0; i < k; i++) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+            view.draw(c);
+        }
+    }
+
+    /** Sends one event in which the first `count` thumbs are on the glass and thumb `which` changed. */
+    private void touch(int action, int count, int which, float[][] at) {
+        MotionEvent.PointerProperties[] p = new MotionEvent.PointerProperties[count];
+        MotionEvent.PointerCoords[] q = new MotionEvent.PointerCoords[count];
+        for (int i = 0; i < count; i++) {
+            p[i] = new MotionEvent.PointerProperties();
+            p[i].id = i;
+            p[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+            q[i] = new MotionEvent.PointerCoords();
+            q[i].x = at[i][0];
+            q[i].y = at[i][1];
+            q[i].pressure = 1;
+            q[i].size = 1;
+        }
+        long now = android.os.SystemClock.uptimeMillis();
+        MotionEvent e = MotionEvent.obtain(now, now, action | which << MotionEvent.ACTION_POINTER_INDEX_SHIFT, count, p, q, 0, 0, 1, 1, 0, 0,
+                InputDevice.SOURCE_TOUCHSCREEN, 0);
+        assertTrue(view.dispatchTouchEvent(e));
+        e.recycle();
+    }
+
+    private void allDown(int count) {
+        for (int i = 0; i < count; i++) touch(i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_POINTER_DOWN, i + 1, i, THUMB);
+        fingers = count;
+    }
+
+    private void allUp() {
+        for (int i = fingers - 1; i >= 0; i--) touch(i == 0 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_POINTER_UP, i + 1, i, THUMB);
+        fingers = 0;
+    }
+
+    private void begin(int id, int people) {
+        shell.startSingle(id);
+        frames(30);
+        allDown(people);
+        allUp();
+        assertEquals("everybody is ready", Shell.PLAY, shell.screen);
+        frames(210);
+        assertNotNull(shell.game);
+    }
+
+    @Test
+    public void fillsAnEighteenByNineScreen() {
+        launch(2, 2);
+        frames(5);
+        assertEquals(1440, shell.W, 0.5f);
+        assertEquals(Shell.MENU, shell.screen);
+        assertEquals("Elbow Room", app.get().getString(R.string.app_name));
+    }
+
+    @Test
+    public void fourThumbsWorkAtTheSameTime() {
+        launch(4, 0);
+        begin(6, 4);
+        allDown(4);
+        for (int i = 0; i < 4; i++) assertTrue("player " + (i + 1) + " is pressing", shell.game.held[i]);
+        touch(MotionEvent.ACTION_POINTER_UP, 4, 3, THUMB);
+        fingers = 3;
+        assertFalse(shell.game.held[3]);
+        assertTrue(shell.game.held[0] && shell.game.held[1] && shell.game.held[2]);
+        allUp();
+        for (int i = 0; i < 4; i++) assertFalse(shell.game.held[i]);
+        app.pause().stop().destroy();
+    }
+
+    @Test
+    public void fourSticksSteerIndependently() {
+        launch(4, 0);
+        begin(28, 4);
+        allDown(4);
+        float[][] moved = {{620, 900}, {1500, 60}, {1380, 900}, {500, 320}};
+        touch(MotionEvent.ACTION_MOVE, 4, 0, moved);
+        assertEquals(1, shell.game.sx[0], 0.01f);
+        assertEquals(-1, shell.game.sy[1], 0.01f);
+        assertEquals(-1, shell.game.sx[2], 0.01f);
+        assertEquals(1, shell.game.sy[3], 0.01f);
+        frames(20);
+        allUp();
+        assertEquals(0, shell.game.sx[0], 0);
+        app.pause().stop().destroy();
+    }
+
+    @Test
+    public void everyGameSurvivesFourWildPlayers() {
+        launch(4, 0);
+        frames(3);
+        Random r = new Random(11);
+        for (int id = 0; id < Games.COUNT; id++) {
+            begin(id, 4);
+            for (int k = 0; k < 40 && shell.screen == Shell.PLAY; k++) {
+                float[][] at = new float[4][];
+                for (int i = 0; i < 4; i++) at[i] = new float[]{THUMB[i][0] + r.nextInt(420) - 210, THUMB[i][1] + r.nextInt(240) - 120};
+                if (fingers == 0) allDown(4);
+                touch(MotionEvent.ACTION_MOVE, 4, 0, at);
+                frames(3);
+                if (r.nextInt(3) == 0) allUp();
+            }
+            if (fingers > 0) allUp();
+        }
+        app.pause().stop().destroy();
+    }
+
+    @Test
+    public void leavingTheAppPausesTheGame() {
+        launch(1, 3);
+        begin(0, 1);
+        assertFalse(shell.paused);
+        app.pause();
+        assertTrue(shell.paused);
+        app.resume();
+        float before = shell.game.t;
+        frames(30);
+        assertEquals("time stands still while paused", before, shell.game.t, 0);
+        app.get().onBackPressed();
+        assertFalse(shell.paused);
+        frames(30);
+        assertTrue(shell.game.t > before);
+        assertFalse(app.get().isFinishing());
+    }
+
+    @Test
+    public void aWholePartyReachesThePodium() {
+        launch(1, 3);
+        shell.roundsAt = 0;
+        shell.startParty();
+        for (int guard = 0; guard < 40000 && shell.screen != Shell.PODIUM; guard++) {
+            if (shell.screen == Shell.INTRO || shell.screen == Shell.RESULT) {
+                frames(60);
+                float[][] at = {{shell.screen == Shell.INTRO ? 300 : PW / 2f, 668 * 1.5f}};
+                touch(MotionEvent.ACTION_DOWN, 1, 0, at);
+                touch(MotionEvent.ACTION_UP, 1, 0, at);
+                frames(1);
+            } else shell.frame(1 / 60f);
+        }
+        assertEquals(Shell.PODIUM, shell.screen);
+        assertEquals(4, shell.round - 1);
+        frames(120);
+        app.get().onBackPressed();
+        assertEquals(Shell.MENU, shell.screen);
+        app.get().onBackPressed();
+        assertTrue(app.get().isFinishing());
+    }
+}
