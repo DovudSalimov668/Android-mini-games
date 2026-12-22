@@ -77,6 +77,29 @@ public class LiarLizard extends MiniGame {
         }
     }
 
+    /** Draws the claim around the origin, in a box of about 430 x 260. */
+    void sign(Canvas c) {
+        if (age < 0) {
+            text(c, "...", 0, 0, 90, 0xFFD9C6A0);
+            return;
+        }
+        float s = Math.min(1, age * 9);
+        if (kind == 0) text(c, claim, 0, 0, fit(claim, 96, 420) * s + 1, CC[ink]);
+        else if (kind == 1) {
+            int col = CC[ink];
+            float y = -38;
+            if (shape == 0) dot(c, 0, y, 62 * s, col);
+            else if (shape == 1) obox(c, -56 * s, y - 56 * s, 56 * s, y + 56 * s, 4, col);
+            else if (shape == 2) star(c, 0, y, 72 * s, 0, col);
+            else if (shape == 3) heart(c, 0, y, 62 * s, col);
+            else {
+                float[] p = {0, y - 64 * s, 72 * s, y + 56 * s, -72 * s, y + 56 * s};
+                opoly(c, col, 8, p, 3);
+            }
+            text(c, claim, 0, 76, 58, INK);
+        } else para(c, claim, 0, kind == 2 ? 0 : -26, kind == 2 ? 84 * s + 1 : 54 * s + 1, 430, INK);
+    }
+
     public void draw(Canvas c) {
         bg(c, W, H, 0xFFF29E4C);
         dots(c, W, H, 70, 10, 0xFFEE9440);
@@ -94,24 +117,20 @@ public class LiarLizard extends MiniGame {
         circ(c, cx + 214 + sin(time * 2) * 6, ly - 26, 10, INK);
         circ(c, cx + 256 + sin(time * 2) * 6, ly - 26, 10, INK);
         arc(c, cx + 236, ly + 18, 28, 20, 130, 6, INK);
-        if (age >= 0) {
-            float mid = cy - 36, s = Math.min(1, age * 9);
-            if (kind == 0) text(c, claim, cx, mid, fit(claim, 96, 420) * s + 1, CC[ink]);
-            else if (kind == 1) {
-                int col = CC[ink];
-                float y = cy - 84;
-                if (shape == 0) dot(c, cx, y, 62 * s, col);
-                else if (shape == 1) obox(c, cx - 56 * s, y - 56 * s, cx + 56 * s, y + 56 * s, 4, col);
-                else if (shape == 2) star(c, cx, y, 72 * s, 0, col);
-                else if (shape == 3) heart(c, cx, y, 62 * s, col);
-                else {
-                    float[] p = {cx, y - 64 * s, cx + 72 * s, y + 56 * s, cx - 72 * s, y + 56 * s};
-                    opoly(c, col, 8, p, 3);
-                }
-                text(c, claim, cx, cy + 56, 58, INK);
-            } else para(c, claim, cx, kind == 2 ? mid : mid - 26, kind == 2 ? 84 * s + 1 : 54 * s + 1, 430, INK);
-            box(c, cx - 200, cy + 92, cx - 200 + 400 * (1 - age / life), cy + 102, 5, 0xFFF29E4C);
-        } else text(c, "...", cx, cy - 40, 90, 0xFFD9C6A0);
+        boolean two = twoSided();
+        for (int side = 0; side < (two ? 2 : 1); side++) {
+            c.save();
+            c.translate(cx, cy - 42);
+            if (side == 1) c.rotate(180);
+            if (two) {
+                c.translate(0, 70);
+                c.scale(0.58f, 0.58f);
+            }
+            sign(c);
+            c.restore();
+        }
+        if (two) line(c, cx - 190, cy - 42, cx + 190, cy - 42, 4, 0xFFE8D5AC);
+        if (age >= 0) box(c, cx - 200, cy + 98, cx - 200 + 400 * (1 - age / life), cy + 107, 5, 0xFFF29E4C);
         for (int i = 0; i < n; i++) {
             float x = spawnX(i, 0.76f), y = spawnY(i, 0.55f);
             shadow(c, x, y + 42, 40);

@@ -100,7 +100,7 @@ public class Honk extends MiniGame {
         goose(c, cx - 20, cy + 40, word != null ? 118 : 104, 1, word != null);
         if (word != null) {
             float s = 74 + 20 * Math.max(0, 1 - shown * 8);
-            otext(c, word, cx, ay + 62, s, real ? 0xFFFF5D5D : WHITE);
+            banner(c, word, ay + 62, s, real ? 0xFFFF5D5D : WHITE);
         } else if (rest <= 0) text(c, "... " + round + " / 7 ...", cx, ay + 62, 34, 0xFF9A6A30);
         for (int i = 0; i < n; i++) {
             float x = spawnX(i, 0.72f), y = spawnY(i, 0.5f);

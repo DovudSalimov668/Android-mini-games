@@ -181,7 +181,8 @@ public final class Art {
         for (int i = 2; i < m; i++) was[i] = Math.round((p[i] - p[i & 1]) * res * 4);
         q.reset();
         q.moveTo(0, 0);
-        for (int i = 1; i < count; i++) q.lineTo((p[i * 2] - p[0]) * res, (p[i * 2 + 1] - p[1]) * res);
+        // Built from the rounded numbers, so that a cached outline never depends on who drew it first.
+        for (int i = 1; i < count; i++) q.lineTo(was[i * 2] / 4f, was[i * 2 + 1] / 4f);
         q.close();
         return q;
     }

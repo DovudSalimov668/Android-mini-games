@@ -106,7 +106,7 @@ public class DutchDonuts extends MiniGame {
         float f = price / top;
         obox(c, cx - 200, ay + 78, cx + 200, ay + 98, 10, 0xFF9A3850);
         box(c, cx - 200, ay + 78, cx - 200 + 400 * Math.max(0.03f, f), ay + 98, 10, GOLD);
-        otext(c, wait > 0 ? "LOT " + lot + " OF " + LOTS : Math.round(price) + " coins", cx, ay + 38, 52, WHITE);
+        banner(c, wait > 0 ? "LOT " + lot + " OF " + LOTS : Math.round(price) + " coins", ay + 38, 52, WHITE);
         for (int i = 0; i < n; i++) {
             float x = spawnX(i, 0.72f), y = spawnY(i, 0.5f);
             shadow(c, x, y + 44, 42);

@@ -231,8 +231,7 @@ public final class Shell {
                 go(party ? MENU : GRID);
                 return true;
             case RESULT:
-                if (party) return true;
-                go(GRID);
+                go(party ? MENU : GRID);
                 return true;
             default:
                 save();
@@ -310,8 +309,13 @@ public final class Shell {
         }
     }
 
+    /** With private panels the far players tap along the top edge, so the timer moves between the panels. */
+    private boolean timerInMiddle() {
+        return Games.KIND[gameId] == MiniGame.PAD && humans > 1;
+    }
+
     private boolean overTimer(float x, float y) {
-        return Math.abs(x - W / 2) < 74 && y < 46;
+        return Math.abs(x - W / 2) < 74 && (timerInMiddle() ? Math.abs(y - H / 2) < 27 : y < 46);
     }
 
     /** The human whose corner is closest to the point. */
@@ -783,7 +787,8 @@ public final class Shell {
         if (kind != MiniGame.PAD) for (int i = 0; i < g.n; i++) {
             float cx = corner(i, false, 0), cy = corner(i, true, 0);
             boolean down = g.held[i] && !g.out[i];
-            float r = kind == MiniGame.BTN ? down ? 108 : 118 : 96;
+            boolean go = g.turn() == i && g.overT < 0;
+            float r = kind == MiniGame.BTN ? down ? 108 : 118 : go ? 112 + (float) Math.sin(time * 8) * 6 : 96;
             int col = g.out[i] ? 0xFF6B5B7D : COL[i];
             circ(c, cx, cy, r + 5, INK);
             circ(c, cx, cy, r, down && kind == MiniGame.BTN ? LIGHT[i] : col);
@@ -794,6 +799,14 @@ public final class Shell {
             if (up) c.rotate(180, px, py);
             critter(c, i, px, py, 25, 0, 0, g.out[i] ? DIZZY : CALM);
             c.restore();
+            if (go) {
+                px = corner(i, false, 60);
+                py = corner(i, true, 212);
+                c.save();
+                if (up) c.rotate(180, px, py);
+                otext(c, "GO!", px, py, 46, WHITE);
+                c.restore();
+            }
             px = corner(i, false, 60);
             py = corner(i, true, 152);
             if (g.lives != null) {
@@ -817,12 +830,14 @@ public final class Shell {
         // The timer doubles as the pause button.
         float left = Math.max(0, g.limit - g.t), x = W / 2;
         boolean hurry = left < 6 && g.overT < 0 && (int) (left * 4) % 2 == 0;
-        obox(c, x - 58, -20, x + 58, 38, 16, hurry ? 0xFFFF5D5D : INK);
+        boolean mid = timerInMiddle();
+        float y = mid ? H / 2 : 19;
+        obox(c, x - 58, mid ? y - 19 : -20, x + 58, y + 19, 16, hurry ? 0xFFFF5D5D : INK);
         String s = g.limit >= 99 ? "" : String.valueOf((int) Math.ceil(left));
-        text(c, s, x + 14, 19, 28, WHITE);
+        text(c, s, x + 14, y, 28, WHITE);
         float bx = g.limit >= 99 ? x : x - 26;
-        rect(c, bx - 9, 8, bx - 3, 29, WHITE);
-        rect(c, bx + 3, 8, bx + 9, 29, WHITE);
+        rect(c, bx - 9, y - 11, bx - 3, y + 10, WHITE);
+        rect(c, bx + 3, y - 11, bx + 9, y + 10, WHITE);
         if (g.between() && g.overT < 0) otext(c, "HEAT " + (g.heat + 1) + " OF " + g.heats, W / 2, H / 2, 92, GOLD);
     }
 

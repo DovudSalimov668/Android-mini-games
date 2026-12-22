@@ -67,7 +67,7 @@ public final class Games {
             "Hold to turn. Every press turns the other way. Do not touch slime. Three heats.",
             "Press to jump when the beam sweeps past.",
             "Press to flip gravity. Dodge the spikes on both sides.",
-            "Mash to pull the doughnut home. Press on the glow for triple pull. First to 2.",
+            "Mash to pull the donut home. Press on the glow for triple pull. First to 2.",
             "Hold to inflate, let go to bank it. Biggest balloon that did not pop wins.",
             "Press on HONK! and nothing but HONK! Lies cost a point.",
             "Press to drop each slice. Line them up for the tallest sandwich.",

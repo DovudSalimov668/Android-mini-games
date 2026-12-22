@@ -86,13 +86,18 @@ public class TickTock extends MiniGame {
         boolean hidden = clock > target * 0.5f && show <= 0;
         float a = clock / 12 * 6.283f - 1.571f;
         if (!hidden) line(c, cx, cy, cx + cos(a) * (r - 60), cy + sin(a) * (r - 60), 11, INK);
-        otext(c, "STOP AT " + (int) target + ".00", cx, ay + 34, 46, GOLD);
+        banner(c, "STOP AT " + (int) target + ".00", ay + 34, 46, GOLD);
         if (hidden) {
             for (int k = 0; k < 7; k++) box(c, cx - 150 + k * 43, cy - 90, cx - 107 + k * 43, cy + 90, 18, k % 2 == 0 ? 0xFFE8475F : 0xFFC93A50);
             otext(c, "???", cx, cy, 80, WHITE);
         } else {
-            obox(c, cx - 88, cy + 34, cx + 88, cy + 96, 14, 0xFF2B1B3D);
-            text(c, sec(clock), cx, cy + 65, 44, 0xFF8CFFB0);
+            for (int side = 0; side < (twoSided() ? 2 : 1); side++) {
+                c.save();
+                if (side == 1) c.rotate(180, cx, cy);
+                obox(c, cx - 88, cy + 34, cx + 88, cy + 96, 14, 0xFF2B1B3D);
+                text(c, sec(clock), cx, cy + 65, 44, 0xFF8CFFB0);
+                c.restore();
+            }
         }
         for (int i = 0; i < n; i++) {
             float x = spawnX(i, 0.7f), y = spawnY(i, 0.55f);

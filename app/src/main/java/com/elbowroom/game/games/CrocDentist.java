@@ -27,6 +27,11 @@ public class CrocDentist extends MiniGame {
         idle = 0;
     }
 
+    @Override
+    public int turn() {
+        return cur;
+    }
+
     float tx(int k) { return cx - cos((k + 0.5f) / M * 3.1416f) * aw * 0.37f; }
 
     float ty(int k) { return cy - 66 + sin((k + 0.5f) / M * 3.1416f) * ah * 0.42f; }
@@ -121,7 +126,12 @@ public class CrocDentist extends MiniGame {
         c.restore();
         oval(c, cx, cy - 30, 78, 62, INK);
         oval(c, cx, cy - 30, 73, 57, 0xFFFF7F9E);
-        if (shut <= 0) otext(c, streak > 0 ? "PASS" : "PRESS 1", cx, cy - 30, streak > 0 ? 40 : 30, streak > 0 ? WHITE : 0xFFFFD0DA);
+        if (shut <= 0) {
+            c.save();
+            if (upsideDown(cur)) c.rotate(180, cx, cy - 30);
+            otext(c, streak > 0 ? "PASS" : "PRESS 1", cx, cy - 30, streak > 0 ? 40 : 30, streak > 0 ? WHITE : 0xFFFFD0DA);
+            c.restore();
+        }
         for (int k = 0; k < M; k++) {
             float x = tx(k), y = ty(k);
             if (down[k]) {
@@ -145,7 +155,7 @@ public class CrocDentist extends MiniGame {
             circ(c, cx + s * hw * 0.42f + (cur == 0 || cur == 3 ? -7 : 7), top - 14 + (cur == 0 || cur == 2 ? 7 : -5), 12, INK);
             circ(c, cx + s * 34, top + 14, 7, 0xFF2F7A3A);
         }
-        otext(c, shut > 0 ? "CHOMP!" : NAME[cur] + "'S TURN", cx, ay + (shut > 0 ? 30 : 4) + (shut > 0 ? 80 : 28), shut > 0 ? 90 : 40, shut > 0 ? WHITE : COL[cur]);
+        banner(c, shut > 0 ? "CHOMP!" : NAME[cur] + "'S TURN", ay + (shut > 0 ? 110 : 32), shut > 0 ? 90 : 40, shut > 0 ? WHITE : COL[cur]);
         float bx = spawnX(cur, 0.97f), by = spawnY(cur, 0.62f);
         critter(c, cur, bx, by, 40 + sin(time * 6) * 2, clamp((cx - bx) / 100, -1, 1), 0, shut > 0 ? DIZZY : SCARED);
         if (idle > 2.5f && shut <= 0) arc(c, bx, by, 54, -90, 360 * (1 - idle / 6), 7, WHITE);

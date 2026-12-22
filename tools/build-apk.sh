@@ -27,7 +27,8 @@ aapt package -f -M "$out/AndroidManifest.xml" -S "$main/res" -I "$sdk" -F "$out/
 
 echo "== java"
 find "$main/java" -name '*.java' > "$out/sources"
-javac -nowarn -Xlint:-options --release 8 -cp "$sdk" -d "$out/classes" @"$out/sources"
+# Compiling against Android's own class library catches anything a phone does not have.
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$sdk" -d "$out/classes" @"$out/sources"
 
 echo "== dex"
 dalvik-exchange --dex --min-sdk-version="$min" --output="$out/dex/classes.dex" "$out/classes"

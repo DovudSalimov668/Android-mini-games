@@ -35,6 +35,11 @@ public class InkFlood extends MiniGame {
         cur = ri(n);
     }
 
+    @Override
+    public int turn() {
+        return cur;
+    }
+
     int home(int i) {
         return (i == 0 || i == 3 ? 0 : cols - 1) + (i == 0 || i == 2 ? rows - 1 : 0) * cols;
     }
@@ -158,9 +163,5 @@ public class InkFlood extends MiniGame {
             critter(c, i, gx + (k % cols + 0.5f) * cell, gy + (k / cols + 0.5f) * cell, cell * 0.4f + (pop[i] > 0 ? 8 : 0) + (i == cur ? sin(time * 7) * 3 : 0), 0, 0, pop[i] > 0 ? HAPPY : CALM);
         }
         if (idle > 3) box(c, gx, gy - 24, gx + cols * cell * (1 - idle / 7), gy - 16, 4, COL[cur]);
-        for (int i = 0; i < n; i++) if (i == cur) {
-            float x = cornerX(i) == 0 ? 62 : W - 62, y = cornerY(i) == 0 ? 214 : H - 214;
-            otext(c, "GO!", x, y, 44, COL[i]);
-        }
     }
 }

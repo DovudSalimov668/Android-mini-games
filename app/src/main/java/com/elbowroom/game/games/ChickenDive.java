@@ -124,9 +124,16 @@ public class ChickenDive extends MiniGame {
             if (open[i] < 0 && show <= 0 && v > 100) for (int q = -1; q <= 1; q++) line(c, x + q * 24, y - 60, x + q * 24, y - 100 - q * q * 14, 4, 0x88FFFFFF);
             if (show > 0) otext(c, open[i] < 0 ? "NO CHUTE" : safe(i) ? Math.round(open[i]) + " m" : "TOO LOW", x, y + 104, 30, safe(i) ? WHITE : 0xFFFF8080);
         }
-        obox(c, cx - 120, ay + 2, cx + 120, ay + 62, 14, INK);
         String s = alt > glitch || show > 0 ? Math.round(alt) + " m" : chance(0.5f) ? "?#%! m" : "ERR-0R";
-        text(c, s, cx, ay + 32, 40, alt > glitch ? 0xFF8CFFB0 : 0xFFFF6B6B);
+        for (int side = 0; side < (twoSided() ? 2 : 1); side++) {
+            c.save();
+            // The upright copy moves to the bottom when the top one is turned to face the far side.
+            if (twoSided()) c.rotate(side == 0 ? 180 : 0, cx, cy);
+            float y = twoSided() ? ay + ah - 32 : ay + 32;
+            obox(c, cx - 120, y - 30, cx + 120, y + 30, 14, INK);
+            text(c, s, cx, y, 40, alt > glitch ? 0xFF8CFFB0 : 0xFFFF6B6B);
+            c.restore();
+        }
         if (wait > 0) banner(c, "OPEN ABOVE " + (int) SAFE + " m. DIVE " + round + "/3", cy - 130, 48, GOLD);
     }
 }

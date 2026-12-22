@@ -350,9 +350,31 @@ public abstract class MiniGame {
         return new float[]{v, v, v, v};
     }
 
-    /** Banner across the middle of the arena. */
+    /** True when somebody reads the screen from the far side of the phone. */
+    protected final boolean twoSided() {
+        return upsideDown(1) || upsideDown(3);
+    }
+
+    /**
+     * Words that everybody has to read. With players on both sides of the phone they appear twice,
+     * once facing each side, so that nobody has to read upside down.
+     */
     protected final void banner(Canvas c, String s, float y, float size, int col) {
         size = Art.fit(s, size, aw * 0.9f);
-        Art.otext(c, s, cx, y, size, col);
+        if (!twoSided()) {
+            Art.otext(c, s, cx, y, size, col);
+            return;
+        }
+        for (int side = 0; side < 2; side++) {
+            c.save();
+            if (side == 1) c.rotate(180, cx, cy);
+            Art.otext(c, s, cx, 2 * cy - y, size, col);
+            c.restore();
+        }
+    }
+
+    /** Seat whose turn it is, or -1 when everybody plays at once. */
+    public int turn() {
+        return -1;
     }
 }

@@ -28,6 +28,11 @@ public class FenceFarm extends MiniGame {
         cur = ri(n);
     }
 
+    @Override
+    public int turn() {
+        return cur;
+    }
+
     float ex(int e) { return e < hs ? gx + (e % cols + 0.5f) * cell : gx + (e - hs) % (cols + 1) * cell; }
 
     float ey(int e) { return e < hs ? gy + e / cols * cell : gy + ((e - hs) / (cols + 1) + 0.5f) * cell; }
@@ -139,7 +144,5 @@ public class FenceFarm extends MiniGame {
         }
         for (int a = 0; a <= cols; a++) for (int b = 0; b <= rows; b++) dot(c, gx + a * cell, gy + b * cell, 10, 0xFFE8C48A);
         if (idle > 3) box(c, gx, gy - 44, gx + cols * cell * (1 - idle / 7), gy - 36, 4, COL[cur]);
-        float x = cornerX(cur) == 0 ? 62 : W - 62, y = cornerY(cur) == 0 ? 214 : H - 214;
-        otext(c, "GO!", x, y, 44, COL[cur]);
     }
 }

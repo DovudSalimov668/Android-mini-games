@@ -106,6 +106,76 @@ public class AllGamesTest {
         }
     }
 
+    /** Plays one game with four people of whom only `seat` touches the phone. Returns a fingerprint of what was on screen. */
+    private static String only(int id, int seat, long seed, boolean active) {
+        Shell shell = new Shell(new Shell.Store() {
+            @Override
+            public int get(String key, int fallback) {
+                return key.equals("humans") ? 4 : key.equals("bots") ? 0 : fallback;
+            }
+
+            @Override
+            public void put(String key, int value) {}
+        }, seed);
+        Art.time = 0;
+        Bitmap b = Bitmap.createBitmap(180, 90, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.scale(0.125f, 0.125f);
+        int[] px = new int[180 * 90];
+        StringBuilder seen = new StringBuilder();
+        shell.startSingle(id);
+        for (int k = 0; k < 30; k++) shell.frame(1 / 60f);
+        float[] cornerX = {90, 1350, 1350, 90}, cornerY = {630, 90, 630, 90};
+        for (int i = 0; i < 4; i++) {
+            shell.down(i, cornerX[i], cornerY[i]);
+            shell.up(i, cornerX[i], cornerY[i]);
+        }
+        assertEquals(Shell.PLAY, shell.screen);
+        MiniGame g = shell.game;
+        Random r = new Random(seed);
+        boolean down = false;
+        float x = 0, y = 0;
+        // From frantic to patient: some games reward the one, some the other.
+        int pace = new int[]{7, 40, 120, 250}[(int) (seed % 4)];
+        for (int k = 0; k < 60 * 26 && shell.screen == Shell.PLAY; k++) {
+            if (active && r.nextInt(pace) == 0) {
+                // Anywhere in the player's own quarter of the screen; turn-based boards are shared.
+                boolean board = Games.KIND[id] == MiniGame.TURN;
+                float nx = board ? 150 + r.nextInt(1140) : (seat == 0 || seat == 3 ? 130 : 850) + r.nextInt(480);
+                float ny = board ? 60 + r.nextInt(640) : (seat == 0 || seat == 2 ? 390 : 60) + r.nextInt(280);
+                if (!down) shell.down(5, x = nx, y = ny);
+                else if (r.nextInt(3) == 0) shell.up(5, x, y);
+                else shell.move(5, x = nx, y = ny);
+                down = !down || x == nx;
+                if (r.nextInt(3) == 0 && down) {
+                    shell.up(5, x, y);
+                    down = false;
+                }
+            }
+            shell.frame(1 / 60f);
+            if (k % 150 == 149) {
+                g.draw(c);
+                b.getPixels(px, 0, 180, 0, 0, 180, 90);
+                seen.append(java.util.Arrays.hashCode(px)).append(' ');
+            }
+        }
+        if (Games.KIND[id] != MiniGame.TURN) for (int i = 0; i < 4; i++) {
+            String who = Games.NAME[id] + ": touches of seat " + seat + " seen by seat " + i;
+            if (i != seat || !active) assertEquals(who, 0, g.taps[i]);
+            else if (pace < 50) assertTrue(who, g.taps[i] > 0);
+        }
+        return seen.toString();
+    }
+
+    @Test
+    public void everyThumbControlsItsOwnPlayer() {
+        for (int id = 0; id < Games.COUNT; id++) for (int seat = 0; seat < 4; seat++) {
+            boolean differs = false;
+            for (int seed = 0; seed < 12 && !differs; seed++) differs = !only(id, seat, seed, true).equals(only(id, seat, seed, false));
+            assertTrue(Games.NAME[id] + " ignores player " + (seat + 1), differs);
+        }
+    }
+
     @Test
     public void everyGameDrawsSomething() {
         Bitmap b = Bitmap.createBitmap(480, 240, Bitmap.Config.ARGB_8888);
