@@ -114,7 +114,8 @@ To update later, uninstall the old version first if Android says the signatures 
 
 ## Build it yourself
 
-**Android Studio**: open this folder and press Run.
+**Android Studio**: open this folder and press Run. The Gradle files for this are included but have not been
+tried yet; the APK in `dist/` was made with the script below.
 
 **Without Android Studio**, on Ubuntu or Debian:
 
