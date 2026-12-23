@@ -8,7 +8,7 @@ import com.elbowroom.game.*;
 
 /** Drag to aim, lift to slide a penguin. Only where they stop counts, so shove politely. Your last one is golden: double. */
 public class PenguinCurling extends MiniGame {
-    static final int M = 16, EACH = 4;
+    static final int M = 20, EACH = 5;
     final float[] qx = new float[M], qy = new float[M], qvx = new float[M], qvy = new float[M], rot = new float[M];
     final int[] own = new int[M], left = {EACH, EACH, EACH, EACH};
     final boolean[] on = new boolean[M];
@@ -166,7 +166,7 @@ public class PenguinCurling extends MiniGame {
                 }
                 penguin(c, hx(i), hy(i) + sin(time * 5 + i) * 2, i, sin(time * 3 + i) * 5, left[i] == 1);
             }
-            for (int q = 0; q < left[i]; q++) dot(c, hx(i) - 27 + q * 18, hy(i) + 62, 6, q == 0 ? GOLD : COL[i]);
+            for (int q = 0; q < left[i]; q++) dot(c, hx(i) - 36 + q * 18, hy(i) + 62, 6, q == 0 ? GOLD : COL[i]);
         }
         for (int k = 0; k < used; k++) if (on[k]) {
             penguin(c, qx[k], qy[k], own[k], sin(rot[k] * 0.05f) * 14, gold[k]);

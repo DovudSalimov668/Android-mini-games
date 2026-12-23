@@ -56,7 +56,9 @@ public class GoneFishing extends MiniGame {
             float gap = (bx(i) - fx0[k]) / fv[k];
             if (gap < 0 || gap > 2.4f) continue;
             float need = Math.abs(fy[k] - top - d[i]) / 230;
-            float v = PTS[fk[k]] * 1.4f - Math.abs(gap - need) * 2 - (fk[k] >= 3 ? 4 : 0) + err(i, 1.2f);
+            // Points per second count: deep fish take a while to pull up.
+            float time0 = 0.4f + Math.max(gap, need) + (fy[k] - top) / (fk[k] == 5 ? 150 : fk[k] == 2 ? 250 : 340);
+            float v = (fk[k] == 3 || fk[k] == 4 ? -4 : PTS[fk[k]] * 4 / time0) - Math.abs(gap - need) * 1.6f + err(i, 1.2f);
             if (v > best) {
                 best = v;
                 goal = (fy[k] - top) / depth;

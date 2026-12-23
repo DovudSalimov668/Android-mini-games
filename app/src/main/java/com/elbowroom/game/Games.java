@@ -6,7 +6,7 @@ import com.elbowroom.game.games.*;
 public final class Games {
     private Games() {}
 
-    public static final int COUNT = 50;
+    public static final int COUNT = 64;
 
     public static final String[] NAME = {
             "Bumper Blobs",
@@ -59,6 +59,20 @@ public final class Games {
             "Croc Dentist",
             "Ink Flood",
             "Fence Farm",
+            "Kart-Astrophe",
+            "Cannon Kings",
+            "Pillow Fight",
+            "Rocket Ball",
+            "Dragon Boss",
+            "Sky Hop",
+            "Treasure Dig",
+            "Monster Match",
+            "Gem Swap",
+            "Leaky Pipes",
+            "Thumb Archers",
+            "Volcano Run",
+            "Glass Bridge",
+            "Boom Garden",
     };
 
     /** One sentence that is enough to start playing. */
@@ -113,10 +127,25 @@ public final class Games {
             "Take turns pressing teeth: 1, 2, then 3 points. PASS before it bites.",
             "Take turns. Tap a colour next to your blob to absorb it. Biggest blob wins.",
             "Take turns drawing fences. Close a field to win it and go again.",
+            "Hold to steer to the inside, let go to drift out. Five laps. Catch the arrows, avoid the junk.",
+            "Hold for power, let go to fire. The barrel swings by itself. Last castle standing wins.",
+            "Drag to run, up to jump, lift to swing your pillow. Knock the others out of bed.",
+            "Red cars against blue cars. Drag to drive, lift for a rocket boost. First team to 4.",
+            "You shoot by yourself. Drag to dodge the fire, lift to jump over the shock wave.",
+            "Press to hop onto each crate that slides in. Land in the middle for more.",
+            "Drag to search. The redder you glow, the closer the treasure. Lift to dig.",
+            "Take turns. Turn over two cards and find pairs. A pair lets you go again.",
+            "Swipe to swap two gems. Three in a row pop. Chains score more.",
+            "Tap pipes to turn them. Lead the water from the tap to the barrel.",
+            "The bow swings by itself. Hold to draw, let go to shoot. Not the bombs!",
+            "You climb by yourself. Press to leap to the other wall. Spikes slow you down, lava does not.",
+            "Take turns. Tap the upper or the lower pane. One holds, one breaks. Remember the way!",
+            "Drag to run, lift to drop a bomb. Then hide! Blow up crates to find presents.",
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
-    public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3};
+    public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
+            0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1};
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -125,6 +154,7 @@ public final class Games {
             Sfx.TURKISH, Sfx.LOUNGE, Sfx.CANCAN, Sfx.SAMBA, Sfx.DISCO, Sfx.WESTERN, Sfx.TORNADO, Sfx.WESTERN, Sfx.CANCAN, Sfx.SAMBA,
             Sfx.BOSS, Sfx.SHCHEDRYK, Sfx.GHOST, Sfx.GOOSE, Sfx.LOUNGE, Sfx.DISCO, Sfx.TURKISH, Sfx.SNOWDAY, Sfx.GHOST, Sfx.KOROBEINIKI,
             Sfx.LOUNGE, Sfx.TURKISH, Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.KOROBEINIKI, Sfx.TURKISH, Sfx.MOUNTAIN, Sfx.SURF, Sfx.KOROBEINIKI,
+            Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.BOSS, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH, Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA,
     };
 
     public static MiniGame make(int id) {
@@ -179,6 +209,20 @@ public final class Games {
             case 47: return new CrocDentist();
             case 48: return new InkFlood();
             case 49: return new FenceFarm();
+            case 50: return new KartAstrophe();
+            case 51: return new CannonKings();
+            case 52: return new PillowFight();
+            case 53: return new RocketBall();
+            case 54: return new DragonBoss();
+            case 55: return new SkyHop();
+            case 56: return new TreasureDig();
+            case 57: return new MonsterMatch();
+            case 58: return new GemSwap();
+            case 59: return new LeakyPipes();
+            case 60: return new ThumbArchers();
+            case 61: return new VolcanoRun();
+            case 62: return new GlassBridge();
+            case 63: return new BoomGarden();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

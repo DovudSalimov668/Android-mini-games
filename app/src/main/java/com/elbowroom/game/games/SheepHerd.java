@@ -73,7 +73,7 @@ public class SheepHerd extends MiniGame {
             gx = sxx[b] - dy / l * 105 * s;
             gy = syy[b] + dx / l * 105 * s;
         }
-        if (cool[i] <= 0 && dist(gx, gy, x[i], y[i]) < 30 && chance(sk[i] * 0.5f)) {
+        if (cool[i] <= 0 && l < 330 && dist(gx, gy, x[i], y[i]) < 34 && chance(sk[i] * 0.5f)) {
             btn(i, false);
             btn(i, true);
         }

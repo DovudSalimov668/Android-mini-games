@@ -130,11 +130,25 @@ public class InkFlood extends MiniGame {
         play(g[a + b * cols]);
     }
 
+    /** What the best colour after this one would win. */
+    int later(int i, int col) {
+        int[] keep = own.clone(), kg = g.clone();
+        float[] kw = wet.clone();
+        int kc = cc[i], b = 0;
+        soak(i, col);
+        for (int k = 0; k < 6; k++) if (k != col && !taken(k)) b = Math.max(b, worth(i, k));
+        System.arraycopy(keep, 0, own, 0, own.length);
+        System.arraycopy(kg, 0, g, 0, g.length);
+        System.arraycopy(kw, 0, wet, 0, wet.length);
+        cc[i] = kc;
+        return b;
+    }
+
     int best(int i, float noise) {
         int b = -1;
         float bv = -1;
         for (int k = 0; k < 6; k++) if (!taken(k)) {
-            float v = worth(i, k) + rnd.nextFloat() * noise;
+            float v = worth(i, k) + (noise < 3 ? later(i, k) * 0.75f : 0) + rnd.nextFloat() * noise;
             if (v > bv) {
                 bv = v;
                 b = k;

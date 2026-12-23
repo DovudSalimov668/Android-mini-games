@@ -16,7 +16,7 @@ public class TugOfGoo extends MiniGame {
 
     protected void init() {
         theme = Scene.CANDY;
-        limit = 50;
+        limit = 58;
         creep();
         for (int i = 0; i < n; i++) beat[i] = rr(0, 0.8f);
         x = cx;

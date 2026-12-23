@@ -12,7 +12,7 @@ public class GravityGoons extends MiniGame {
     final int[] g = {1, 1, -1, -1}, purse = new int[4];
     static final int M = 24, C = 30;
     final float[] ox = new float[M], kx = new float[C], ky = new float[C];
-    final int[] os = new int[M], ok = new int[M];
+    final int[] os = new int[M], ok = new int[M], kt = new int[C];
     int last = 1;
     float next, top, bot, scroll, coinIn = 2;
 
@@ -72,6 +72,7 @@ public class GravityGoons extends MiniGame {
             int m = 3 + ri(3), q = 0;
             for (int k = 0; k < C && q < m; k++) if (kx[k] < -100) {
                 kx[k] = W + 50 + q * 44;
+                kt[k] = 0;
                 ky[k] = last > 0 ? top + 30 : bot - 30;
                 q++;
             }
@@ -88,8 +89,9 @@ public class GravityGoons extends MiniGame {
                 if (flying) fx.puff(px(i), y[i] + g[i] * 22, 0x99FFFFFF);
                 v[i] = 0;
             }
-            for (int k = 0; k < C; k++) if (Math.abs(kx[k] - px(i)) < 34 && Math.abs(ky[k] - y[i]) < 40) {
-                kx[k] = -999;
+            for (int k = 0; k < C; k++) if ((kt[k] & 1 << i) == 0 && Math.abs(kx[k] - px(i)) < 34 && Math.abs(ky[k] - y[i]) < 40) {
+                // Everybody may take every coin once, so the one in front has no advantage.
+                kt[k] |= 1 << i;
                 purse[i]++;
                 snd(Sfx.COIN);
                 fx.stars(px(i), y[i], GOLD, 2);
@@ -135,7 +137,9 @@ public class GravityGoons extends MiniGame {
         }
         wall(c, -30, top, false);
         wall(c, bot, H + 30, true);
-        for (int k = 0; k < C; k++) if (kx[k] > -100) {
+        int living = 0;
+        for (int i = 0; i < n; i++) if (!out[i]) living |= 1 << i;
+        for (int k = 0; k < C; k++) if (kx[k] > -100 && (kt[k] & living) != living) {
             float w = Math.abs(cos(time * 5 + k));
             oval(c, kx[k], ky[k], 14 * w + 3, 17, 0xFF9A6A10);
             oval(c, kx[k], ky[k], 12 * w + 1, 14, GOLD);

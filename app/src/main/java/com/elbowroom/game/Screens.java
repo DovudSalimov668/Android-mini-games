@@ -98,8 +98,8 @@ final class Screens {
             float keep = res;
             res = 1;
             Canvas m = new Canvas(plate);
-            Scene.paint(m, theme, s.W, H, 77);
             if (theme == home()) village(m);
+            else Scene.paint(m, theme, s.W, H, 77);
             res = keep;
         }
         image(c, plate, 0, 0, s.W, H);
@@ -115,28 +115,45 @@ final class Screens {
         return s.festive ? Scene.SNOW : s.hour >= 17 || s.hour < 6 ? Scene.DUSK : Scene.MEADOW;
     }
 
+    /** Rolling hills with a little village, under the sky of this hour and season. */
     private void village(Canvas c) {
-        boolean snow = s.festive;
-        float g = 470;
-        if (night()) {
-            bg(c, s.W, H, 0xAA101048, 0x66201060);
-            Random r = new Random(3);
-            for (int k = 0; k < 70; k++) circ(c, r.nextFloat() * s.W, r.nextFloat() * 260, 0.8f + r.nextFloat() * 1.7f, 0xCCFFFFFF);
+        boolean snow = s.festive, night = night(), dusk = !night && s.hour >= 17;
+        float W = s.W, g = 470;
+        bg(c, W, H, night ? 0xFF141A55 : dusk ? 0xFF6A4FB8 : 0xFF3FA2F2, night ? 0xFF6A4FA8 : dusk ? 0xFFFFB68A : 0xFFD8F3FF);
+        Random r = new Random(3);
+        if (night || dusk) for (int k = 0; k < 90; k++) circ(c, r.nextFloat() * W, r.nextFloat() * 330, 0.8f + r.nextFloat() * 1.8f, night ? 0xDDFFFFFF : 0x77FFFFFF);
+        float sx = W * 0.8f, sy = dusk ? 330 : 236;
+        glow(c, sx, sy, night ? 170 : 290, night ? 0x88BFD0FF : dusk ? 0xBBFFD98A : 0xBBFFF6C8);
+        circ(c, sx, sy, night ? 36 : 44, night ? 0xFFF6F2DC : 0xFFFFF3B8);
+        if (night) for (int k = 0; k < 3; k++) circ(c, sx - 12 + k * 13, sy - 9 + k * 37 % 21, 5 + k, 0xFFDAD4B8);
+        int cloud = night ? 0xFF8F86C8 : dusk ? 0xFFFFD9CF : 0xFFFFFFFF;
+        for (int k = 0; k < 6; k++) Scene.cloud(c, W * (0.05f + k * 0.19f), 250 + k * 83 % 90, 0.7f + k % 3 * 0.25f, cloud);
+        int dark = night ? 0xFF1C1A5A : dusk ? 0xFF7A4A8A : 0xFFFFFFFF;
+        float dim = night ? 0.5f : dusk ? 0.22f : 0;
+        Scene.peaks(c, W, 440, 130, mix(snow ? 0xFFA9C2E8 : 0xFF8FB8E0, dark, dim), true, 5);
+        Scene.hills(c, W, 420, 60, mix(snow ? 0xFFDCE9F8 : 0xFF7CC68A, dark, dim), 11);
+        for (int k = 0; k < 9; k++) {
+            float x = W * (k + 0.5f) / 9 + r.nextFloat() * 40;
+            if (Math.abs(x - W / 2) > W * 0.1f) Scene.pine(c, x, 442 + k % 3 * 6, 0.42f, mix(0xFF3F9A6A, dark, dim), snow);
         }
+        Scene.hills(c, W, 462, 44, mix(snow ? 0xFFEDF5FF : 0xFF86D578, dark, dim), 23);
         for (int k = 0; k < 2; k++) {
-            float x = k == 0 ? s.W * 0.09f : s.W * 0.91f;
-            Scene.house(c, x, g - 4, 1.15f, k == 0 ? 0xFFFFD9A0 : 0xFFBFE0FF, k == 0 ? 0xFFE8604F : 0xFF6F7FE0, snow);
-            if (snow) Scene.pine(c, x + (k == 0 ? 120 : -120), g + 14, 1, 0xFF2F8F63, true);
-            else Scene.tree(c, x + (k == 0 ? 120 : -120), g + 14, 1, 0xFF5FBF5A);
+            float x = k == 0 ? W * 0.085f : W * 0.915f;
+            if (snow) Scene.pine(c, x + (k == 0 ? 116 : -116), g + 26, 1, 0xFF2F8F63, true);
+            else Scene.tree(c, x + (k == 0 ? 116 : -116), g + 26, 1, 0xFF5FBF5A);
+            if (night || dusk) glow(c, x, g - 30, 130, 0x99FFD98A);
+            Scene.house(c, x, g + 6, 1.15f, k == 0 ? 0xFFFFD9A0 : 0xFFBFE0FF, k == 0 ? 0xFFE8604F : 0xFF6F7FE0, snow);
         }
-        // the meadow where the players stand
-        for (int k = 0; k < 2; k++) oval(c, s.W / 2, g + 190 + k * 14, s.W * 0.47f, 150, k == 0 ? 0x33103020 : snow ? 0xFFEAF4FF : 0xFF7FD069);
-        oval(c, s.W / 2, g + 196, s.W * 0.44f, 128, snow ? 0xFFFFFFFF : 0xFF96DF78);
-        if (snow) {
-            // a fir with presents
-            float x = s.W * 0.5f;
-            Scene.pine(c, x, g + 34, 1.7f, 0xFF2A8A5C, false);
-        } else for (int k = 0; k < 16; k++) Scene.flower(c, s.W * (0.12f + k * 0.051f), g + 128 + k * 37 % 80, 1, k % 3 == 0 ? WHITE : k % 3 == 1 ? 0xFFFFD23F : 0xFFFF9BD2);
+        // the clearing where the players stand
+        gbox(c, -30, 520, W + 30, H + 40, 0, mix(snow ? 0xFFF6FBFF : 0xFF86D578, dark, dim), mix(snow ? 0xFFC6DAF2 : 0xFF3F9A4C, dark, dim));
+        oval(c, W / 2, 520, W * 0.56f, 56, mix(snow ? 0xFFF6FBFF : 0xFF8FDC80, dark, dim));
+        if (snow) Scene.pine(c, W * 0.5f, g + 34, 1.7f, 0xFF2A8A5C, false);
+        for (int k = 0; k < 20; k++) {
+            float x = r.nextFloat() * W, y = 536 + r.nextFloat() * 160;
+            if (snow) oval(c, x, y, 26, 5, 0x66FFFFFF);
+            else if (k % 2 == 0) Scene.flower(c, x, y, 1.1f, k % 3 == 0 ? WHITE : k % 3 == 1 ? 0xFFFFD23F : 0xFFFF9BD2);
+            else for (int q = -1; q <= 1; q++) line(c, x, y, x + q * 6, y - 13, 3, 0xFF6FC25F);
+        }
     }
 
     private void garland(Canvas c, float y) {
@@ -450,16 +467,16 @@ final class Screens {
         }
         // name plate
         float nw = Math.min(300, split - 90);
-        obox(c, mx - nw / 2, 598, mx + nw / 2, 646, 22, CREAM);
-        text(c, NAME[who], mx - 14, 621, fit(NAME[who], 31, nw - 84), shade(COL[who], 0.45f));
-        Ui.icon(c, Ui.PENCIL, mx + nw / 2 - 28, 622, 12, 0xFF8A74C0);
-        if (ui.tap(mx, 622, nw, 64, Sfx.UI)) s.host.askName(who, NAME[who]);
+        obox(c, mx - nw / 2, 584, mx + nw / 2, 632, 22, CREAM);
+        text(c, NAME[who], mx - 14, 607, fit(NAME[who], 31, nw - 84), shade(COL[who], 0.45f));
+        Ui.icon(c, Ui.PENCIL, mx + nw / 2 - 28, 608, 12, 0xFF8A74C0);
+        if (ui.tap(mx, 608, nw, 56, Sfx.UI)) s.host.askName(who, NAME[who]);
         if (ui.round(c, Ui.BACK, 54, 664, 34, Ui.GREY)) {
             s.save();
             s.go(wardrobeFrom);
             return;
         }
-        if (ui.button(c, "SURPRISE!", Ui.DICE, mx + 26, 680, Math.min(230, split - 160), 56, Ui.PINK)) {
+        if (ui.button(c, "SURPRISE!", Ui.DICE, mx + 26, 671, Math.min(230, split - 160), 58, Ui.PINK)) {
             Look k = Look.of[who];
             for (int tries = 0; tries < 50; tries++) {
                 k = Look.random(s.rnd, Look.HATS, Look.EXTRAS);
@@ -903,7 +920,8 @@ final class Screens {
         oval(c, x, floor, w / 2, ry, shade(col, 0.3f));
         gbox(c, x - w / 2, floor - h, x + w / 2, floor, 0, col, shade(col, 0.3f));
         rect(c, x - w * 0.4f, floor - h, x - w * 0.27f, floor + ry * 0.55f, 0x33FFFFFF);
-        rect(c, x + w * 0.3f, floor - h, x + w / 2, floor, 0x22100820);
+        rect(c, x + w * 0.3f, floor - h, x + w * 0.41f, floor + ry * 0.68f, 0x1E100820);
+        rect(c, x + w * 0.41f, floor - h, x + w / 2, floor + ry * 0.25f, 0x34100820);
         oval(c, x, floor - h, w / 2 + 5, ry + 5, edge(col));
         oval(c, x, floor - h, w / 2, ry, light(col, 0.35f));
         oval(c, x, floor - h, w * 0.36f, ry * 0.68f, light(col, 0.55f));
@@ -980,7 +998,7 @@ final class Screens {
             if (r == 0) glow(c, x, floor - h - 60, 240, alpha(GOLD, 0.6f + 0.2f * sin(time * 5)));
             column(c, x, gap * 0.8f, floor, h, COL[i]);
             if (h > 50) {
-                otext(c, String.valueOf(r + 1), x, floor - h * 0.5f, Math.min(66, h * 0.44f), WHITE);
+                otext(c, String.valueOf(r + 1), x, floor - h * 0.5f + 12, Math.min(66, h * 0.4f), WHITE);
                 String pts = Tr.f("# pts", s.total[i]);
                 otext(c, pts, x, floor - 4, fit(pts, 26, gap * 0.7f), WHITE);
             }

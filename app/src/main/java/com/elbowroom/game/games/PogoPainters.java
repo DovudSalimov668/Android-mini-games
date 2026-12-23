@@ -104,10 +104,30 @@ public class PogoPainters extends MiniGame {
         return v;
     }
 
+    /** Plans of the robots: sides left, steps left on this side, and the size of the rectangle. */
+    final int[] legs = new int[4], leg = new int[4], sideA = new int[4], sideB = new int[4];
+
     protected void bot(int i, float dt) {
         bt[i] -= dt;
         if (bt[i] > 0) return;
         bt[i] = rr(0.12f, 0.5f - sk[i] * 0.35f);
+        if (legs[i] > 0) {
+            // Walking a rectangle: turn at the end of every side.
+            bt[i] = 0;
+            if (leg[i] > 0) return;
+            press(i);
+            legs[i]--;
+            leg[i] = legs[i] % 2 == 0 ? sideA[i] : sideB[i];
+            bt[i] = 0.05f;
+            return;
+        }
+        if (chance(sk[i] * 0.3f) && worth(i, d[i]) > 1 && worth(i, (d[i] + 1) % 4) > 1) {
+            sideA[i] = 4 + ri(2);
+            sideB[i] = 3 + ri(2);
+            legs[i] = 4;
+            leg[i] = sideB[i];
+            return;
+        }
         int a = worth(i, d[i]), b = worth(i, (d[i] + 1) % 4), e = worth(i, (d[i] + 3) % 4);
         if (a < b || a <= 0 || a + 3 < e) press(i);
     }
@@ -118,6 +138,7 @@ public class PogoPainters extends MiniGame {
             hop[i] += dt / 0.2f;
             if (hop[i] < 1) continue;
             hop[i] -= 1;
+            leg[i]--;
             int qx = x[i] + DX[d[i]], qy = y[i] + DY[d[i]];
             if (!in(qx, qy)) {
                 d[i] = (d[i] + 1) % 4;

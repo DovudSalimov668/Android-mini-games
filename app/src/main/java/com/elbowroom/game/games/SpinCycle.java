@@ -98,8 +98,8 @@ public class SpinCycle extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        for (float y = 0; y < 340; y += 48) for (float x = 0; x < 600; x += 48) gbox(c, x + 2, y + 2, x + 46, y + 46, 6, 0xFFDDF2FB, 0xFFBFE2F2);
-        gbox(c, 0, 296, 600, 340, 0, 0xFFB98A5B, 0xFF8A5F38);
+        for (float y = -96; y < 430; y += 48) for (float x = -480; x < 1100; x += 48) gbox(c, x + 2, y + 2, x + 46, y + 46, 6, 0xFFDDF2FB, 0xFFBFE2F2);
+        gbox(c, -500, 296, 1100, 430, 0, 0xFFB98A5B, 0xFF8A5F38);
         oval(c, CX, 326, 196, 16, 0x55302010);
     }
 

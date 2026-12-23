@@ -20,7 +20,7 @@ public class SnowSiege extends MiniGame {
         theme = Scene.SNOW;
         ground = Scene.SNOWY;
         goods = new int[]{FAST, SHIELD, BIG, HEART};
-        hearts(3);
+        hearts(4);
         limit = 62;
         for (int k = 0; k < 6; k++) {
             float a = k * 1.0472f + 0.5f;

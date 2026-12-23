@@ -93,15 +93,15 @@ public class LumberJam extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        gbox(c, 0, 0, 600, 340, 0, 0xFF9FD8FA, 0xFFE4F6FF);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFF9FD8FA, 0xFFE4F6FF);
         glow(c, 540, 46, 90, 0xAAFFF6C0);
         circ(c, 540, 46, 20, 0xFFFFF3B0);
         c.save();
-        c.translate(80, 0);
-        Scene.peaks(c, 540, 300, 130, 0xFF9FB8DC, true, i + 2);
+        c.translate(-500, 0);
+        Scene.peaks(c, 1600, 300, 130, 0xFF9FB8DC, true, i + 2);
         c.restore();
-        for (int k = 0; k < 6; k++) if (k != 2 && k != 3) Scene.pine(c, 130 + k * 90, 304, 0.62f, 0xFF3F8F63, true);
-        gbox(c, 0, 292, 600, 340, 0, 0xFFFFFFFF, 0xFFC8DDF2);
+        for (int k = -6; k < 12; k++) if (k != 2 && k != 3) Scene.pine(c, 130 + k * 90, 304, 0.62f, 0xFF3F8F63, true);
+        gbox(c, -500, 292, 1100, 430, 0, 0xFFFFFFFF, 0xFFC8DDF2);
         for (int s = -1; s <= 1; s += 2) {
             circ(c, MX + s * 196, 150, 32, 0x44203050);
             arrow(c, MX + s * 196, 150, 20, s > 0 ? 0 : 3.1416f, 0x99FFFFFF);

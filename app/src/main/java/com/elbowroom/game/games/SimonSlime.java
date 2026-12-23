@@ -124,8 +124,8 @@ public class SimonSlime extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        gbox(c, 0, 0, 600, 340, 0, 0xFFD9F7E6, 0xFF8FD8C0);
-        for (int k = 0; k < 9; k++) oval(c, 90 + k * 63, 350 - k % 2 * 8, 46, 26, 0xFF6FBF9F);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFFD9F7E6, 0xFF8FD8C0);
+        for (int k = -9; k < 17; k++) oval(c, 90 + k * 63, 350 - k % 2 * 8, 46, 26, 0xFF6FBF9F);
         for (int k = 0; k < 4; k++) {
             oval(c, bx(k), by(k) + 60, 104, 26, 0x33204030);
             oval(c, bx(k), by(k) + 52, 100, 24, 0xFFB79A6A);

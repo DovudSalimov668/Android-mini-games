@@ -8,6 +8,11 @@ public final class Tr {
 
     public static boolean ru;
     static final HashMap<String, String> RU = new HashMap<>();
+
+    static {
+        Ru.fill(RU);
+    }
+
     /** Set by tests: collects English texts that have no translation. */
     static java.util.Set<String> missing;
 
@@ -15,13 +20,7 @@ public final class Tr {
         if (!ru || s == null) return s;
         String r = RU.get(s);
         if (r != null) return r;
-        if (missing != null) for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
-                missing.add(s);
-                break;
-            }
-        }
+        if (missing != null && s.matches("(?s).*[A-Za-z].*") && !s.matches("(?s).*[\u0400-\u04FF].*")) missing.add(s);
         return s;
     }
 

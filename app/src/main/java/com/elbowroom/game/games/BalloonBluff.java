@@ -29,7 +29,7 @@ public class BalloonBluff extends MiniGame {
         for (int i = 0; i < n; i++) {
             st[i] = 0;
             size[i] = 8;
-            want[i] = rr(24, 60) + rnd.nextFloat() * sk[i] * 26;
+            want[i] = clamp(53 + err(i, 27), 14, 90);
             held[i] = false;
         }
     }

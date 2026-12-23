@@ -84,20 +84,20 @@ public class WobblyWaiter extends PadGame {
     @Override
     protected void backdrop(Canvas c, int i) {
         // a street cafe in the evening
-        gbox(c, 0, 0, 600, 340, 0, 0xFFFFB98A, 0xFFFFE6C8);
-        for (int k = 0; k < 6; k++) {
-            float x = 96 + k * 90, h = 120 + k * 53 % 70;
+        gbox(c, -500, -90, 1100, 430, 0, 0xFFFFB98A, 0xFFFFE6C8);
+        for (int k = -6; k < 12; k++) {
+            float x = 96 + k * 90, h = 120 + (k + 6) * 53 % 70;
             gbox(c, x, 290 - h, x + 84, 300, 0, 0xFFD98FA8, 0xFFB56A8C);
-            for (int q = 0; q < 6; q++) box(c, x + 14 + q % 2 * 34, 304 - h + q / 2 * 34, x + 34 + q % 2 * 34, 326 - h + q / 2 * 34, 4, (k + q) % 3 == 0 ? 0xFFB56A8C : 0xFFFFE9A0);
+            for (int q = 0; q < 6; q++) box(c, x + 14 + q % 2 * 34, 304 - h + q / 2 * 34, x + 34 + q % 2 * 34, 326 - h + q / 2 * 34, 4, (k + q + 6) % 3 == 0 ? 0xFFB56A8C : 0xFFFFE9A0);
         }
-        for (int k = 0; k < 13; k++) {
+        for (int k = -15; k < 26; k++) {
             float x = 100 + k * 40, y = 22 + sin(k * 0.8f) * 6;
             line(c, x, y, x + 40, 22 + sin((k + 1) * 0.8f) * 6, 3, 0xFF5A3A55);
             glow(c, x, y + 9, 18, 0xAAFFF0A0);
             circ(c, x, y + 9, 5, k % 2 == 0 ? 0xFFFFF3B0 : 0xFFFF9BB5);
         }
-        gbox(c, 0, 296, 600, 340, 0, 0xFFC98A78, 0xFF8F5560);
-        for (float k = L - 20; k < R + 20; k += 46) line(c, k, 298, k - 14, 340, 3, 0x33401020);
+        gbox(c, -500, 296, 1100, 430, 0, 0xFFC98A78, 0xFF8F5560);
+        for (float k = -500; k < 1100; k += 46) line(c, k, 298, k - 40, 430, 3, 0x33401020);
     }
 
     protected void panel(Canvas c, int i) {

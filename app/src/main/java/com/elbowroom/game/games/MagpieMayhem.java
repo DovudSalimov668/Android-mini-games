@@ -159,7 +159,7 @@ public class MagpieMayhem extends MiniGame {
             opoly(c, 0xFF7FE8FF, 6, p, 5);
         } else if (k == 2) {
             dot(c, px0, py0, 10, GOLD);
-            text(c, "c", px0, py0 - 1, 15, 0xFFB57A10);
+            star(c, px0, py0 - 1, 6, 0, 0xFFB57A10);
         } else star(c, px0, py0, 13, 0, 0xFFFF9BD2);
     }
 

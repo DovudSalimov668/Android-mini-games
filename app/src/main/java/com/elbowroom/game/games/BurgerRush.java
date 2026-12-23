@@ -110,9 +110,9 @@ public class BurgerRush extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        for (float y = 0; y < 230; y += 40) for (float x = (y / 40 % 2) * -40; x < 600; x += 80) gbox(c, x + 2, y + 2, x + 78, y + 38, 5, 0xFFFFF1D0, 0xFFF6DDA8);
-        gbox(c, 0, 204, 600, 340, 0, 0xFFD98A5A, 0xFFA85A38);
-        gbox(c, 0, 200, 600, 214, 0, 0xFFF0B488, 0xFFD98A5A);
+        for (int r = -3; r < 6; r++) for (float y = r * 40, x = -480 - (r & 1) * 40; x < 1100; x += 80) gbox(c, x + 2, y + 2, x + 78, y + 38, 5, 0xFFFFF1D0, 0xFFF6DDA8);
+        gbox(c, -500, 204, 1100, 430, 0, 0xFFD98A5A, 0xFFA85A38);
+        gbox(c, -500, 200, 1100, 214, 0, 0xFFF0B488, 0xFFD98A5A);
         for (int k = 0; k < 5; k++) {
             obox(c, bx(k) - 43, 232, bx(k) + 43, 326, 14, 0xFF8FA0BC);
             gbox(c, bx(k) - 36, 240, bx(k) + 36, 318, 9, 0xFF55637F, 0xFF7F8FAC);

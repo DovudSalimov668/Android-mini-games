@@ -161,8 +161,8 @@ public class HalfBaked extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        gbox(c, 0, 0, 600, 340, 0, 0xFFF6D9B0, 0xFFE0B480);
-        for (int k = 0; k < 7; k++) line(c, 0, 24 + k * 52, 600, 18 + k * 54, 3, 0x33A8683C);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFFF6D9B0, 0xFFE0B480);
+        for (int k = -2; k < 9; k++) line(c, -500, 24 + k * 52, 1100, 18 + k * 54, 3, 0x33A8683C);
         oval(c, MX + 4, MY + 12, 222, 160, 0x44402010);
         oval(c, MX, MY, 222, 158, 0xFFB9C3D6);
         oval(c, MX, MY - 3, 214, 150, 0xFFF4F7FC);

@@ -106,11 +106,11 @@ public class OddOneOut extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        gbox(c, 0, 0, 600, 340, 0, 0xFFCFE2FF, 0xFF9FB8F0);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFFCFE2FF, 0xFF9FB8F0);
         for (int r = 0; r < 2; r++) {
             float y = 146 + r * 158;
-            obox(c, L - 8, y, R + 4, y + 20, 5, 0xFFC98F55);
-            gbox(c, L - 8, y + 20, R + 4, y + 32, 0, 0x55203050, 0x00203050);
+            obox(c, L - 8, y, 1100, y + 20, 5, 0xFFC98F55);
+            gbox(c, L - 8, y + 20, 1100, y + 32, 0, 0x55203050, 0x00203050);
         }
         for (int k = 0; k < 10; k++) glow(c, bx(k), by(k), 56, 0x55FFFFFF);
     }

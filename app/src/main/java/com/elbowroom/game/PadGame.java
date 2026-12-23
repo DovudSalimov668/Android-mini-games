@@ -115,7 +115,7 @@ public abstract class PadGame extends MiniGame {
         return out[i] ? Art.DIZZY : Art.CALM;
     }
 
-    /** Paints the inside of a panel, once. The box is 600 x 340 with the origin at its upper left. */
+    /** Paints the inside of a panel, once. The panel may be wider or taller than the 600 x 340 box, so walls should reach well outside it. */
     protected void backdrop(Canvas c, int i) {}
 
     @Override
@@ -154,6 +154,7 @@ public abstract class PadGame extends MiniGame {
     public final void draw(Canvas c) {
         for (int i = 0; i < n; i++) {
             c.save();
+            c.clipRect(bl[i] + 12, bt2[i] + 12, br[i] - 12, bb[i] - 20);
             enter(c, i);
             float hop = mood(i) == Art.HAPPY ? Math.abs(sin(Art.time * 9)) * 7 : 0;
             Art.shadow(c, 58, 152, 30);

@@ -229,9 +229,9 @@ public class PerfectShape extends PadGame {
     @Override
     protected void backdrop(Canvas c, int i) {
         // a school blackboard
-        gbox(c, 0, 0, 600, 340, 0, 0xFF2F7A62, 0xFF1F5648);
-        for (float gx = L; gx <= R; gx += 40) line(c, gx, 14, gx, 326, 2, 0x22FFFFFF);
-        for (float gy = 20; gy <= 326; gy += 40) line(c, L, gy, R, gy, 2, 0x22FFFFFF);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFF2F7A62, 0xFF1F5648);
+        for (float gx = L - 600; gx <= 1100; gx += 40) line(c, gx, -90, gx, 430, 2, 0x22FFFFFF);
+        for (float gy = -60; gy <= 430; gy += 40) line(c, -500, gy, 1100, gy, 2, 0x22FFFFFF);
         for (int k = 0; k < 5; k++) line(c, 150 + k * 90, 60 + k * 47 % 200, 250 + k * 80, 40 + k * 47 % 200, 26, 0x0CFFFFFF);
     }
 

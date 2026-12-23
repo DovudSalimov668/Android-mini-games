@@ -68,7 +68,8 @@ public class SlimeTrails extends MiniGame {
         }
         obox(c, x0 - s * 0.55f, y0 - s * 0.5f, x0 + s * 0.55f, y0 + s, 4, WHITE);
         obox(c, x0 - s * 0.45f, y0 - s, x0 + s * 0.45f, y0 - s * 0.45f, 3, 0xFFB9C3D6);
-        text(c, "S", x0, y0 + s * 0.25f, s * 1.1f, INK);
+        for (int k = -1; k <= 1; k++) circ(c, x0 + k * s * 0.24f, y0 - s * 0.72f + Math.abs(k) * s * 0.08f, s * 0.08f, INK);
+        box(c, x0 - s * 0.4f, y0 + s * 0.02f, x0 + s * 0.4f, y0 + s * 0.6f, 3, 0xFF5FB4FF);
     }
 
     float speed() {

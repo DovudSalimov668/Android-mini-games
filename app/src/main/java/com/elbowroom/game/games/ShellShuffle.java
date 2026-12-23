@@ -116,12 +116,12 @@ public class ShellShuffle extends PadGame {
 
     @Override
     protected void backdrop(Canvas c, int i) {
-        gbox(c, 0, 0, 600, 340, 0, 0xFF5A2F8F, 0xFF8A4FC0);
-        for (int k = 0; k < 12; k++) gbox(c, 90 + k * 44, 0, 112 + k * 44, 236, 0, 0xFF7A3FB8, 0xFF9F5FE0);
+        gbox(c, -500, -90, 1100, 430, 0, 0xFF5A2F8F, 0xFF8A4FC0);
+        for (int k = -14; k < 23; k++) gbox(c, 90 + k * 44, -90, 112 + k * 44, 236, 0, 0xFF7A3FB8, 0xFF9F5FE0);
         glow(c, MX, 110, 250, 0x66FFF0C0);
-        gbox(c, 0, 224, 600, 262, 0, 0xFF3FA878, 0xFF2F8F63);
-        gbox(c, 0, 262, 600, 276, 0, 0xFFE8C46A, 0xFFB98A2E);
-        gbox(c, 0, 276, 600, 340, 0, 0xFF9A3F5A, 0xFF6A2540);
+        gbox(c, -500, 224, 1100, 262, 0, 0xFF3FA878, 0xFF2F8F63);
+        gbox(c, -500, 262, 1100, 276, 0, 0xFFE8C46A, 0xFFB98A2E);
+        gbox(c, -500, 276, 1100, 430, 0, 0xFF9A3F5A, 0xFF6A2540);
     }
 
     static void acorn(Canvas c, float x, float y) {
