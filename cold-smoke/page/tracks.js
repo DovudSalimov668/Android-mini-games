@@ -1,0 +1,5 @@
+// Lines that others have left in the snow before you: wide turns, side by side, crossing now and then.
+import {chance,mix,sat} from './gl.js';
+export const oldTracks=(W,solid)=>{const r=chance(11),out=[];for(let k=0;k<26;k++){let z=60+r()*3000,end=z+200+r()*900,d=(r()*2-1)*.7,a=.10+r()*.22,l=26+r()*44,ph=r()*6,dep=.030+r()*.030,ski=r()<.4,L=[],R=[];const w=ski?.075:.15;let put=.0;for(;z<Math.min(end,3480);z+=.9){const n=W.lane(z),q=(d+a*Math.sin(z/l*6.283+ph)+.12*Math.sin(z*.011+k))*n.w,s=Math.hypot(1,n.k),x=n.x+q*s,lean=Math.cos(z/l*6.283+ph);put=Math.min(1,put+.05);
+      const y=W.h(x,z);if(solid.at([x,y+.5,z])<1.2||z%470<14){if(L.length>3){out.push(L);if(ski)out.push(R)}L=[];R=[];put=0;continue}const st=put*sat((end-z)/12);if(ski){const o=.13+.05*Math.sin(z*.4);L.push([x-o,z,dep,lean*.4,st,w]);R.push([x+o,z,dep,lean*.4,st,w])}else L.push([x,z,dep*(1+.8*Math.abs(lean)),lean*.8,st,w+.10*Math.abs(Math.sin(z/l*6.283+ph))**6])}
+    if(L.length>3){out.push(L);if(ski)out.push(R)}}return out};
