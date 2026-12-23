@@ -25,20 +25,22 @@ public final class Sfx {
             HAT = 14, BUZZ = 15, CHOMP = 16, SQUEAK = 17, BELL = 18, CRASH = 19, CHOP = 20, N0 = 21, N1 = 22, N2 = 23, N3 = 24, COUNT = 25, GO = 26, FANFARE = 27,
             APPLAUSE = 28, UI = 29, OPEN = 30, JUMP = 31, LAND = 32, ZAP = 33, POWER = 34, CARD = 35, METAL = 36, ARROW = 37, SLIDE = 38, DOOR = 39, BUBBLE = 40, MEOW = 41,
             BAA = 42, BARK = 43, RIBBIT = 44, CAW = 45, BURP = 46, QUACK = 47, CLUCK = 48, WHISTLE = 49, TILL = 50, ROLL = 51, HURRY = 52, GONG = 53, ENGINE = 54, STEP = 55,
-            VOICE = 56;
+            VOICE = 56, SHOT = 60, SHOTGUN = 61, LASER = 62, ROCKET = 63, GROWL = 64, ROAR = 65, HEAL = 66, RELOAD = 67, DRIFT = 68, SLASH = 69, EMP = 70, PUNCH = 71;
     static final String[] FILE = {"tap", "pop", "boing", "coin", "hit", "lose", "win", "tick", "honk", "splash", "whoosh", "boom", "moo", "drum", "hat", "buzz", "chomp",
             "squeak", "bell", "crash", "chop", "note0", "note1", "note2", "note3", "count", "go", "fanfare", "applause", "ui", "open", "jump", "land", "zap", "power", "card",
             "metal", "arrow", "slide", "door", "bubble", "meow", "baa", "bark", "ribbit", "caw", "burp", "quack", "cluck", "whistle", "till", "roll", "hurry", "gong",
-            "engine", "step", "voice0", "voice1", "voice2", "voice3"};
+            "engine", "step", "voice0", "voice1", "voice2", "voice3", "shot", "shotgun", "laser", "rocket", "growl", "roar", "heal",
+            "reload", "drift", "slash", "emp", "punch"};
 
     /** Music, in the order of the settings screen. */
     public static final String[] TRACK = {"elbow_room", "table_tornado", "goose_on_the_loose", "midnight_arcade", "boss_on_the_table", "snow_day", "lounge_lizard", "surf_crab",
-            "ghost_elevator", "disco_octopus", "samba_de_moss", "dust_and_donuts", "korobeiniki", "mountain_king", "can_can", "turkish_march", "shchedryk", "new_year"};
+            "ghost_elevator", "disco_octopus", "samba_de_moss", "dust_and_donuts", "korobeiniki", "mountain_king", "can_can", "turkish_march", "shchedryk", "new_year",
+            "nightfall", "neon_mile", "black_lab", "star_hunters"};
     public static final String[] TRACK_NAME = {"Elbow Room", "Table Tornado", "Goose on the Loose", "Midnight Arcade", "Boss on the Table", "Snow Day", "Lounge Lizard",
             "Surf Crab", "Ghost Elevator", "Disco Octopus", "Samba de Moss", "Dust and Donuts", "Korobeiniki", "Mountain King", "Can-Can", "Turkish March", "Shchedryk",
-            "New Year"};
+            "New Year", "Nightfall", "Neon Mile", "Black Lab", "Star Hunters"};
     public static final int THEME = 0, TORNADO = 1, GOOSE = 2, ARCADE = 3, BOSS = 4, SNOWDAY = 5, LOUNGE = 6, SURF = 7, GHOST = 8, DISCO = 9, SAMBA = 10, WESTERN = 11,
-            KOROBEINIKI = 12, MOUNTAIN = 13, CANCAN = 14, TURKISH = 15, SHCHEDRYK = 16, NEWYEAR = 17;
+            KOROBEINIKI = 12, MOUNTAIN = 13, CANCAN = 14, TURKISH = 15, SHCHEDRYK = 16, NEWYEAR = 17, NIGHT = 18, NEON = 19, LAB = 20, STARS = 21;
 
     /** What the player picked: AUTO lets every game choose its own tune. */
     public static final int AUTO = -1, MINE = 100;
@@ -141,7 +143,7 @@ public final class Sfx {
 
     /** A happy syllable in the voice of player i. */
     public static void voice(int i) {
-        int e = Look.of[i].ears;
+        int e = Look.of[i].animal % 8;
         play(VOICE + e % 4, 0.9f, e >= 4 ? 1.18f : 0.98f + rnd.nextFloat() * 0.05f);
     }
 

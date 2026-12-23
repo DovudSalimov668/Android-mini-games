@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -59,6 +59,10 @@ public final class Shell {
     final int[] crown = new int[Games.COUNT];
     final Host host;
     private static final String[] NAMES = Art.NAME.clone();
+
+    /** Choice and record of every full-size game. */
+    final int[] level = new int[Games.ALL - Games.COUNT], record = new int[Games.ALL - Games.COUNT];
+    boolean newRecord;
 
     // party
     public boolean party;
@@ -107,14 +111,24 @@ public final class Shell {
         Sfx.buzz = h.get("buzz", 1) == 1;
         Sfx.mine.clear();
         for (String s : h.text("songs", "").split("\n")) if (s.length() > 0) Sfx.mine.add(s);
-        int[] first = {new Look(0, 0, 0, 1, h.get("hat0", 6), 0).pack(), new Look(1, 1, 0, 1, h.get("hat1", 4), 0).pack(),
-                new Look(2, 2, 0, 1, h.get("hat2", 1), 0).pack(), new Look(3, 3, 0, 1, h.get("hat3", 5), 0).pack()};
         for (int i = 0; i < 4; i++) {
-            Look.of[i] = Look.unpack(h.get("look" + i, first[i]));
+            Look k = Look.first(i);
+            // Version 2 had round monsters: their colour, hat and accessories move to the new animals.
+            int old = h.get("look" + i, -1);
+            if (old >= 0) {
+                k.color = (old & 15) % Look.PAINT.length;
+                k.hat = (old >> 16 & 31) % Look.HATS;
+                k.extra = (old >> 21 & 15) % Look.EXTRAS;
+            } else k.hat = h.get("hat" + i, k.hat) % Look.HATS;
+            Look.of[i] = Look.unpack(h.get("style" + i, k.pack()));
             Look.apply(i);
             Art.NAME[i] = h.text("name" + i, NAMES[i]);
         }
         for (int i = 0; i < Games.COUNT; i++) crown[i] = h.get("crown" + i, 0);
+        for (int i = 0; i < level.length; i++) {
+            level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, i == 0 || i == 3 || i == 5 ? 1 : 0));
+            record[i] = h.get("record" + i, 0);
+        }
         speak();
         Calendar now = Calendar.getInstance();
         int month = now.get(Calendar.MONTH), day = now.get(Calendar.DAY_OF_MONTH);
@@ -148,7 +162,7 @@ public final class Shell {
         host.put("musicVol", Sfx.musicVol);
         host.put("soundVol", Sfx.soundVol);
         host.put("buzz", Sfx.buzz ? 1 : 0);
-        for (int i = 0; i < 4; i++) host.put("look" + i, Look.of[i].pack());
+        for (int i = 0; i < 4; i++) host.put("style" + i, Look.of[i].pack());
     }
 
     /** Puts on a new look. Two players never share a colour: whoever had it gets the old one. */
@@ -218,6 +232,7 @@ public final class Shell {
         if (screen == PLAY || screen == INTRO) Sfx.tune(Games.TUNE[gameId]);
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
         else if (screen == WARDROBE) Sfx.tune(Sfx.LOUNGE);
+        else if (screen == ARENA) Sfx.tune(Sfx.NEON);
         else if (screen != RESULT) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
     }
 
@@ -269,6 +284,21 @@ public final class Shell {
         intro(id);
     }
 
+    /** Starts a full-size game straight away: its first seconds explain the controls. */
+    public void startBig(int id) {
+        party = false;
+        round = 0;
+        twist = NONE;
+        gameId = id;
+        for (int i = 0; i < 4; i++) total[i] = 0;
+        host.put("level" + (id - Games.COUNT), level[id - Games.COUNT]);
+        play();
+    }
+
+    boolean big() {
+        return gameId >= Games.COUNT;
+    }
+
     void intro(int id) {
         gameId = id;
         twist = NONE;
@@ -305,6 +335,12 @@ public final class Shell {
     void play() {
         demo = null;
         game = Games.make(gameId);
+        if (game instanceof BigGame) {
+            BigGame g = (BigGame) game;
+            g.level = level[gameId - Games.COUNT];
+            g.record = record[gameId - Games.COUNT];
+            g.table = table;
+        }
         game.setup(seats(), humanMask(), W, H, new float[]{0.3f, 0.62f, 0.92f}[brain], rnd.nextLong(), false, table && humans > 1);
         acc = 0;
         countdown = 3.2f;
@@ -327,10 +363,16 @@ public final class Shell {
             tapsAll[i] += game.taps[i];
             if (place[i] == 0) wins[i]++;
             if (place[i] == worst && worst > 0) lasts[i]++;
-            if (place[i] == 0 && isHuman(i) && worst > 0) {
+            if (place[i] == 0 && isHuman(i) && worst > 0 && !big()) {
                 crown[gameId] = i + 1;
                 host.put("crown" + gameId, i + 1);
             }
+        }
+        newRecord = false;
+        if (big()) {
+            int k = gameId - Games.COUNT, v = ((BigGame) game).result();
+            newRecord = v > record[k];
+            if (newRecord) host.put("record" + k, record[k] = v);
         }
         for (int i = n - 1; i >= 0; i--) if (place[i] == 0) Sfx.voice(i);
         Sfx.play(Sfx.WIN);
@@ -357,7 +399,7 @@ public final class Shell {
                 return true;
             case INTRO:
             case RESULT:
-                go(party ? MENU : GRID);
+                go(party ? MENU : big() ? ARENA : GRID);
                 return true;
             case CREDITS:
                 go(SETTINGS);
@@ -439,6 +481,7 @@ public final class Shell {
     // ---------------------------------------------------------------- touch
 
     private void dropTouches() {
+        if (game instanceof BigGame && screen == PLAY) for (int i = 0; i < Ui.P; i++) if (seatOf[i] >= 0) drop(i, seatOf[i]);
         if (game != null) for (int i = 0; i < 4; i++) if (owner[i] >= 0 && screen == PLAY) game.touchUp(i, ui.qx[owner[i]], ui.qy[owner[i]]);
         for (int i = 0; i < 4; i++) owner[i] = -1;
         for (int i = 0; i < Ui.P; i++) {
@@ -453,6 +496,7 @@ public final class Shell {
     }
 
     private boolean overTimer(float x, float y) {
+        if (big()) return Math.abs(x - W / 2) < 46 && (humans > 1 ? Math.abs(y - H / 2) < 30 : y < 56);
         return Math.abs(x - W / 2) < 74 && (timerInMiddle() ? Math.abs(y - H / 2) < 27 : y < 46);
     }
 
@@ -501,6 +545,10 @@ public final class Shell {
             return;
         }
         int kind = Games.KIND[gameId];
+        if (kind == MiniGame.FULL) {
+            grab(id, x, y);
+            return;
+        }
         if (kind == MiniGame.TURN) {
             game.touchTap(x, y);
             return;
@@ -526,6 +574,10 @@ public final class Shell {
         if (MiniGame.dist(x, y, ui.x0[id], ui.y0[id]) > 16) ui.dragged = true;
         int s = seatOf[id];
         if (s < 0 || !playing()) return;
+        if (game instanceof BigGame) {
+            drag(id, x, y);
+            return;
+        }
         if (Games.KIND[gameId] == MiniGame.STICK) {
             float dx = x - ox[id], dy = y - oy[id], l = MiniGame.dist(0, 0, dx, dy), r = 62;
             if (l > r) {
@@ -546,6 +598,10 @@ public final class Shell {
         ui.live[id] = false;
         int s = seatOf[id];
         seatOf[id] = -1;
+        if (s >= 0 && game instanceof BigGame) {
+            if (screen == PLAY) drop(id, s);
+            return;
+        }
         if (s >= 0) {
             owner[s] = -1;
             if (playing()) game.touchUp(s, x, y);
@@ -556,6 +612,56 @@ public final class Shell {
             ui.clickX = x;
             ui.clickY = y;
         }
+    }
+
+    // ---------------------------------------------------------------- stick and buttons of the full-size games
+
+    /** What a finger holds: 0 the stick, 1 button A, 2 button B. */
+    private final int[] role = new int[Ui.P];
+
+    private void grab(int id, float x, float y) {
+        BigGame g = (BigGame) game;
+        int v = g.viewAt(x, y);
+        if (v < 0) return;
+        float lx = g.localX(v, x), ly = g.localY(v, y);
+        int want = lx < g.vw[v] * 0.48f ? 0 : MiniGame.dist(lx, ly, g.buttonX(v, 0), g.buttonY(v, 0)) - 14 <= MiniGame.dist(lx, ly, g.buttonX(v, 1), g.buttonY(v, 1)) ? 1 : 2;
+        for (int k = 0; k < Ui.P; k++) if (k != id && seatOf[k] == g.seat[v] && role[k] == want) drop(k, seatOf[k]);
+        seatOf[id] = g.seat[v];
+        role[id] = want;
+        if (want > 0) g.button(g.seat[v], want - 1, true);
+        else {
+            // The stick appears under the thumb, a little pulled towards its usual place.
+            g.baseX[v] = g.thumbX[v] = lx;
+            g.baseY[v] = g.thumbY[v] = ly;
+        }
+    }
+
+    private void drag(int id, float x, float y) {
+        BigGame g = (BigGame) game;
+        int s = seatOf[id];
+        if (role[id] != 0) return;
+        int v = s;
+        float lx = g.localX(v, x), ly = g.localY(v, y), r = 62 * g.grip(v), dx = lx - g.baseX[v], dy = ly - g.baseY[v], l = MiniGame.dist(0, 0, dx, dy);
+        g.thumbX[v] = lx;
+        g.thumbY[v] = ly;
+        if (l > r) {
+            g.baseX[v] = lx - dx / l * r;
+            g.baseY[v] = ly - dy / l * r;
+            dx = dx / l * r;
+            dy = dy / l * r;
+        }
+        // In a shared picture "right" is the same direction for everybody; in a split one it is the owner's right.
+        float m = g.split || !g.turned[v] ? 1 : -1;
+        g.stick(s, l < 7 ? 0 : dx / r * m, l < 7 ? 0 : dy / r * m);
+    }
+
+    private void drop(int id, int s) {
+        BigGame g = (BigGame) game;
+        seatOf[id] = -1;
+        if (role[id] == 0) {
+            g.thumbX[s] = Float.NaN;
+            g.stick(s, 0, 0);
+        } else g.button(s, role[id] - 1, false);
     }
 
     public void cancel() {

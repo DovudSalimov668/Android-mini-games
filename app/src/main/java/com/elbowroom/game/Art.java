@@ -26,11 +26,11 @@ public final class Art {
     public static final int WHITE = 0xFFFFFFFF;
     public static final int GOLD = 0xFFFFC93C;
     /** Colours of the four players. {@link Look#apply} changes them when somebody picks another colour. */
-    public static final int[] COL = {0xFFFF5A5F, 0xFF2F9BFF, 0xFF3CC46A, 0xFFFFC22E};
+    public static final int[] COL = {0xFFFF4B55, 0xFF2F8BFF, 0xFF34C26A, 0xFFFFC22E};
     public static final int[] DARK = {0xFFC93A48, 0xFF1E6FC4, 0xFF27934B, 0xFFD9930F};
     public static final int[] LIGHT = {0xFFFFC2BD, 0xFFB5DCFF, 0xFFBDEEC9, 0xFFFFE9A8};
     /** Names of the four players, in the language of the game or as typed by the players. */
-    public static final String[] NAME = {"CHILI", "BLOOP", "MOSS", "ZEST"};
+    public static final String[] NAME = {"RUSTY", "SHADOW", "CAPY", "BANDIT"};
 
     public static final int CALM = 0, HAPPY = 1, DIZZY = 2, SCARED = 3, ANGRY = 4, SLEEPY = 5;
 

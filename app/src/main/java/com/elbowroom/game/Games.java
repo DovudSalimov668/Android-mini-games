@@ -6,7 +6,8 @@ import com.elbowroom.game.games.*;
 public final class Games {
     private Games() {}
 
-    public static final int COUNT = 64;
+    /** Party games come first, the full-size games after them. */
+    public static final int COUNT = 64, ALL = 70;
 
     public static final String[] NAME = {
             "Bumper Blobs",
@@ -73,6 +74,12 @@ public final class Games {
             "Volcano Run",
             "Glass Bridge",
             "Boom Garden",
+            "Nightfall",
+            "Neon Grand Prix",
+            "Black Lab",
+            "Zero Zone",
+            "Claw Clash",
+            "Starfall",
     };
 
     /** One sentence that is enough to start playing. */
@@ -141,11 +148,18 @@ public final class Games {
             "You climb by yourself. Press to leap to the other wall. Spikes slow you down, lava does not.",
             "Take turns. Tap the upper or the lower pane. One holds, one breaks. Remember the way!",
             "Drag to run, lift to drop a bomb. Then hide! Blow up crates to find presents.",
+            "Together against the dark. Survive the waves, find weapons, choose upgrades, beat the bosses.",
+            "Eight karts, four tracks, rockets and turbo. Hold DRIFT in the bends to charge a boost.",
+            "First-person duel in an abandoned laboratory. Grab the big guns before the others do.",
+            "Sixteen land, one leaves. Loot houses, stay inside the ring, be the last one standing.",
+            "Every animal fights in its own way. Knock the others off the stage. Three lives each.",
+            "Fly together through five sectors. Power up your ship and take down the giants.",
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
     public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
-            0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1};
+            0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1,
+            4, 4, 4, 4, 4, 4};
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -155,6 +169,17 @@ public final class Games {
             Sfx.BOSS, Sfx.SHCHEDRYK, Sfx.GHOST, Sfx.GOOSE, Sfx.LOUNGE, Sfx.DISCO, Sfx.TURKISH, Sfx.SNOWDAY, Sfx.GHOST, Sfx.KOROBEINIKI,
             Sfx.LOUNGE, Sfx.TURKISH, Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.KOROBEINIKI, Sfx.TURKISH, Sfx.MOUNTAIN, Sfx.SURF, Sfx.KOROBEINIKI,
             Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.BOSS, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH, Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA,
+            Sfx.NIGHT, Sfx.NEON, Sfx.LAB, Sfx.BOSS, Sfx.TORNADO, Sfx.STARS,
+    };
+
+    /** Choices offered before a full-size game: tracks, stages or how hard it is. */
+    public static final String[][] LEVEL = {
+            {"EASY", "NORMAL", "HARD", "INSANE"},
+            {"NEON CITY", "ICE PASS", "LAVA COAST", "SKY RING", "WHOLE CUP"},
+            {"LAB", "REACTOR", "SEWERS"},
+            {"EASY", "NORMAL", "HARD"},
+            {"ROOFTOP", "TEMPLE", "SPACE DOCK", "VOLCANO"},
+            {"EASY", "NORMAL", "HARD"},
     };
 
     public static MiniGame make(int id) {
@@ -223,6 +248,12 @@ public final class Games {
             case 61: return new VolcanoRun();
             case 62: return new GlassBridge();
             case 63: return new BoomGarden();
+            case 64: return new Nightfall();
+            case 65: return new NeonGp();
+            case 66: return new BlackLab();
+            case 67: return new ZeroZone();
+            case 68: return new ClawClash();
+            case 69: return new Starfall();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

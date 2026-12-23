@@ -26,7 +26,7 @@ final class Screens {
     private boolean thumbMade;
     // wardrobe
     int wardrobeFrom = Shell.MENU;
-    int who, part = 4;
+    int who, part;
     private Bitmap sheet;
     private String sheetOf = "";
     private float spin;
@@ -71,6 +71,7 @@ final class Screens {
             case Shell.WARDROBE: wardrobe(c); break;
             case Shell.SETTINGS: settings(c); break;
             case Shell.CREDITS: credits(c); break;
+            case Shell.ARENA: arena(c); break;
             default: podium(c);
         }
         s.fx.draw(c);
@@ -217,13 +218,13 @@ final class Screens {
             c.restore();
             lx += cw;
         }
-        Ui.ribbon(c, Tr.f("# tiny games. One phone. Up to four thumbs.", Games.COUNT), x, 226, 25, 0xFF6A4FD0, W - 300);
+        Ui.ribbon(c, Tr.f("# party games and # big ones. One phone. Up to four players.", Games.COUNT, Games.ALL - Games.COUNT), x, 226, 25, 0xFF6A4FD0, W - 300);
 
-        float bw = Math.min(400, W * 0.34f), sw = Math.min(290, W * 0.25f), off = bw / 2 + sw / 2 + 26;
-        float pulse = 1 + sin(time * 3) * 0.012f;
-        if (ui.button(c, "PLAY A PARTY", Ui.PLAY, x, 628, bw * pulse, 104 * pulse, Ui.PINK)) s.go(Shell.SETUP);
-        else if (ui.button(c, "ALL GAMES", Ui.GRID, x - off, 634, sw, 84, Ui.MINT)) s.go(Shell.GRID);
-        else if (ui.button(c, "WARDROBE", Ui.HANGER, x + off, 634, sw, 84, Ui.VIOLET)) dressing(0, Shell.MENU);
+        float bw = Math.min(330, W * 0.29f), sw = Math.min(236, W * 0.2f), off = bw + sw / 2 + 34, pulse = 1 + sin(time * 3) * 0.012f;
+        if (ui.button(c, "BIG GAMES", Ui.SPARK, x - bw / 2 - 11, 628, bw * pulse, 104 * pulse, 0xFF7A4BFF)) s.go(Shell.ARENA);
+        else if (ui.button(c, "PARTY", Ui.PLAY, x + bw / 2 + 11, 628, bw * pulse, 104 * pulse, Ui.PINK)) s.go(Shell.SETUP);
+        else if (ui.button(c, "ALL GAMES", Ui.GRID, x - off, 636, sw, 80, Ui.MINT)) s.go(Shell.GRID);
+        else if (ui.button(c, "WARDROBE", Ui.HANGER, x + off, 636, sw, 80, Ui.AMBER)) dressing(0, Shell.MENU);
         else if (ui.round(c, Ui.GEAR, W - 62, 62, 36, Ui.BLUE)) s.go(Shell.SETTINGS);
         badge(c, 92, 58, s.crowns() + " / " + Games.COUNT);
     }
@@ -399,31 +400,128 @@ final class Screens {
         }
     }
 
+    // ---------------------------------------------------------------- full-size games
+
+    private int door;
+    private final Bitmap[] poster = new Bitmap[Games.ALL - Games.COUNT];
+    private static final int[] HUE = {0xFF6A4BFF, 0xFFFF3F9A, 0xFF2FD08A, 0xFFFF8A2E, 0xFFE8344F, 0xFF2FA8FF};
+
+    private void arena(Canvas c) {
+        float W = s.W, x = W / 2;
+        int m = poster.length, id = Games.COUNT + door, hue = HUE[door];
+        bg(c, W, H, mix(hue, 0xFF120A24, 0.55f), 0xFF0C0718);
+        rays(c, W * 0.36f, 330, W * 0.8f, time * 4, 0x12FFFFFF);
+        for (int k = 0; k < m; k++) if (poster[k] == null && !thumbMade) {
+            thumbMade = true;
+            poster[k] = s.host.preview(Games.COUNT + k);
+            if (poster[k] == null) poster[k] = bigPicture(Games.COUNT + k, 1440, 0.4f);
+        }
+        if (ui.round(c, Ui.BACK, 54, 46, 32, Ui.GREY)) {
+            s.go(Shell.MENU);
+            return;
+        }
+        // the poster of the chosen game
+        float pw = Math.min(W * 0.56f, 820), ph = pw / 2, pl = 30, pt = 96;
+        glow(c, pl + pw / 2, pt + ph / 2, pw * 0.75f, alpha(hue, 0.5f));
+        box(c, pl - 7, pt - 7, pl + pw + 7, pt + ph + 11, 24, INK);
+        if (poster[door] != null) image(c, poster[door], pl, pt, pl + pw, pt + ph);
+        gbox(c, pl, pt + ph * 0.55f, pl + pw, pt + ph, 0, 0x000C0718, 0xD80C0718);
+        frame(c, pl - 2, pt - 2, pl + pw + 2, pt + ph + 2, 18, 6, light(hue, 0.3f));
+        String nm = Games.NAME[id];
+        title(c, nm, pl + pw / 2, pt + ph - 48, Math.min(62, 62 * (pw - 60) / titleWidth(nm, 62)), WHITE);
+        // what it is and how it goes
+        float rl = pl + pw + 30, rw = W - rl - 26, rx = rl + rw / 2;
+        Ui.panel(c, rl, pt - 4, rl + rw, pt + ph + 4);
+        float y = pt + 34;
+        y += para(c, Games.RULE[id], rx, y, Math.min(21, rw / 21), rw - 40, 0xFFE6D9FF) + 4;
+        String rec = door == 0 ? Tr.f("RECORD: WAVE #", s.record[door]) : door == 5 ? Tr.f("RECORD: SECTOR #", s.record[door]) : Tr.f("RECORD: #", s.record[door]);
+        if (s.record[door] > 0) text(c, rec, rx, y + 4, fit(rec, 21, rw - 40), GOLD);
+        String[] lv = Games.LEVEL[door];
+        float ly = pt + ph - 178, tw = rw - 36;
+        text(c, door == 1 ? "TRACK" : door == 2 || door == 4 ? "PLACE" : "DIFFICULTY", rx, ly - 38, 19, 0xFFBBA6E8);
+        if (lv.length > 4) {
+            // two rows when there are many choices
+            int a = s.level[door];
+            int u = ui.tabs(c, java.util.Arrays.copyOfRange(lv, 0, 2), a < 2 ? a : -1, rl + 18, ly, tw, 42), q = ui.tabs(c, java.util.Arrays.copyOfRange(lv, 2, lv.length), a >= 2 ? a - 2 : -1, rl + 18, ly + 50, tw, 42);
+            if (u >= 0 && (a >= 2 || u != a)) s.level[door] = u;
+            if (q >= 0 && (a < 2 || q != a - 2)) s.level[door] = q + 2;
+        } else s.level[door] = ui.tabs(c, lv, s.level[door], rl + 18, ly + 14, tw, 46);
+        text(c, "PLAYERS", rx, ly + 88, 19, 0xFFBBA6E8);
+        int was = s.humans * 100 + s.bots;
+        float half = tw * 0.48f;
+        Ui.icon(c, Ui.PEOPLE, rl + 32, ly + 122, 13, 0xFFCDB9F5);
+        s.humans = 1 + ui.tabs(c, new String[]{"1", "2", "3", "4"}, s.humans - 1, rl + 54, ly + 122, half - 40, 42);
+        s.fixCounts();
+        int least = s.humans == 1 ? 1 : 0;
+        Ui.icon(c, Ui.ROBOT, rl + 18 + half + 24, ly + 122, 13, 0xFFCDB9F5);
+        if (s.humans < 4) {
+            String[] rb = new String[5 - s.humans - least];
+            for (int k = 0; k < rb.length; k++) rb[k] = String.valueOf(k + least);
+            s.bots = least + ui.tabs(c, rb, Math.min(s.bots, 4 - s.humans) - least, rl + 18 + half + 46, ly + 122, tw - half - 46, 42);
+        } else text(c, "0", rl + 18 + half + 80, ly + 122, 22, 0xFFCBB8E8);
+        s.fixCounts();
+        if (was != s.humans * 100 + s.bots) s.save();
+        // the shelf
+        float cw = (W - 60 - 14 * (m - 1)) / m, ch = cw * 0.5f, cy = 548 + (100 - ch) / 2;
+        for (int k = 0; k < m; k++) {
+            float cx = 30 + cw / 2 + k * (cw + 14), up = k == door ? 7 : 0;
+            box(c, cx - cw / 2 - 5, cy - ch / 2 - 5 - up, cx + cw / 2 + 5, cy + ch / 2 + 9 - up, 15, k == door ? light(HUE[k], 0.35f) : INK);
+            if (poster[k] != null) image(c, poster[k], cx - cw / 2, cy - ch / 2 - up, cx + cw / 2, cy + ch / 2 - up);
+            if (k != door) rect(c, cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2, 0x66100820);
+            otext(c, Games.NAME[Games.COUNT + k], cx, cy + ch / 2 - 13 - up, fit(Games.NAME[Games.COUNT + k], 19, cw - 12), WHITE);
+            if (k != door && ui.tap(cx, cy, cw, ch + 12, Sfx.CARD)) door = k;
+        }
+        for (int i = 0; i < s.seats(); i++) critter(c, i, W - 250 + i * 62, 50, 21, 0, 0, s.isHuman(i) ? HAPPY : CALM);
+        if (ui.button(c, "START", Ui.PLAY, x, 668, Math.min(420, W * 0.4f), 74, mix(hue, WHITE, 0.12f))) {
+            Sfx.play(Sfx.OPEN);
+            s.save();
+            s.startBig(id);
+        }
+    }
+
+    /** A moment from a full-size game played by robots. */
+    static Bitmap bigPicture(int id, float w, float scale) {
+        BigGame g = (BigGame) Games.make(id);
+        g.level = id == Games.COUNT + 1 ? 0 : 1;
+        g.setup(4, null, w, 720, 0.8f, 11 + id, true, false);
+        for (int k = 0; k < g.poster() * 60 && g.overT < 0; k++) g.step(Shell.STEP);
+        float keep = res;
+        Bitmap b = Bitmap.createBitmap(Math.round(w * scale), Math.round(720 * scale), Bitmap.Config.ARGB_8888);
+        Canvas m = new Canvas(b);
+        m.scale(scale, scale);
+        res = Math.max(0.8f, scale);
+        g.render(m);
+        res = keep;
+        return b;
+    }
+
     // ---------------------------------------------------------------- wardrobe
 
-    private static final String[] PART = {"COLOUR", "EARS", "EYES", "PATTERN", "HAT", "EXTRA"};
+    private static final String[] PART = {"ANIMAL", "COLOUR", "FUR", "CLOTHES", "HAT", "EXTRA", "EYES"};
 
     private static int count(int part) {
-        return part == 0 ? Look.PAINT.length : part == 1 ? Look.EARS : part == 2 ? Look.EYES : part == 3 ? Look.SKINS : part == 4 ? Look.HATS : Look.EXTRAS;
+        return new int[]{Look.ANIMALS, Look.PAINT.length, Look.FURS, Look.WEARS, Look.HATS, Look.EXTRAS, Look.EYES}[part];
     }
 
     private static int value(Look k, int part) {
-        return part == 0 ? k.color : part == 1 ? k.ears : part == 2 ? k.eyes : part == 3 ? k.skin : part == 4 ? k.hat : k.extra;
+        return new int[]{k.animal, k.color, k.fur, k.wear, k.hat, k.extra, k.eyes}[part];
     }
 
     private static Look with(Look k, int part, int v) {
         Look q = k.copy();
-        if (part == 0) q.color = v;
-        else if (part == 1) q.ears = v;
-        else if (part == 2) q.eyes = v;
-        else if (part == 3) q.skin = v;
+        if (part == 0) q.animal = v;
+        else if (part == 1) q.color = v;
+        else if (part == 2) q.fur = v;
+        else if (part == 3) q.wear = v;
         else if (part == 4) q.hat = v;
-        else q.extra = v;
+        else if (part == 5) q.extra = v;
+        else q.eyes = v;
         return q;
     }
 
     private static String label(int part, int v) {
-        return part == 0 ? "" : part == 1 ? Look.EARS_NAME[v] : part == 2 ? Look.EYES_NAME[v] : part == 3 ? Look.SKIN_NAME[v] : part == 4 ? Look.HAT_NAME[v] : Look.EXTRA_NAME[v];
+        String[] n = part == 0 ? Look.ANIMAL_NAME : part == 2 ? Look.FUR_NAME : part == 3 ? Look.WEAR_NAME : part == 4 ? Look.HAT_NAME : part == 5 ? Look.EXTRA_NAME : Look.EYES_NAME;
+        return part == 1 ? "" : n[v];
     }
 
     private boolean locked(int part, int v) {
@@ -774,8 +872,9 @@ final class Screens {
         }
         if (s.twist == Shell.FLIP) c.rotate(180, W / 2, H / 2);
         g.render(c);
-        g.fx.draw(c);
+        if (!s.big()) g.fx.draw(c);
         c.restore();
+        if (s.big()) ((BigGame) g).overlay(c, s.countdown > 0 || g.t < 5);
         if (g.fx.flash > 0) rect(c, 0, 0, W, H, alpha(g.fx.flashCol, g.fx.flash * 0.5f));
         if (g.rush && g.overT < 0) frame(c, 4, 4, W - 4, H - 4, 20, 9, alpha(GOLD, 0.4f + 0.35f * sin(time * 9)));
         if (s.twist == Shell.CURTAIN && s.countdown <= 0) {
@@ -823,6 +922,11 @@ final class Screens {
     private void hud(Canvas c, MiniGame g) {
         int kind = Games.KIND[s.gameId];
         float W = s.W;
+        if (s.big()) {
+            float y = s.humans > 1 ? H / 2 : 24;
+            key(c, W / 2, y);
+            return;
+        }
         if (kind != MiniGame.PAD) for (int i = 0; i < g.n; i++) {
             float cx = corner(i, false, 0), cy = corner(i, true, 0);
             boolean down = g.held[i] && !g.out[i], go = g.turn() == i && g.overT < 0;
@@ -883,6 +987,13 @@ final class Screens {
         }
     }
 
+    /** Pause key of the full-size games. */
+    private void key(Canvas c, float x, float y) {
+        circ(c, x, y, 25, INK);
+        circ(c, x, y, 21, 0xFF4A2F8F);
+        Ui.icon(c, Ui.PAUSE, x, y, 11, WHITE);
+    }
+
     private void pauseMenu(Canvas c) {
         float x = s.W / 2;
         rect(c, -80, -80, s.W + 80, H + 80, 0xAA201040);
@@ -897,7 +1008,7 @@ final class Screens {
         if (ui.button(c, s.party ? "SKIP THIS GAME" : "PICK ANOTHER", s.party ? Ui.NEXT : Ui.GRID, x, 502, 430, 70, Ui.AMBER)) {
             s.game = null;
             if (s.party) s.next();
-            else s.go(Shell.GRID);
+            else s.go(s.big() ? Shell.ARENA : Shell.GRID);
             return;
         }
         if (ui.button(c, "QUIT", Ui.HOME, x, 594, 430, 66, Ui.PINK)) {
@@ -929,6 +1040,7 @@ final class Screens {
     private void result(Canvas c) {
         float W = s.W;
         if (s.game != null) {
+            if (s.big()) s.game.draw(c);
             s.game.backdrop(c);
             rect(c, -20, -20, W + 20, H + 20, 0xB0301A60);
         } else scene(c, home());
@@ -937,6 +1049,11 @@ final class Screens {
         float x0 = W / 2, gap = Math.min(250, (W - 240) / n), floor = 520, k = Math.min(1, Math.max(0, s.at - 0.5f) / 0.7f);
         Ui.ribbon(c, Games.NAME[s.gameId], x0, 48, 38, Ui.kindColour(Games.KIND[s.gameId]), W - 160);
         if (s.party) text(c, Tr.f("after round # of #", s.round + 1, s.list.length), x0, 104, 24, CREAM);
+        else if (s.big() && s.game != null) {
+            String sum = ((BigGame) s.game).summary();
+            if (s.newRecord) sum = sum.length() == 0 ? Tr.t("NEW RECORD!") : sum + "   " + Tr.t("NEW RECORD!");
+            otext(c, sum, x0, 106, fit(sum, 28, W - 120), s.newRecord ? GOLD : CREAM);
+        }
         int top = 1;
         for (int i = 0; i < n; i++) top = Math.max(top, s.total[i]);
         int[] order = {0, 3, 2, 1};
@@ -963,6 +1080,11 @@ final class Screens {
             if (ui.button(c, last ? "THE PODIUM" : "NEXT GAME", last ? Ui.CROWN : Ui.PLAY, x0, 666, 360, 72, Ui.MINT)) s.next();
         } else {
             float bw = Math.min(270, W / 4 - 10);
+            if (s.big()) {
+                if (ui.button(c, "AGAIN", Ui.AGAIN, x0 - bw / 2 - 14, 666, bw, 70, Ui.MINT)) s.startBig(s.gameId);
+                else if (ui.button(c, "BIG GAMES", Ui.SPARK, x0 + bw / 2 + 14, 666, bw, 70, Ui.VIOLET)) s.go(Shell.ARENA);
+                return;
+            }
             if (ui.button(c, "AGAIN", Ui.AGAIN, x0 - bw - 22, 666, bw, 70, Ui.MINT)) s.startSingle(s.gameId);
             else if (ui.button(c, "RANDOM", Ui.DICE, x0, 666, bw, 70, Ui.AMBER)) s.startSingle(s.rnd.nextInt(Games.COUNT));
             else if (ui.button(c, "ALL GAMES", Ui.GRID, x0 + bw + 22, 666, bw, 70, Ui.BLUE)) s.go(Shell.GRID);

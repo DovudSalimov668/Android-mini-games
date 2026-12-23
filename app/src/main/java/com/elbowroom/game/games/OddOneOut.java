@@ -35,11 +35,12 @@ public class OddOneOut extends PadGame {
         kind = ri(8);
         if (kind == 0) other.color = (base.color + 2 + ri(Look.PAINT.length - 4)) % Look.PAINT.length;
         if (kind == 3) other.hat = 1 + (base.hat + ri(Look.HATS - 2)) % (Look.HATS - 1);
-        if (kind == 4) other.ears = (base.ears + 1 + ri(Look.EARS - 1)) % Look.EARS;
+        if (kind == 4) other.animal = (base.animal + 1 + ri(Look.ANIMALS - 1)) % Look.ANIMALS;
         if (kind == 5) other.extra = (base.extra + 1 + ri(Look.EXTRAS - 1)) % Look.EXTRAS;
-        if (kind == 6) other.skin = (base.skin + 1 + ri(Look.SKINS - 1)) % Look.SKINS;
+        if (kind == 6) other.wear = (base.wear + 1 + ri(Look.WEARS - 1)) % Look.WEARS;
         // Dark glasses would hide which way everybody looks.
         if (kind == 2 || kind == 1) base.eyes = other.eyes = base.extra = other.extra = 0;
+        if (base.hat == 26) base.hat = other.hat = 22;
         float a = rr(0, 6.28f);
         lkx = cos(a);
         lky = sin(a);

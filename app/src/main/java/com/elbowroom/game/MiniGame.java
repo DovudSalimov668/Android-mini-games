@@ -20,6 +20,8 @@ public abstract class MiniGame {
     public static final int PAD = 2;
     /** Players take turns on one shared board. */
     public static final int TURN = 3;
+    /** A full-size game with a stick and two buttons, see {@link BigGame}. */
+    public static final int FULL = 4;
 
     public int n = 4;
     public boolean[] human = new boolean[4];
@@ -454,7 +456,7 @@ public abstract class MiniGame {
     private static final Bitmap[] PLATE = new Bitmap[2];
     private static final MiniGame[] USER = new MiniGame[2];
     private static int turnPlate;
-    private static final RectF FULL = new RectF();
+    private static final RectF WHOLE = new RectF();
     private static final Paint COPY = new Paint(Paint.FILTER_BITMAP_FLAG);
     private int plate = -1;
 
@@ -467,6 +469,8 @@ public abstract class MiniGame {
 
     /** Draws only what stands around the game; the result screen uses it too. */
     public final void backdrop(Canvas c) {
+        // Full-size games paint their own world.
+        if (this instanceof BigGame) return;
         if (plate < 0 || USER[plate] != this) {
             plate = turnPlate = 1 - turnPlate;
             USER[plate] = this;
@@ -482,8 +486,8 @@ public abstract class MiniGame {
             Art.vignette(m, W, H);
             Art.res = keep;
         }
-        FULL.set(-EDGE, -EDGE, W + EDGE, H + EDGE);
-        c.drawBitmap(PLATE[plate], null, FULL, COPY);
+        WHOLE.set(-EDGE, -EDGE, W + EDGE, H + EDGE);
+        c.drawBitmap(PLATE[plate], null, WHOLE, COPY);
         if (theme >= 0) Scene.air(c, theme, W, H);
     }
 

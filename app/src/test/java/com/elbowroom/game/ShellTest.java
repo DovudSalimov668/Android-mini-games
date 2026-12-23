@@ -37,10 +37,10 @@ public class ShellTest {
         FakeHost phone = FakeHost.with(2, 2);
         Shell s = new Shell(phone, 1);
         for (int hat = 0; hat < Look.HATS; hat++) for (int extra = 0; extra < Look.EXTRAS; extra++) {
-            Look k = new Look(hat % Look.PAINT.length, hat % Look.EARS, extra % Look.EYES, extra % Look.SKINS, hat, extra);
+            Look k = new Look(hat % Look.PAINT.length, hat % Look.ANIMALS, extra % Look.EYES, extra % Look.FURS, hat, extra, extra % Look.WEARS);
             assertEquals(k.pack(), Look.unpack(k.pack()).pack());
         }
-        s.dress(2, new Look(12, 7, 6, 8, 21, 12));
+        s.dress(2, new Look(12, 15, 6, 7, 21, 12, 11));
         new Shell(phone, 2);
         assertEquals(21, Look.of[2].hat);
         assertEquals(12, Look.of[2].extra);
