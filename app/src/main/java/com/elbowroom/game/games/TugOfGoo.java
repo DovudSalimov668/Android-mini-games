@@ -11,8 +11,11 @@ public class TugOfGoo extends MiniGame {
     float x, y, vx, vy, reset, round;
     final float[] beat = new float[4], kick = new float[4], mx = new float[4], my = new float[4];
     int won = -1;
+    /** Glowing hits in a row. */
+    final int[] streak = new int[4];
 
     protected void init() {
+        theme = Scene.CANDY;
         limit = 50;
         creep();
         for (int i = 0; i < n; i++) beat[i] = rr(0, 0.8f);
@@ -35,9 +38,11 @@ public class TugOfGoo extends MiniGame {
 
     protected void press(int i) {
         if (reset > 0) return;
-        float d = Math.max(1, dist(x, y, mx[i], my[i])), p = (hot(i) ? 105 : 34) * (1.5f - Math.min(1, d / 700));
+        float d = Math.max(1, dist(x, y, mx[i], my[i])), p = (hot(i) ? 88 + Math.min(4, streak[i]) * 16 : 34) * (1.5f - Math.min(1, d / 700));
         vx += (mx[i] - x) / d * p;
         vy += (my[i] - y) / d * p;
+        streak[i] = hot(i) ? streak[i] + 1 : 0;
+        if (streak[i] > 0 && streak[i] % 4 == 0) fx.say(mx[i], my[i] - 84, "ON FIRE!", 26, GOLD);
         kick[i] = hot(i) ? 1 : 0.5f;
         snd(hot(i) ? Sfx.BOING : Sfx.TAP);
         if (hot(i)) fx.puff(mx[i], my[i], LIGHT[i]);
@@ -79,6 +84,7 @@ public class TugOfGoo extends MiniGame {
             won = i;
             reset = 1.3f;
             snd(Sfx.CHOMP);
+            for (int k = 0; k < n; k++) streak[k] = 0;
             gain(i, 1, mx[i], my[i] - 60);
             fx.burst(x, y, 0xFFFF9BD2, 24, 420);
             fx.shake = 12;
@@ -87,30 +93,41 @@ public class TugOfGoo extends MiniGame {
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFFFFB3C7);
-        stripes(c, W, H, 60, 0, 0xFFFFA3BA);
-        circ(c, cx, cy, 150, 0x33FFFFFF);
+        glow(c, cx, cy, 230, 0x77FFFFFF);
+        ring(c, cx, cy, 128, 7, 0x88FFFFFF);
         for (int i = 0; i < n; i++) {
             if (won < 0) {
-                float w = 20 - 9 * clamp(dist(x, y, mx[i], my[i]) / 700, 0, 1);
-                line(c, mx[i], my[i], x, y, w + 8, INK);
-                line(c, mx[i], my[i], x, y, w, COL[i]);
+                float w = 22 - 9 * clamp(dist(x, y, mx[i], my[i]) / 700, 0, 1), sag = 22 * (1 - kick[i]) * clamp(dist(x, y, mx[i], my[i]) / 400, 0, 1);
+                float qx = (mx[i] + x) / 2, qy = (my[i] + y) / 2 + sag;
+                for (int k = 0; k < 3; k++) {
+                    int col = k == 0 ? edge(COL[i]) : k == 1 ? COL[i] : light(COL[i], 0.5f);
+                    float ww = k == 0 ? w + 7 : k == 1 ? w : w * 0.28f, o = k == 2 ? -w * 0.22f : 0;
+                    line(c, mx[i], my[i] + o, qx, qy + o, ww, col);
+                    line(c, qx, qy + o, x, y + o, ww, col);
+                }
                 float k = beat[i] * 1.4f % 1;
-                circ(c, x + (mx[i] - x) * k, y + (my[i] - y) * k, 7, LIGHT[i]);
+                circ(c, k < 0.5f ? x + (qx - x) * k * 2 : qx + (mx[i] - qx) * (k * 2 - 1), k < 0.5f ? y + (qy - y) * k * 2 : qy + (my[i] - qy) * (k * 2 - 1), 8, LIGHT[i]);
             }
-            ring(c, mx[i], my[i], 58 + kick[i] * 16, hot(i) ? 14 : 5, hot(i) ? WHITE : alpha(INK, 0.35f));
-            critter(c, i, mx[i], my[i], 44 + kick[i] * 8, clamp((x - mx[i]) / 100, -1, 1), clamp((y - my[i]) / 100, -1, 1), won == i ? HAPPY : won >= 0 ? DIZZY : kick[i] > 0 ? ANGRY : CALM);
+            if (hot(i)) glow(c, mx[i], my[i], 120, 0xAAFFFFFF);
+            ring(c, mx[i], my[i], 62 + kick[i] * 16, hot(i) ? 14 : 5, hot(i) ? WHITE : alpha(INK, 0.35f));
+            if (streak[i] >= 3) for (int k = 0; k < 5; k++) glow(c, mx[i] + (k - 2) * 18, my[i] - 48 - 16 * Math.abs(sin(time * 9 + k)), 34, 0xBBFF9A2E);
+            shadow(c, mx[i], my[i] + 44, 46);
+            critter(c, i, mx[i], my[i], 44 + kick[i] * 6, clamp((x - mx[i]) / 100, -1, 1), clamp((y - my[i]) / 100, -1, 1), won == i ? HAPPY : won >= 0 ? DIZZY : kick[i] > 0 ? ANGRY : CALM,
+                    1 + kick[i] * 0.12f, 1 - kick[i] * 0.12f, (mx[i] < cx ? -1 : 1) * kick[i] * 12);
         }
         if (won < 0) {
-            circ(c, x, y, 47, INK);
-            circ(c, x, y, 43, 0xFFE2A25B);
-            circ(c, x, y, 37, 0xFFFF6FB0);
-            for (int k = 0; k < 9; k++) {
-                float a = k * 0.7f + x * 0.01f;
-                line(c, x + cos(a) * 26, y + sin(a) * 26, x + cos(a) * 26 + sin(a * 3) * 6, y + sin(a) * 26 + cos(a * 3) * 6, 5, k % 3 == 0 ? WHITE : k % 3 == 1 ? GOLD : 0xFF4FC3F7);
+            shadow(c, x, y + 44, 52);
+            circ(c, x, y, 50, edge(0xFFE2A25B));
+            gcirc(c, x, y, 46, 0xFFF0BE7A, 0xFFB9763A);
+            for (int k = 0; k < 10; k++) circ(c, x + cos(k * 0.628f) * 33, y + sin(k * 0.628f) * 33, 11, 0xFFFF6FB0);
+            ring(c, x, y, 29, 20, 0xFFFF6FB0);
+            lit(c, x, y, 46, 46);
+            for (int k = 0; k < 11; k++) {
+                float a = k * 0.571f + x * 0.01f;
+                line(c, x + cos(a) * 30, y + sin(a) * 30, x + cos(a) * 30 + sin(a * 3) * 7, y + sin(a) * 30 + cos(a * 3) * 7, 5, k % 3 == 0 ? WHITE : k % 3 == 1 ? GOLD : 0xFF4FC3F7);
             }
-            circ(c, x, y, 17, INK);
-            circ(c, x, y, 13, 0xFFFFB3C7);
+            circ(c, x, y, 17, edge(0xFFE2A25B));
+            circ(c, x, y + 2, 13, 0xFFFFA9C8);
         }
     }
 }

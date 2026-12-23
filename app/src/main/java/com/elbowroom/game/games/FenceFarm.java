@@ -14,8 +14,10 @@ public class FenceFarm extends MiniGame {
     int[] f, box0;
     final float[] age = new float[60];
     int hs;
+    float[] grown;
 
     protected void init() {
+        theme = Scene.MEADOW;
         limit = 180;
         if (n == 2) cols = 4;
         cell = Math.min((aw - 50) / cols, (ah - 60) / rows);
@@ -24,6 +26,7 @@ public class FenceFarm extends MiniGame {
         hs = cols * (rows + 1);
         f = new int[hs + (cols + 1) * rows];
         box0 = new int[cols * rows];
+        grown = new float[cols * rows];
         gold = ri(box0.length);
         cur = ri(n);
     }
@@ -61,11 +64,14 @@ public class FenceFarm extends MiniGame {
                 float x = gx + (b % cols + 0.5f) * cell, y = gy + (b / cols + 0.5f) * cell;
                 gain(cur, b == gold ? 3 : 1, x, y - 30);
                 fx.burst(x, y, COL[cur], 18, 320);
+                grown[b] = 1;
+                if (b == gold) fx.party(x, y, 24);
                 again = true;
             }
             if (box0[b] == 0) left++;
         }
-        snd(again ? Sfx.BELL : Sfx.TAP);
+        snd(again ? Sfx.BELL : Sfx.CHOP);
+        if (again) snd(Sfx.VOICE + cur);
         if (!again) cur = (cur + 1) % n;
         think = rr(0.4f, 0.85f);
         idle = 0;
@@ -109,40 +115,85 @@ public class FenceFarm extends MiniGame {
 
     protected void update(float dt) {
         idle += dt;
+        for (int b = 0; b < grown.length; b++) if (grown[b] > 0) grown[b] -= dt * 2.5f;
         if (idle > 7) build(choose(0.5f));
     }
 
-    public void draw(Canvas c) {
-        bg(c, W, H, mix(COL[cur], 0xFF3A5A2A, 0.6f));
-        obox(c, gx - 26, gy - 26, gx + cols * cell + 26, gy + rows * cell + 26, 26, 0xFF9ACB62);
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        Scene.floor(c, Scene.DIRT, gx - 34, gy - 34, gx + cols * cell + 34, gy + rows * cell + 30, 30, 15, 6);
         for (int b = 0; b < box0.length; b++) {
-            float x = gx + (b % cols + 0.5f) * cell, y = gy + (b / cols + 0.5f) * cell, h = cell / 2 - 6;
-            box(c, x - h, y - h, x + h, y + h, 14, box0[b] > 0 ? COL[box0[b] - 1] : 0xFFB6DB82);
-            if (box0[b] > 0) {
-                for (int k = 0; k < 4; k++) line(c, x - h + 14, y - h + 22 + k * (h * 2 - 40) / 3, x + h - 14, y - h + 22 + k * (h * 2 - 40) / 3, 7, DARK[box0[b] - 1]);
-                critter(c, box0[b] - 1, x, y + 4, Math.min(34, cell * 0.24f), 0, 0, HAPPY);
+            float x = gx + (b % cols + 0.5f) * cell, y = gy + (b / cols + 0.5f) * cell, h = cell / 2 - 9;
+            gbox(c, x - h, y - h, x + h, y + h, 16, 0xFFA8DC7C, 0xFF86C462);
+            java.util.Random r = new java.util.Random(b);
+            for (int k = 0; k < 7; k++) {
+                float qx = x - h + 14 + r.nextFloat() * (h * 2 - 28), qy = y - h + 18 + r.nextFloat() * (h * 2 - 30);
+                if (k == 0) Scene.flower(c, qx, qy, 0.9f, r.nextBoolean() ? WHITE : 0xFFFF9BD2);
+                else for (int s = -1; s <= 1; s++) line(c, qx, qy, qx + s * 4, qy - 9, 2.6f, 0xFF6FB052);
             }
-            if (b == gold) {
-                float r = box0[b] > 0 ? 14 : 24, yy = box0[b] > 0 ? y - h + 20 : y;
-                float xx = box0[b] > 0 ? x + h - 22 : x;
-                oval(c, xx, yy, r * 1.25f + 4, r + 4, INK);
-                oval(c, xx, yy, r * 1.25f, r, 0xFFFF9A2E);
-                oval(c, xx, yy, r * 0.5f, r, 0xFFFFB84F);
-                line(c, xx, yy - r, xx + 4, yy - r - 9, 6, 0xFF3F8F43);
+        }
+    }
+
+    void pumpkin(Canvas c, float x, float y, float r) {
+        shadow(c, x, y + r, r * 1.4f);
+        glow(c, x, y, r * 2.4f, 0xAAFFE27A);
+        for (int s = -1; s <= 1; s += 2) oval(c, x + s * r * 0.6f, y, r * 0.75f + 3, r + 3, Art.edge(0xFFFF9A2E));
+        oval(c, x, y, r * 0.7f + 3, r * 1.06f + 3, Art.edge(0xFFFF9A2E));
+        for (int s = -1; s <= 1; s += 2) oval(c, x + s * r * 0.6f, y, r * 0.75f, r, 0xFFF08A1E);
+        oval(c, x, y, r * 0.62f, r * 1.04f, 0xFFFFB04A);
+        lit(c, x, y, r * 1.3f, r);
+        line(c, x, y - r, x + 5, y - r - 11, 8, Art.edge(0xFF3F8F43));
+        line(c, x, y - r, x + 5, y - r - 11, 4, 0xFF5FB85F);
+        star(c, x + r * 0.7f, y - r * 0.6f, r * 0.3f, time * 2, WHITE);
+    }
+
+    public void draw(Canvas c) {
+        glow(c, spawnX(cur, 0.95f), spawnY(cur, 0.7f), 300, alpha(COL[cur], 0.55f));
+        for (int b = 0; b < box0.length; b++) {
+            float x = gx + (b % cols + 0.5f) * cell, y = gy + (b / cols + 0.5f) * cell, h = cell / 2 - 9;
+            int o = box0[b] - 1;
+            if (o >= 0) {
+                float q = Math.max(0, grown[b]);
+                gbox(c, x - h, y - h, x + h, y + h, 16, light(COL[o], 0.2f + q * 0.6f), DARK[o]);
+                // rows of cabbages in the owner's colour
+                for (int r = 0; r < 3; r++) {
+                    float yy = y - h + 24 + r * (h * 2 - 44) / 2;
+                    line(c, x - h + 14, yy + 7, x + h - 14, yy + 7, 9, shade(COL[o], 0.42f));
+                    for (int k = 0; k < 5; k++) {
+                        float xx = x - h + 20 + k * (h * 2 - 40) / 4, s = 8 * (1 - q);
+                        circ(c, xx, yy, s + 2.5f, Art.edge(LIGHT[o]));
+                        circ(c, xx, yy, s, light(COL[o], 0.5f));
+                        circ(c, xx - 2, yy - 2, s * 0.4f, WHITE);
+                    }
+                }
+                critter(c, o, x, y + 4 - q * 30, Math.min(36, cell * 0.26f), 0, 0, HAPPY, 1 + q * 0.2f, 1 - q * 0.2f, sin(time * 3 + b) * 4);
             }
+            if (b == gold) pumpkin(c, o >= 0 ? x + h - 22 : x, o >= 0 ? y - h + 22 : y, o >= 0 ? 13 : 24 + sin(time * 4) * 1.5f);
         }
         for (int e = 0; e < f.length; e++) {
             boolean hz = e < hs;
-            float x = ex(e), y = ey(e), l = cell / 2 - 13;
+            float x = ex(e), y = ey(e), l = cell / 2 - 14;
             if (f[e] == 0) {
-                for (int k = -1; k <= 1; k++) circ(c, x + (hz ? k * l * 0.5f : 0), y + (hz ? 0 : k * l * 0.5f), 5, human[cur] ? 0xAAFFFFFF : 0x55FFFFFF);
+                for (int k = -1; k <= 1; k++) circ(c, x + (hz ? k * l * 0.5f : 0), y + (hz ? 0 : k * l * 0.5f), 5.5f, human[cur] ? alpha(WHITE, 0.7f + 0.3f * sin(time * 5)) : 0x55FFFFFF);
                 continue;
             }
-            float w = e == last && t - age[e] < 0.3f ? 20 : 13;
-            line(c, x - (hz ? l : 0), y - (hz ? 0 : l), x + (hz ? l : 0), y + (hz ? 0 : l), w + 7, INK);
-            line(c, x - (hz ? l : 0), y - (hz ? 0 : l), x + (hz ? l : 0), y + (hz ? 0 : l), w, COL[f[e] - 1]);
+            float in = clamp((t - age[e]) * 6, 0, 1), up = (1 - in) * 26;
+            int col = COL[f[e] - 1];
+            if (hz) for (int k = 0; k < 2; k++) obox(c, x - l, y - 12 + k * 12 - up, x + l, y - 5 + k * 12 - up, 3, col);
+            else {
+                obox(c, x - 6, y - l - 8 - up, x + 6, y + l - 6 - up, 5, col);
+                for (float q = y - l + 6; q < y + l - 10; q += 20) line(c, x - 5, q - up, x + 5, q - up, 3, shade(col, 0.35f));
+            }
         }
-        for (int a = 0; a <= cols; a++) for (int b = 0; b <= rows; b++) dot(c, gx + a * cell, gy + b * cell, 10, 0xFFE8C48A);
-        if (idle > 3) box(c, gx, gy - 44, gx + cols * cell * (1 - idle / 7), gy - 36, 4, COL[cur]);
+        for (int b = 0; b <= rows; b++) for (int a = 0; a <= cols; a++) {
+            float x = gx + a * cell, y = gy + b * cell;
+            shadow(c, x, y + 9, 14);
+            obox(c, x - 7, y - 20, x + 7, y + 8, 5, 0xFFE8C48A);
+            oval(c, x, y - 18, 6, 3.5f, 0xFFFFE9C0);
+        }
+        float bx = spawnX(cur, 0.98f), by = spawnY(cur, 0.62f);
+        shadow(c, bx, by + 36, 40);
+        critter(c, cur, bx, by, 36 + sin(time * 6) * 2, clamp((cx - bx) / 100, -1, 1), 0, CALM);
+        if (idle > 3) gbox(c, gx, gy - 52, gx + Math.max(12, cols * cell * (1 - idle / 7)), gy - 41, 5, LIGHT[cur], COL[cur]);
     }
 }

@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
 
-/** Air hockey with a goal in every corner. Your finger is the mallet. */
+/** Air hockey with a goal in every corner. Your finger is the mallet. The golden puck counts three times. */
 public class QuadHockey extends MiniGame {
     final float[] x = new float[4], y = new float[4], vx = new float[4], vy = new float[4], flash = new float[4];
     static final int M = 3;
@@ -15,9 +15,20 @@ public class QuadHockey extends MiniGame {
     int pucks = 1;
     final float[] slow = new float[M];
     float goal = 124;
+    final float[][] trail = new float[M][12];
+
+    boolean gold(int k) {
+        return k == 1;
+    }
+
+    protected boolean goodPlace(float[] p) {
+        return dist(p[0], p[1], cx, cy) > 110;
+    }
 
     protected void init() {
-        limit = 55;
+        theme = Scene.STAGE;
+        goods = new int[]{BIG, FREEZE, FAST};
+        limit = 56;
         for (int i = 0; i < n; i++) {
             x[i] = spawnX(i, 0.6f);
             y[i] = spawnY(i, 0.5f);
@@ -64,6 +75,12 @@ public class QuadHockey extends MiniGame {
     }
 
     protected void update(float dt) {
+        goods(dt, x, y, 34);
+        for (int k = 0; k < pucks; k++) {
+            System.arraycopy(trail[k], 0, trail[k], 2, 10);
+            trail[k][0] = qx[k];
+            trail[k][1] = qy[k];
+        }
         if (pucks < M && t > pucks * 15) {
             serve(pucks++);
             snd(Sfx.BELL);
@@ -75,7 +92,7 @@ public class QuadHockey extends MiniGame {
             float gx = clamp(held[i] ? px[i] : x[i], left ? lx : cx + 34, left ? hx - 28 : rx);
             float gy = held[i] ? py[i] : y[i];
             gy = n == 2 ? clamp(gy, uy, dy) : clamp(gy, low ? cy + 34 : uy, low ? dy : cy - 34);
-            float d = dist(gx, gy, x[i], y[i]), m = 1500 * dt, k = d > m ? m / d : 1;
+            float d = dist(gx, gy, x[i], y[i]), m = 1500 * pace(i) * dt, k = d > m ? m / d : 1;
             float nx = x[i] + (gx - x[i]) * k, ny = y[i] + (gy - y[i]) * k;
             vx[i] = (nx - x[i]) / dt;
             vy[i] = (ny - y[i]) / dt;
@@ -98,17 +115,21 @@ public class QuadHockey extends MiniGame {
                 qx[k] = clamp(qx[k], ax + 18, ax + aw - 18);
                 qy[k] = clamp(qy[k], ay + 18, ay + ah - 18);
                 for (int i = 0; i < n; i++) {
-                    float d = dist(qx[k], qy[k], x[i], y[i]);
-                    if (d >= 54 || d < 0.1f) continue;
+                    float d = dist(qx[k], qy[k], x[i], y[i]), reach = 20 + 34 * girth(i);
+                    if (d >= reach || d < 0.1f) continue;
                     float nx = (qx[k] - x[i]) / d, ny = (qy[k] - y[i]) / d;
-                    qx[k] = x[i] + nx * 54;
-                    qy[k] = y[i] + ny * 54;
+                    qx[k] = x[i] + nx * reach;
+                    qy[k] = y[i] + ny * reach;
                     float rel = (qvx[k] - vx[i]) * nx + (qvy[k] - vy[i]) * ny;
                     if (rel < 0) {
                         qvx[k] -= nx * rel * 1.75f;
                         qvy[k] -= ny * rel * 1.75f;
                         last[k] = i;
-                        if (rel < -150) snd(Sfx.POP);
+                        if (rel < -150) snd(Sfx.CHOP);
+                        if (rel < -700) {
+                            fx.wave(qx[k], qy[k], 70, WHITE);
+                            fx.punch = Math.max(fx.punch, 0.3f);
+                        }
                     }
                 }
             }
@@ -126,42 +147,73 @@ public class QuadHockey extends MiniGame {
                 qvy[k] *= 1050 / v;
             }
             for (int i = 0; i < n; i++) if (dist(qx[k], qy[k], gxx(i), gyy(i)) < goal) {
-                snd(Sfx.WIN);
+                snd(Sfx.WHISTLE);
+                fx.punch = 1;
+                fx.say(gxx(i) + (gxx(i) < cx ? 150 : -150), gyy(i) + (gyy(i) < cy ? 110 : -110), "GOAL!", 46, gold(k) ? GOLD : WHITE);
+                int worth = gold(k) ? 3 : 1;
                 flash[i] = 0.7f;
                 fx.burst(qx[k], qy[k], COL[i], 24, 480);
                 fx.shake = 12;
-                if (score[i] > 0) gain(i, -1, spawnX(i, 0.72f), spawnY(i, 0.6f));
-                if (last[k] >= 0 && last[k] != i) gain(last[k], 1, x[last[k]], y[last[k]] - 40);
+                if (score[i] > 0) gain(i, -Math.min(worth, score[i]), spawnX(i, 0.72f), spawnY(i, 0.6f));
+                if (last[k] >= 0 && last[k] != i) gain(last[k], worth, x[last[k]], y[last[k]] - 40);
                 serve(k);
                 break;
             }
         }
     }
 
-    public void draw(Canvas c) {
-        bg(c, W, H, 0xFF274B8F);
-        obox(c, ax, ay, ax + aw, ay + ah, 10, 0xFFEAF6FF);
-        line(c, cx, ay + 8, cx, ay + ah - 8, 8, 0xFFFFB3B8);
-        if (n > 2) line(c, ax + 8, cy, ax + aw - 8, cy, 8, 0xFFFFB3B8);
-        ring(c, cx, cy, 92, 8, 0xFFA9D2F7);
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        slab(c, ax - 14, ay - 12, ax + aw + 14, ay + ah - 2, 30, 16, 0xFF4F5FC0);
+        gbox(c, ax - 2, ay - 2, ax + aw + 2, ay + ah - 12, 18, 0xFFF4FBFF, 0xFFCBE6FA);
         c.save();
-        c.clipRect(ax, ay, ax + aw, ay + ah);
+        c.clipRect(ax, ay, ax + aw, ay + ah - 14);
+        for (int k = 0; k < 14; k++) line(c, ax + k * 130 - 300, ay + ah, ax + k * 130 + 60, ay, k % 3 == 0 ? 26 : 8, 0x30FFFFFF);
+        line(c, cx, ay + 8, cx, ay + ah - 16, 8, 0xFFFF9AA4);
+        if (n > 2) line(c, ax + 8, cy, ax + aw - 8, cy, 8, 0xFFFF9AA4);
+        ring(c, cx, cy, 92, 8, 0xFF7DBDF2);
+        circ(c, cx, cy, 14, 0xFF7DBDF2);
         for (int i = 0; i < n; i++) {
-            circ(c, gxx(i), gyy(i), goal + 10, INK);
-            circ(c, gxx(i), gyy(i), goal, flash[i] > 0 ? WHITE : COL[i]);
-            circ(c, gxx(i), gyy(i), goal - 22, DARK[i]);
+            glow(c, gxx(i), gyy(i), goal * 1.7f, alpha(COL[i], 0.5f));
+            circ(c, gxx(i), gyy(i), goal + 10, edge(COL[i]));
+            circ(c, gxx(i), gyy(i), goal + 4, COL[i]);
+            ring(c, gxx(i), gyy(i), goal - 4, 5, light(COL[i], 0.5f));
+            gcirc(c, gxx(i), gyy(i), goal - 16, shade(COL[i], 0.75f), shade(COL[i], 0.5f));
         }
         c.restore();
+        for (int k = 0; k < 9; k++) for (int j = 0; j < 5; j++) circ(c, ax + aw * (k + 0.5f) / 9, ay + ah * (j + 0.5f) / 5, 2, 0x55507FB0);
+    }
+
+    public void draw(Canvas c) {
+        c.save();
+        c.clipRect(ax, ay, ax + aw, ay + ah - 14);
+        for (int i = 0; i < n; i++) if (flash[i] > 0) circ(c, gxx(i), gyy(i), goal + 10, alpha(WHITE, Math.min(1, flash[i] * 2)));
+        c.restore();
+        drawGoods(c);
         for (int k = 0; k < pucks; k++) {
             float r = wait[k] > 0 ? 20 * (1 - wait[k] / 0.8f) : 20;
-            shadow(c, qx[k] + 3, qy[k] + 9, r + 2);
-            dot(c, qx[k], qy[k], r, last[k] < 0 ? 0xFF4A3A63 : COL[last[k]]);
-            circ(c, qx[k], qy[k], r * 0.45f, 0x55FFFFFF);
+            int col = gold(k) ? GOLD : last[k] < 0 ? 0xFF4A3A63 : COL[last[k]];
+            if (wait[k] <= 0) for (int q = 10; q >= 2; q -= 2) circ(c, trail[k][q], trail[k][q + 1], 18 - q * 1.3f, alpha(col, 0.3f - q * 0.024f));
+            if (gold(k)) glow(c, qx[k], qy[k], 52, 0xAAFFE27A);
+            shadow(c, qx[k] + 3, qy[k] + 11, r + 3);
+            circ(c, qx[k], qy[k] + 6, r + 3, edge(col));
+            circ(c, qx[k], qy[k], r + 3, edge(col));
+            circ(c, qx[k], qy[k] + 4, r, shade(col, 0.35f));
+            circ(c, qx[k], qy[k], r, col);
+            ring(c, qx[k], qy[k], r * 0.55f, 4, light(col, 0.4f));
+            if (gold(k)) star(c, qx[k], qy[k], 9, time * 2, WHITE);
+            else if (last[k] >= 0) ring(c, qx[k], qy[k], r + 5, 3, alpha(COL[last[k]], 0.5f));
         }
         for (int i = 0; i < n; i++) {
-            shadow(c, x[i] + 3, y[i] + 20, 38);
-            dot(c, x[i], y[i], 34, DARK[i]);
-            critter(c, i, x[i], y[i] - 5, 24, clamp((qx[0] - x[i]) / 90, -1, 1), clamp((qy[0] - y[i]) / 90, -1, 1), flash[i] > 0 ? DIZZY : CALM);
+            float g = girth(i);
+            shadow(c, x[i] + 3, y[i] + 22 * g, 40 * g);
+            circ(c, x[i], y[i] + 8, 37 * g, edge(COL[i]));
+            circ(c, x[i], y[i], 37 * g, edge(COL[i]));
+            circ(c, x[i], y[i] + 6, 33.5f * g, DARK[i]);
+            gcirc(c, x[i], y[i], 33.5f * g, light(COL[i], 0.3f), DARK[i]);
+            ring(c, x[i], y[i], 28 * g, 3, 0x66FFFFFF);
+            critter(c, i, x[i], y[i] - 8, 23 * g, clamp((qx[0] - x[i]) / 90, -1, 1), clamp((qy[0] - y[i]) / 90, -1, 1), flash[i] > 0 ? DIZZY : CALM, 1, 1, clamp(vx[i] * 0.02f, -14, 14));
+            aura(c, i, x[i], y[i], 32 * g);
         }
     }
 }

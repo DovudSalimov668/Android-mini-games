@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
 
-/** Slice every cookie into two equal halves. The scales are merciless. */
+/** Slice every cookie into two equal halves. The scales are merciless, and later the cookies start to turn. */
 public class HalfBaked extends PadGame {
     static final int V = 18;
     final float[] shp = new float[V * 2];
@@ -16,9 +16,13 @@ public class HalfBaked extends PadGame {
     final float[] tmp = new float[V * 8];
     int round, look;
     float clock, show;
+    /** Turning speed and angle of the cookie; the angle freezes for whoever has cut it. */
+    float turn;
+    final float[] rot = new float[4];
 
     protected void init() {
-        limit = 70;
+        theme = Scene.KITCHEN;
+        limit = 72;
         paper = 0xFFFDEBD2;
         desk = 0xFF9A5A3C;
         fresh();
@@ -29,6 +33,7 @@ public class HalfBaked extends PadGame {
         clock = 7.5f;
         show = 0;
         look = ri(3);
+        turn = round == 1 ? 0 : (chance(0.5f) ? 1 : -1) * (0.15f + round * 0.14f);
         int kind = ri(4);
         float ph = rr(0, 6.28f), wob = rr(0.12f, 0.34f);
         for (int k = 0; k < V; k++) {
@@ -42,6 +47,7 @@ public class HalfBaked extends PadGame {
         }
         for (int i = 0; i < n; i++) {
             st[i] = 0;
+            rot[i] = 0;
             plan[i] = rr(1, 4);
         }
     }
@@ -90,14 +96,26 @@ public class HalfBaked extends PadGame {
     @Override
     protected void up(int i, float x, float y) {
         if (st[i] != 1) return;
+        // Work in the cookie's own frame, which may have turned.
+        float ca = cos(-rot[i]), sa = sin(-rot[i]), u1 = x1[i] - MX, v1 = y1[i] - MY, u2 = x2[i] - MX, v2 = y2[i] - MY;
+        float keep1 = x1[i], keep2 = y1[i], keep3 = x2[i], keep4 = y2[i];
+        x1[i] = MX + u1 * ca - v1 * sa;
+        y1[i] = MY + u1 * sa + v1 * ca;
+        x2[i] = MX + u2 * ca - v2 * sa;
+        y2[i] = MY + u2 * sa + v2 * ca;
         float all = left(-9999, -9999, 9999, -9999) + left(9999, -9999, -9999, -9999), l = left(x1[i], y1[i], x2[i], y2[i]);
         if (dist(x1[i], y1[i], x2[i], y2[i]) < 50 || l < all * 0.02f || l > all * 0.98f) {
             st[i] = 0;
+            x1[i] = keep1;
+            y1[i] = keep2;
+            x2[i] = keep3;
+            y2[i] = keep4;
             return;
         }
         st[i] = 2;
         pct[i] = l / all * 100;
-        snd(Sfx.CHOMP);
+        snd(Sfx.CHOP);
+        pop(i, MX, MY, 0xFFE2A25B, 14);
     }
 
     protected void bot(int i, float dt) {
@@ -107,9 +125,9 @@ public class HalfBaked extends PadGame {
             mx += shp[k * 2] / V;
             my += shp[k * 2 + 1] / V;
         }
-        float a = rr(0, 3.14f), o = err(i, 34);
-        mx -= sin(a) * o;
-        my += cos(a) * o;
+        float a = rr(0, 3.14f), o = err(i, 34), dx = mx - MX, dy = my - MY;
+        mx = MX + dx * cos(rot[i]) - dy * sin(rot[i]) - sin(a) * o;
+        my = MY + dx * sin(rot[i]) + dy * cos(rot[i]) + cos(a) * o;
         down(i, mx - cos(a) * 200, my - sin(a) * 200);
         move(i, mx + cos(a) * 200, my + sin(a) * 200);
         up(i, 0, 0);
@@ -125,6 +143,7 @@ public class HalfBaked extends PadGame {
             return;
         }
         clock -= dt;
+        for (int i = 0; i < n; i++) if (st[i] != 2) rot[i] += turn * dt;
         boolean all = true;
         for (int i = 0; i < n; i++) all &= st[i] == 2;
         if (all || clock <= 0) {
@@ -132,37 +151,92 @@ public class HalfBaked extends PadGame {
             for (int i = 0; i < n; i++) if (st[i] == 2) {
                 int p = Math.max(0, Math.round(100 - Math.abs(pct[i] - 50) * 6));
                 point(i, p, MX, 60, "+" + p);
+                if (p >= 97) {
+                    fx.say(worldX(i, MX), worldY(i, 110), "PERFECT", 34, GOLD);
+                    fx.party(worldX(i, MX), worldY(i, MY), 14);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void backdrop(Canvas c, int i) {
+        gbox(c, 0, 0, 600, 340, 0, 0xFFF6D9B0, 0xFFE0B480);
+        for (int k = 0; k < 7; k++) line(c, 0, 24 + k * 52, 600, 18 + k * 54, 3, 0x33A8683C);
+        oval(c, MX + 4, MY + 12, 222, 160, 0x44402010);
+        oval(c, MX, MY, 222, 158, 0xFFB9C3D6);
+        oval(c, MX, MY - 3, 214, 150, 0xFFF4F7FC);
+        oval(c, MX, MY - 1, 180, 122, 0xFFE3EAF6);
+        oval(c, MX, MY + 1, 176, 118, 0xFFF4F7FC);
+    }
+
+    void crumbs(Canvas c) {
+        int dark = look == 1 ? 0xFFFFE6B8 : look == 0 ? 0xFF6B3E2A : 0xFFFFFFFF;
+        for (int k = 0; k < 11; k++) {
+            float a = k * 2.4f, d = 16 + k * 8.5f, x = MX + cos(a) * d, y = MY + sin(a) * d * 0.8f;
+            if (look == 2) line(c, x - 5, y - 3, x + 5, y + 3, 5, new int[]{0xFFFF5F9A, 0xFF5FD4FF, 0xFFFFD23F}[k % 3]);
+            else {
+                circ(c, x, y + 1.5f, 8, shade(dark, 0.4f));
+                circ(c, x, y, 7, dark);
+                circ(c, x - 2, y - 2, 2, 0x88FFFFFF);
             }
         }
     }
 
     protected void panel(Canvas c, int i) {
-        int[] col = {0xFFE2A25B, 0xFF8A5236, 0xFFF2C6D8};
+        int[] col = {0xFFE2A25B, 0xFF8A5236, 0xFFF7B8D2};
+        c.save();
+        c.rotate(rot[i] * 57.2958f, MX, MY);
         if (st[i] == 2) {
-            float a = ang(x2[i] - x1[i], y2[i] - y1[i]), g = show > 0 ? 13 : 5;
+            float a = ang(x2[i] - x1[i], y2[i] - y1[i]), g = show > 0 ? 15 : 6;
             for (int s = -1; s <= 1; s += 2) {
                 if (s < 0) left(x1[i], y1[i], x2[i], y2[i]);
                 else left(x2[i], y2[i], x1[i], y1[i]);
                 c.save();
                 c.translate(-sin(a) * g * -s, cos(a) * g * -s);
-                if (cnt > 2) opoly(c, col[look], 9, tmp, cnt);
+                if (cnt > 2) {
+                    c.translate(0, 5);
+                    opoly(c, shade(col[look], 0.35f), 10, tmp, cnt);
+                    c.translate(0, -5);
+                    opoly(c, col[look], 9, tmp, cnt);
+                    gpoly(c, light(col[look], 0.22f), shade(col[look], 0.1f), tmp, cnt);
+                }
                 c.restore();
             }
+            c.restore();
             if (show > 0) {
-                float hx = -sin(a), hy = cos(a);
-                otext(c, one(pct[i]), MX + hx * 74, MY + hy * 66, 34, WHITE);
-                otext(c, one(100 - pct[i]), MX - hx * 74, MY - hy * 66, 34, WHITE);
+                float b = a + rot[i], hx = -sin(b), hy = cos(b);
+                boolean good = Math.abs(pct[i] - 50) < 1;
+                otext(c, one(pct[i]), MX + hx * 74, MY + hy * 66, 36, good ? GOLD : WHITE);
+                otext(c, one(100 - pct[i]), MX - hx * 74, MY - hy * 66, 36, good ? GOLD : WHITE);
             }
             return;
         }
+        c.translate(0, 6);
+        opoly(c, shade(col[look], 0.35f), 11, shp, V);
+        c.translate(0, -6);
         opoly(c, col[look], 10, shp, V);
-        for (int k = 0; k < 9; k++) circ(c, MX + cos(k * 2.4f) * (18 + k * 9), MY + sin(k * 2.4f) * (14 + k * 7), 7, look == 1 ? 0xFFFFE6B8 : 0xFF6B3E2A);
+        gpoly(c, light(col[look], 0.22f), shade(col[look], 0.1f), shp, V);
+        crumbs(c);
+        c.restore();
         if (st[i] == 1) {
-            line(c, x1[i], y1[i], x2[i], y2[i], 9, INK);
+            line(c, x1[i], y1[i], x2[i], y2[i], 10, INK);
             line(c, x1[i], y1[i], x2[i], y2[i], 4, WHITE);
+            // the knife
+            float a = ang(x2[i] - x1[i], y2[i] - y1[i]);
+            c.save();
+            c.translate(x2[i], y2[i]);
+            c.rotate(a * 57.2958f);
+            float[] k = {-4, -9, 44, -9, 58, 4, -4, 8};
+            opoly(c, 0xFFD5DEEA, 6, k, 4);
+            obox(c, -40, -8, -2, 8, 5, 0xFF8A4B32);
+            c.restore();
         }
         if (show > 0) otext(c, "TOO SLOW", MX, MY, 44, 0xFFFF8080);
-        else box(c, L, B - 8, L + (R - L) * clock / 7.5f, B - 1, 3, COL[i]);
+        else {
+            box(c, L, B - 10, R, B + 2, 6, 0x44402010);
+            gbox(c, L, B - 10, L + (R - L) * Math.max(0.02f, clock / 7.5f), B + 2, 6, LIGHT[i], COL[i]);
+        }
     }
 
     static String one(float v) {

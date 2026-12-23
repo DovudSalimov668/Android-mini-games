@@ -13,7 +13,11 @@ public class SunnySpot extends MiniGame {
     int boss = -1;
 
     protected void init() {
-        limit = 45;
+        theme = Scene.ROOM;
+        ground = Scene.CARPET;
+        goods = new int[]{FAST, BIG, FREEZE};
+        rushes = true;
+        limit = 46;
         px0 = gx = cx;
         py0 = gy = cy;
         for (int i = 0; i < n; i++) {
@@ -52,7 +56,12 @@ public class SunnySpot extends MiniGame {
         else stick(i, dx / l, dy / l);
     }
 
+    float mass(int i) {
+        return big[i] > 0 ? 2.6f : 1;
+    }
+
     protected void update(float dt) {
+        goods(dt, x, y, 26);
         float d = dist(px0, py0, gx, gy);
         if (d < 8) {
             gx = cx + rr(-0.38f, 0.38f) * aw;
@@ -67,15 +76,16 @@ public class SunnySpot extends MiniGame {
             cool[i] -= dt;
             stun[i] -= dt;
             boolean dash = cool[i] > 0.62f;
-            float k = Math.min(1, dt * (dash ? 1.5f : stun[i] > 0 ? 3 : 8)), sp = stun[i] > 0 ? 0 : 235;
+            float k = Math.min(1, dt * (dash ? 1.5f : stun[i] > 0 ? 3 : 8)), sp = stun[i] > 0 ? 0 : 238 * pace(i);
             vx[i] += (sx[i] * sp - vx[i]) * k;
             vy[i] += (sy[i] * sp - vy[i]) * k;
             x[i] = clamp(x[i] + vx[i] * dt, ax + 28, ax + aw - 28);
             y[i] = clamp(y[i] + vy[i] * dt, ay + 28, ay + ah - 28);
             for (int j = 0; j < i; j++) {
                 float q = dist(x[i], y[i], x[j], y[j]);
-                if (q >= 56 || q < 0.1f) continue;
-                float nx = (x[i] - x[j]) / q, ny = (y[i] - y[j]) / q, o = (56 - q) / 2;
+                float reach = 28 * (girth(i) + girth(j));
+                if (q >= reach || q < 0.1f) continue;
+                float nx = (x[i] - x[j]) / q, ny = (y[i] - y[j]) / q, o = (reach - q) / 2;
                 x[i] += nx * o; y[i] += ny * o; x[j] -= nx * o; y[j] -= ny * o;
                 boolean di = cool[i] > 0.6f, dj = cool[j] > 0.6f;
                 if (di && !dj) shove(i, j, -nx, -ny);
@@ -94,42 +104,49 @@ public class SunnySpot extends MiniGame {
             if (purr[boss] > 0.5f) {
                 purr[boss] = 0;
                 gain(boss, 1, x[boss], y[boss] - 40);
+                if (chance(0.12f)) snd(Sfx.MEOW);
             }
         }
     }
 
     void shove(int a, int b, float nx, float ny) {
         if (stun[b] > 0) return;
-        vx[b] = nx * 760;
-        vy[b] = ny * 760;
+        float k = 760 * Math.min(1.5f, mass(a) / mass(b));
+        vx[b] = nx * k;
+        vy[b] = ny * k;
         vx[a] *= 0.2f;
         vy[a] *= 0.2f;
-        stun[b] = 0.75f;
+        stun[b] = big[b] > 0 ? 0.3f : 0.75f;
+        fx.punch = Math.max(fx.punch, 0.35f);
         snd(Sfx.BOING);
         fx.burst(x[b], y[b], WHITE, 12, 320);
         fx.shake = 7;
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF5B4A78);
-        obox(c, ax, ay, ax + aw, ay + ah, 20, 0xFF9C7FB0);
-        for (float k = ax + 60; k < ax + aw - 10; k += 84) line(c, k, ay + 8, k, ay + ah - 8, 4, 0xFF8D70A2);
-        oval(c, cx, cy, aw * 0.34f, ah * 0.36f, 0xFFB792C4);
-        oval(c, cx, cy, aw * 0.3f, ah * 0.31f, 0xFFA983B8);
         c.save();
-        c.clipRect(ax + 4, ay + 4, ax + aw - 4, ay + ah - 4);
-        circ(c, px0, py0, r + 26 + sin(time * 3) * 5, 0x44FFF0A0);
-        circ(c, px0, py0, r, 0xFFFFE680);
-        circ(c, px0, py0, r * 0.8f, 0xFFFFF1B3);
+        c.clipRect(ax + 4, ay + 4, ax + aw - 4, ay + ah - 8);
+        // a shaft of light falls in from the window
+        for (int q = 0; q < 3; q++) line(c, px0 - 330, -140, px0, py0, r * (1.9f - q * 0.45f), 0x1CFFF3B0);
+        glow(c, px0, py0, r * 1.9f, 0xBBFFE98A);
+        circ(c, px0, py0, r, 0x99FFE680);
+        circ(c, px0, py0, r * 0.84f, 0x99FFF4C0);
+        ring(c, px0, py0, r, 4, 0x99FFFFFF);
+        for (int k = 0; k < 9; k++) circ(c, px0 + cos(k * 2.4f + time * 0.5f) * r * (0.2f + k * 0.08f), py0 + sin(k * 2.4f + time * 0.6f) * r * (0.2f + k * 0.08f) - 10, 2.2f, 0xCCFFFFFF);
         c.restore();
+        drawGoods(c);
         for (int i = 0; i < n; i++) {
-            shadow(c, x[i], y[i] + 27, 28);
-            float a = ang(-vx[i], -vy[i] - 1) + sin(time * 6 + i) * 0.3f;
-            for (int q = 1; q < 6; q++) circ(c, x[i] + cos(a) * (18 + q * 6), y[i] + 12 + sin(a) * (10 + q * 4), 8, INK);
-            for (int q = 1; q < 6; q++) circ(c, x[i] + cos(a) * (18 + q * 6), y[i] + 12 + sin(a) * (10 + q * 4), 5, DARK[i]);
-            critter(c, i, x[i], y[i], 28, sx[i], sy[i], stun[i] > 0 ? DIZZY : boss == i ? SLEEPY : cool[i] > 0.6f ? ANGRY : CALM);
-            if (cool[i] > 0) arc(c, x[i], y[i], 38, -90, 360 * (1 - cool[i] / 0.9f), 4, 0x88FFFFFF);
+            float g = girth(i), a = ang(-vx[i], -vy[i] - 1) + sin(time * 6 + i) * 0.3f, da = cool[i] > 0.62f ? 0.2f : 0;
+            shadow(c, x[i], y[i] + 28 * g, 30 * g);
+            for (int q = 1; q < 8; q++) circ(c, x[i] + cos(a + q * 0.08f) * (18 + q * 6) * g, y[i] + 12 + sin(a + q * 0.08f) * (10 + q * 5) * g, 9 * g, edge(COL[i]));
+            for (int q = 1; q < 8; q++) circ(c, x[i] + cos(a + q * 0.08f) * (18 + q * 6) * g, y[i] + 12 + sin(a + q * 0.08f) * (10 + q * 5) * g, 6 * g, q > 5 ? LIGHT[i] : COL[i]);
+            critter(c, i, x[i], y[i], 30 * g, sx[i], sy[i], stun[i] > 0 ? DIZZY : boss == i ? SLEEPY : cool[i] > 0.6f ? ANGRY : CALM, 1 + da, 1 - da, clamp(vx[i] * 0.04f, -14, 14));
+            if (cool[i] > 0) arc(c, x[i], y[i], 42 * g, -90, 360 * (1 - cool[i] / 0.9f), 5, 0xAAFFFFFF);
+            aura(c, i, x[i], y[i], 28 * g);
         }
-        if (boss >= 0) text(c, "purr", x[boss] + 46, y[boss] - 34 + sin(time * 10) * 3, 22, INK);
+        if (boss >= 0) {
+            glow(c, x[boss], y[boss], 90, alpha(GOLD, 0.3f + 0.2f * sin(time * 10)));
+            otext(c, "purr", x[boss] + 52, y[boss] - 38 + sin(time * 10) * 3, 24, WHITE);
+        }
     }
 }

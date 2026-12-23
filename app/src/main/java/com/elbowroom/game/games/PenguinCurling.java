@@ -6,18 +6,20 @@ import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
 
-/** Drag to aim, lift to slide a penguin. Only where they stop counts, so shove politely. */
+/** Drag to aim, lift to slide a penguin. Only where they stop counts, so shove politely. Your last one is golden: double. */
 public class PenguinCurling extends MiniGame {
     static final int M = 16, EACH = 4;
     final float[] qx = new float[M], qy = new float[M], qvx = new float[M], qvy = new float[M], rot = new float[M];
     final int[] own = new int[M], left = {EACH, EACH, EACH, EACH};
     final boolean[] on = new boolean[M];
     final float[] cool = new float[4], idle = new float[4];
+    final boolean[] gold = new boolean[M];
     float calm;
     int used;
 
     protected void init() {
-        limit = 45;
+        theme = Scene.SNOW;
+        limit = 46;
     }
 
     float hx(int i) { return spawnX(i, 0.86f); }
@@ -35,8 +37,10 @@ public class PenguinCurling extends MiniGame {
         qvx[k] = sx[i] * 860;
         qvy[k] = sy[i] * 860;
         left[i]--;
+        gold[k] = left[i] == 0;
         cool[i] = 1;
-        snd(Sfx.WHOOSH);
+        snd(Sfx.SLIDE);
+        if (gold[k]) snd(Sfx.BELL);
     }
 
     protected void bot(int i, float dt) {
@@ -67,6 +71,7 @@ public class PenguinCurling extends MiniGame {
                 float v = dist(0, 0, qvx[k], qvy[k]);
                 if (v < 9) qvx[k] = qvy[k] = 0;
                 else moving = true;
+                if (s == 0 && v > 260 && chance(0.4f)) fx.puff(qx[k], qy[k] + 20, 0xCCFFFFFF);
                 qvx[k] *= f;
                 qvy[k] *= f;
                 qx[k] += qvx[k] * h;
@@ -83,7 +88,11 @@ public class PenguinCurling extends MiniGame {
                     if (rel < 0) {
                         rel *= 0.94f;
                         qvx[k] -= nx * rel; qvy[k] -= ny * rel; qvx[j] += nx * rel; qvy[j] += ny * rel;
-                        if (rel < -60) snd(Sfx.BOING);
+                        if (rel < -60) {
+                            snd(rel < -260 ? Sfx.HIT : Sfx.LAND);
+                            fx.burst((qx[k] + qx[j]) / 2, (qy[k] + qy[j]) / 2, WHITE, 5, 200);
+                            if (rel < -260) fx.punch = Math.max(fx.punch, 0.4f);
+                        }
                     }
                 }
             }
@@ -96,49 +105,72 @@ public class PenguinCurling extends MiniGame {
 
     int pts(int k) {
         float d = dist(qx[k], qy[k], cx, cy);
-        return d < 52 ? 5 : d < 124 ? 3 : d < 208 ? 1 : 0;
+        return (d < 52 ? 5 : d < 124 ? 3 : d < 208 ? 1 : 0) * (gold[k] ? 2 : 1);
     }
 
-    void penguin(Canvas c, float x, float y, int i, float tilt) {
-        shadow(c, x, y + 23, 26);
+    void penguin(Canvas c, float x, float y, int i, float tilt, boolean au) {
+        shadow(c, x, y + 24, 29);
+        if (au) glow(c, x, y, 62, 0xAAFFE27A);
         c.save();
         c.rotate(tilt, x, y);
-        dot(c, x, y, 25, 0xFF3B3558);
-        oval(c, x, y + 6, 16, 17, WHITE);
-        circ(c, x - 8, y - 8, 6, WHITE);
-        circ(c, x + 8, y - 8, 6, WHITE);
-        circ(c, x - 7, y - 7, 3, INK);
-        circ(c, x + 7, y - 7, 3, INK);
-        poly(c, 0xFFFF9A3C, x - 6, y - 3, x + 6, y - 3, x, y + 6);
-        box(c, x - 19, y + 11, x + 19, y + 19, 4, COL[i]);
+        int body = au ? 0xFFE8A92E : 0xFF4A4470;
+        for (int s = -1; s <= 1; s += 2) {
+            oval(c, x + s * 11, y + 24, 10, 6, edge(0xFFFF9A3C));
+            oval(c, x + s * 11, y + 24, 7.5f, 4, 0xFFFF9A3C);
+            oval(c, x + s * 24, y + 6, 8, 16, edge(body));
+            oval(c, x + s * 24, y + 6, 5.5f, 13, body);
+        }
+        dot(c, x, y, 25, body);
+        oval(c, x, y + 7, 17, 17, WHITE);
+        for (int s = -1; s <= 1; s += 2) {
+            circ(c, x + s * 8, y - 7, 7, WHITE);
+            circ(c, x + s * 7, y - 6, 3.4f, INK);
+            circ(c, x + s * 7 - 1.2f, y - 7.4f, 1.3f, WHITE);
+        }
+        poly(c, 0xFFFF9A3C, x - 7, y - 3, x + 7, y - 3, x, y + 7);
+        obox(c, x - 20, y + 9, x + 20, y + 18, 4, COL[i]);
+        obox(c, x + 8, y + 13, x + 16, y + 30, 3, COL[i]);
         c.restore();
     }
 
-    public void draw(Canvas c) {
-        bg(c, W, H, 0xFF3C6FA8);
-        obox(c, ax, ay, ax + aw, ay + ah, 24, 0xFFE4F5FF);
-        circ(c, cx, cy, 208, 0xFF8CC8F2);
-        circ(c, cx, cy, 124, WHITE);
-        circ(c, cx, cy, 52, 0xFFFF7A85);
-        text(c, "5", cx, cy, 40, 0x55FFFFFF);
-        text(c, "3", cx, cy + 88, 34, 0x55407AA8);
-        text(c, "1", cx, cy + 166, 34, 0x88FFFFFF);
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        Scene.floor(c, Scene.ICE, ax, ay, ax + aw, ay + ah - 4, 30, 14, 3);
+        glow(c, cx, cy, 300, 0x66FFFFFF);
+        int[] cc = {0xFF5FA8E8, 0xFFFFFFFF, 0xFFFF6F7D};
+        float[] rr = {208, 124, 52};
+        for (int k = 0; k < 3; k++) {
+            circ(c, cx, cy, rr[k] + 4, shade(cc[k], 0.24f));
+            circ(c, cx, cy, rr[k], cc[k]);
+        }
+        ring(c, cx, cy, 166, 3, 0x55FFFFFF);
+        text(c, "5", cx, cy, 44, 0x88FFFFFF);
+        text(c, "3", cx, cy + 88, 36, 0x88407AA8);
+        text(c, "1", cx, cy + 166, 36, 0xAAFFFFFF);
+        for (int k = 0; k < 9; k++) line(c, ax + 80 + k * aw / 9, ay + 60 + k * 137 % (ah - 120), ax + 150 + k * aw / 9, ay + 40 + k * 137 % (ah - 120), 4, 0x55FFFFFF);
         for (int i = 0; i < n; i++) {
-            circ(c, hx(i), hy(i), 42, LIGHT[i]);
+            circ(c, hx(i), hy(i), 50, alpha(COL[i], 0.35f));
+            ring(c, hx(i), hy(i), 46, 7, COL[i]);
+        }
+    }
+
+    public void draw(Canvas c) {
+        for (int i = 0; i < n; i++) {
             if (left[i] > 0 && cool[i] < 0.5f) {
                 float l = dist(0, 0, sx[i], sy[i]);
                 if (held[i] && l > 0.2f) {
                     float a = ang(sx[i], sy[i]);
-                    for (int q = 1; q < 9; q++) if (q / 8f <= l) circ(c, hx(i) + cos(a) * (28 + q * 24), hy(i) + sin(a) * (28 + q * 24), 8, COL[i]);
-                    arrow(c, hx(i) + cos(a) * (52 + l * 192), hy(i) + sin(a) * (52 + l * 192), 20, a, DARK[i]);
+                    for (int q = 1; q < 9; q++) if (q / 8f <= l) dot(c, hx(i) + cos(a) * (34 + q * 24), hy(i) + sin(a) * (34 + q * 24), 7, COL[i]);
+                    arrow(c, hx(i) + cos(a) * (60 + l * 192), hy(i) + sin(a) * (60 + l * 192), 27, a, INK);
+                    arrow(c, hx(i) + cos(a) * (60 + l * 192), hy(i) + sin(a) * (60 + l * 192), 18, a, COL[i]);
                 }
-                penguin(c, hx(i), hy(i), i, 0);
+                penguin(c, hx(i), hy(i) + sin(time * 5 + i) * 2, i, sin(time * 3 + i) * 5, left[i] == 1);
             }
-            for (int q = 0; q < left[i]; q++) dot(c, hx(i) - 27 + q * 18, hy(i) + 58, 5, COL[i]);
+            for (int q = 0; q < left[i]; q++) dot(c, hx(i) - 27 + q * 18, hy(i) + 62, 6, q == 0 ? GOLD : COL[i]);
         }
         for (int k = 0; k < used; k++) if (on[k]) {
-            penguin(c, qx[k], qy[k], own[k], sin(rot[k] * 0.05f) * 14);
-            if (pts(k) > 0 && Math.abs(qvx[k]) + Math.abs(qvy[k]) < 40) otext(c, "+" + pts(k), qx[k], qy[k] - 40, 24, LIGHT[own[k]]);
+            penguin(c, qx[k], qy[k], own[k], sin(rot[k] * 0.05f) * 14, gold[k]);
+            if (pts(k) > 0 && Math.abs(qvx[k]) + Math.abs(qvy[k]) < 40) otext(c, "+" + pts(k), qx[k], qy[k] - 42, 26, gold[k] ? GOLD : LIGHT[own[k]]);
         }
     }
 }

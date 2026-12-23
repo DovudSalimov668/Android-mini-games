@@ -118,6 +118,15 @@ public final class Games {
     /** MiniGame.BTN, STICK, PAD or TURN. */
     public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3};
 
+    /** The tune that suits each game. */
+    public static final int[] TUNE = {
+            Sfx.SNOWDAY, Sfx.SURF, Sfx.GHOST, Sfx.ARCADE, Sfx.TORNADO, Sfx.CANCAN, Sfx.GOOSE, Sfx.LOUNGE, Sfx.ARCADE, Sfx.WESTERN,
+            Sfx.MOUNTAIN, Sfx.GOOSE, Sfx.SURF, Sfx.LOUNGE, Sfx.ARCADE, Sfx.DISCO, Sfx.ARCADE, Sfx.BOSS, Sfx.TORNADO, Sfx.SAMBA,
+            Sfx.TURKISH, Sfx.LOUNGE, Sfx.CANCAN, Sfx.SAMBA, Sfx.DISCO, Sfx.WESTERN, Sfx.TORNADO, Sfx.WESTERN, Sfx.CANCAN, Sfx.SAMBA,
+            Sfx.BOSS, Sfx.SHCHEDRYK, Sfx.GHOST, Sfx.GOOSE, Sfx.LOUNGE, Sfx.DISCO, Sfx.TURKISH, Sfx.SNOWDAY, Sfx.GHOST, Sfx.KOROBEINIKI,
+            Sfx.LOUNGE, Sfx.TURKISH, Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.KOROBEINIKI, Sfx.TURKISH, Sfx.MOUNTAIN, Sfx.SURF, Sfx.KOROBEINIKI,
+    };
+
     public static MiniGame make(int id) {
         switch (id) {
             case 0: return new BumperBlobs();

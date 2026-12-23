@@ -15,7 +15,10 @@ public class MagpieMayhem extends MiniGame {
     final float[] x = new float[4], y = new float[4], vx = new float[4], vy = new float[4], stun = new float[4], face = {1, -1, -1, 1};
 
     protected void init() {
-        limit = 45;
+        theme = Scene.MEADOW;
+        ground = Scene.GRASS;
+        goods = new int[]{FAST, SHIELD, FREEZE};
+        limit = 46;
         for (int i = 0; i < n; i++) {
             x[i] = nx(i);
             y[i] = ny(i);
@@ -26,6 +29,10 @@ public class MagpieMayhem extends MiniGame {
             nest[k] = by[k] = -1;
             look[k] = ri(4);
         }
+        // One item is the royal crown: heavy, and worth four.
+        look[0] = 9;
+        ix[0] = cx;
+        iy[0] = cy;
     }
 
     float nx(int i) { return spawnX(i, 0.84f); }
@@ -34,12 +41,18 @@ public class MagpieMayhem extends MiniGame {
 
     int load(int i) {
         int q = 0;
-        for (int k = 0; k < M; k++) if (by[k] == i) q++;
+        for (int k = 0; k < M; k++) if (by[k] == i) q += look[k] == 9 ? 2 : 1;
         return q;
     }
 
     /** The heavier magpie comes off worse in a collision. */
     void drop(int i) {
+        if (shield[i] > 0) {
+            shield[i] = 0;
+            fx.wave(x[i], y[i], 90, 0xFF7FE8FF);
+            snd(Sfx.METAL);
+            return;
+        }
         stun[i] = 0.7f;
         for (int q = 0; q < M; q++) if (by[q] == i) {
             by[q] = -1;
@@ -57,7 +70,7 @@ public class MagpieMayhem extends MiniGame {
         if (have < 2) {
             for (int k = 0; k < M; k++) {
                 if (by[k] >= 0 || nest[k] == i) continue;
-                float d = dist(x[i], y[i], ix[k], iy[k]) + (nest[k] >= 0 ? 90 - score[nest[k]] * 14 : 0) + (have > 0 ? 160 : 0);
+                float d = dist(x[i], y[i], ix[k], iy[k]) - (look[k] == 9 ? 260 : 0) + (nest[k] >= 0 ? 90 - score[nest[k]] * 14 : 0) + (have > 0 ? 160 : 0);
                 if (d < best) {
                     best = d;
                     gx = ix[k];
@@ -76,9 +89,10 @@ public class MagpieMayhem extends MiniGame {
     int turn;
 
     protected void update(float dt) {
+        goods(dt, x, y, 22);
         for (int i = 0; i < n; i++) {
             stun[i] -= dt;
-            float sp = stun[i] > 0 ? 0 : 300 - load(i) * 42, k = Math.min(1, dt * 7);
+            float sp = stun[i] > 0 ? 0 : (300 - load(i) * 42) * pace(i), k = Math.min(1, dt * 7);
             vx[i] += (sx[i] * sp - vx[i]) * k;
             vy[i] += (sy[i] * sp - vy[i]) * k;
             x[i] = clamp(x[i] + vx[i] * dt, ax + 24, ax + aw - 24);
@@ -105,9 +119,13 @@ public class MagpieMayhem extends MiniGame {
                     for (int w = 0; w < M; w++) if (nest[w] == i) c++;
                     ix[q] = nx(i) + cos(c * 2.4f) * (10 + c * 2.6f);
                     iy[q] = ny(i) + sin(c * 2.4f) * (8 + c * 1.6f);
-                    snd(Sfx.COIN);
+                    snd(look[q] == 9 ? Sfx.TILL : Sfx.COIN);
+                    fx.stars(ix[q], iy[q], GOLD, look[q] == 9 ? 9 : 3);
                 } else if (by[q] < 0 && nest[q] != i && stun[i] <= 0 && load(i) < 2 && dist(x[i], y[i], ix[q], iy[q]) < 34) {
-                    if (nest[q] >= 0) fx.say(x[i], y[i] - 40, "THIEF!", 24, LIGHT[i]);
+                    if (nest[q] >= 0) {
+                        fx.say(x[i], y[i] - 40, "THIEF!", 26, LIGHT[i]);
+                        snd(Sfx.CAW);
+                    }
                     nest[q] = -1;
                     by[q] = i;
                     snd(Sfx.POP);
@@ -116,7 +134,7 @@ public class MagpieMayhem extends MiniGame {
         }
         for (int i = 0; i < n; i++) {
             score[i] = 0;
-            for (int q = 0; q < M; q++) if (nest[q] == i) score[i]++;
+            for (int q = 0; q < M; q++) if (nest[q] == i) score[i] += look[q] == 9 ? 4 : 1;
         }
         for (int q = 0; q < M; q++) if (by[q] >= 0) {
             int slot = 0;
@@ -127,7 +145,12 @@ public class MagpieMayhem extends MiniGame {
     }
 
     void shiny(Canvas c, float px0, float py0, int k) {
-        if (k == 0) {
+        float tw = Math.max(0, sin(time * 3 + px0 * 0.05f));
+        if (tw > 0.93f) star(c, px0 + 8, py0 - 10, 7, 0, WHITE);
+        if (k == 9) {
+            glow(c, px0, py0, 52, 0xAAFFE27A);
+            wear(c, 1, px0, py0 + 12, 27);
+        } else if (k == 0) {
             ring(c, px0, py0, 9, 9, INK);
             ring(c, px0, py0, 9, 4, GOLD);
             dot(c, px0, py0 - 10, 4, 0xFF7FF0FF);
@@ -140,27 +163,43 @@ public class MagpieMayhem extends MiniGame {
         } else star(c, px0, py0, 13, 0, 0xFFFF9BD2);
     }
 
-    public void draw(Canvas c) {
-        bg(c, W, H, 0xFF4A7FA8);
-        obox(c, ax, ay, ax + aw, ay + ah, 24, 0xFFBFD98B);
-        oval(c, cx, cy, aw * 0.3f, ah * 0.37f, 0xFFB0CC7A);
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        for (int k = 0; k < 3; k++) oval(c, cx, cy, aw * (0.32f - k * 0.07f), ah * (0.38f - k * 0.08f), k % 2 == 0 ? 0x18306010 : 0x22FFFFD0);
         for (int i = 0; i < n; i++) {
-            oval(c, nx(i), ny(i) + 6, 68, 50, INK);
-            oval(c, nx(i), ny(i) + 4, 63, 45, 0xFF9B6B3E);
-            oval(c, nx(i), ny(i) + 4, 50, 33, COL[i]);
-            for (int k = 0; k < 10; k++) line(c, nx(i) + cos(k * 0.63f) * 56, ny(i) + 4 + sin(k * 0.63f) * 38, nx(i) + cos(k * 0.63f + 0.5f) * 62, ny(i) + 4 + sin(k * 0.63f + 0.5f) * 44, 4, 0xFF7A5230);
-        }
-        for (int k = 0; k < M; k++) if (by[k] < 0) shiny(c, ix[k], iy[k], look[k]);
-        for (int i = 0; i < n; i++) {
-            float z = 16 + sin(time * 8 + i) * 5, fl = sin(time * 22 + i) * 17;
-            shadow(c, x[i], y[i] + 32, 24);
-            for (int s = -1; s <= 1; s += 2) {
-                float[] w = {x[i] + s * 16, y[i] - z - 6, x[i] + s * 50, y[i] - z - 10 - fl, x[i] + s * 22, y[i] - z + 14};
-                opoly(c, DARK[i], 6, w, 3);
+            float x0 = nx(i), y0 = ny(i) + 8;
+            glow(c, x0, y0 + 26, 120, 0x66103010);
+            oval(c, x0, y0 + 10, 76, 56, 0xFF4A2A14);
+            oval(c, x0, y0 + 6, 72, 52, 0xFF8F5F34);
+            java.util.Random r = new java.util.Random(i);
+            for (int k = 0; k < 54; k++) {
+                float a = k * 0.1164f, d = 0.78f + r.nextFloat() * 0.22f, b = a + 0.3f + r.nextFloat() * 0.3f;
+                line(c, x0 + cos(a) * 72 * d, y0 + 5 + sin(a) * 52 * d, x0 + cos(b) * 72 * d, y0 + 3 + sin(b) * 52 * d, 4, new int[]{0xFFB98354, 0xFF7A4F2A, 0xFFD0A070}[k % 3]);
             }
-            critter(c, i, x[i], y[i] - z, 25, sx[i], sy[i], stun[i] > 0 ? DIZZY : load(i) > 0 ? HAPPY : CALM);
+            oval(c, x0, y0 + 2, 53, 36, 0xFF4A2A14);
+            oval(c, x0, y0 + 4, 51, 33, DARK[i]);
+            oval(c, x0, y0 + 8, 43, 26, COL[i]);
         }
-        for (int k = 0; k < M; k++) if (by[k] >= 0) shiny(c, ix[k], iy[k] - 8, look[k]);
-        for (int i = 0; i < n; i++) otext(c, scoreText(i), nx(i), ny(i) - 66, 34, COL[i]);
+    }
+
+    public void draw(Canvas c) {
+        for (int k = 0; k < M; k++) if (by[k] < 0) {
+            if (nest[k] < 0) shadow(c, ix[k], iy[k] + 13, 14);
+            shiny(c, ix[k], iy[k], look[k]);
+        }
+        drawGoods(c);
+        for (int i = 0; i < n; i++) {
+            float z = 20 + sin(time * 8 + i) * 5, fl = sin(time * 22 + i) * 21;
+            shadow(c, x[i], y[i] + 32, 27);
+            for (int s = -1; s <= 1; s += 2) {
+                float[] w = {x[i] + s * 16, y[i] - z - 9, x[i] + s * 40, y[i] - z - 18 - fl, x[i] + s * 62, y[i] - z - 8 - fl * 0.8f, x[i] + s * 46, y[i] - z + 4 - fl * 0.3f, x[i] + s * 20, y[i] - z + 14};
+                opoly(c, DARK[i], 7, w, 5);
+                gpoly(c, light(COL[i], 0.2f), DARK[i], w, 5);
+            }
+            critter(c, i, x[i], y[i] - z, 27, sx[i], sy[i], stun[i] > 0 ? DIZZY : load(i) > 0 ? HAPPY : CALM, 1, 1, clamp(vx[i] * 0.05f, -16, 16));
+            aura(c, i, x[i], y[i] - z, 27);
+        }
+        for (int k = 0; k < M; k++) if (by[k] >= 0) shiny(c, ix[k], iy[k] - 10, look[k]);
+        for (int i = 0; i < n; i++) otext(c, scoreText(i), nx(i), ny(i) - 66, 38, COL[i]);
     }
 }

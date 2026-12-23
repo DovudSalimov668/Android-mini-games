@@ -6,25 +6,31 @@ import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
 
-/** Pogo sticks full of paint. They never stop; each press turns you right. */
+/** Pogo sticks full of paint. They never stop; each press turns you right. Close a loop and everything inside is yours. */
 public class PogoPainters extends MiniGame {
     static final int[] DX = {1, 0, -1, 0}, DY = {0, 1, 0, -1};
     int cols, rows;
     float cell, gx, gy;
-    int[] own;
+    int[] own, queue;
+    float[] pop;
+    boolean[] mark;
     final int[] x = new int[4], y = new int[4], d = new int[4], cnt = new int[4];
     final float[] hop = new float[4];
     int bombX = -1, bombY;
     float bombIn = 4;
 
     protected void init() {
-        limit = 36;
+        theme = Scene.LAB;
+        limit = 40;
         cell = 58;
         cols = (int) (aw / cell);
         rows = (int) (ah / cell);
         gx = cx - cols * cell / 2;
         gy = cy - rows * cell / 2;
         own = new int[cols * rows];
+        pop = new float[own.length];
+        mark = new boolean[own.length];
+        queue = new int[own.length];
         for (int i = 0; i < n; i++) {
             x[i] = i == 0 || i == 3 ? 1 : cols - 2;
             y[i] = i == 0 || i == 2 ? rows - 2 : 1;
@@ -41,7 +47,40 @@ public class PogoPainters extends MiniGame {
         if (o == i) return;
         if (o >= 0) score[o]--;
         own[k] = i + 1;
+        pop[k] = 1;
         score[i]++;
+    }
+
+    /** Fills every pocket that is completely surrounded by player i's paint. */
+    void loop(int i) {
+        java.util.Arrays.fill(mark, false);
+        int head = 0, end = 0;
+        for (int k = 0; k < own.length; k++) {
+            int a = k % cols, b = k / cols;
+            if ((a == 0 || b == 0 || a == cols - 1 || b == rows - 1) && own[k] != i + 1) {
+                mark[k] = true;
+                queue[end++] = k;
+            }
+        }
+        while (head < end) {
+            int k = queue[head++], a = k % cols, b = k / cols;
+            for (int d0 = 0; d0 < 4; d0++) {
+                int a1 = a + DX[d0], b1 = b + DY[d0], q = a1 + b1 * cols;
+                if (!in(a1, b1) || mark[q] || own[q] == i + 1) continue;
+                mark[q] = true;
+                queue[end++] = q;
+            }
+        }
+        int won = 0;
+        for (int k = 0; k < own.length; k++) if (!mark[k] && own[k] != i + 1) {
+            paint(i, k % cols, k / cols);
+            pop[k] = 1;
+            won++;
+        }
+        if (won == 0) return;
+        fx.say(px0(x[i]), py0(y[i]) - 50, Tr.f("LOOP! +#", won), 30, GOLD);
+        fx.punch = Math.min(1, won * 0.06f);
+        snd(won > 5 ? Sfx.POWER : Sfx.SPLASH);
     }
 
     boolean in(int px0, int py0) {
@@ -74,6 +113,7 @@ public class PogoPainters extends MiniGame {
     }
 
     protected void update(float dt) {
+        for (int k = 0; k < pop.length; k++) if (pop[k] > 0) pop[k] -= dt * 3.4f;
         for (int i = 0; i < n; i++) {
             hop[i] += dt / 0.2f;
             if (hop[i] < 1) continue;
@@ -91,7 +131,9 @@ public class PogoPainters extends MiniGame {
             }
             x[i] = qx;
             y[i] = qy;
+            boolean fresh = own[qx + qy * cols] != i + 1;
             paint(i, qx, qy);
+            if (!fresh) loop(i);
             if (qx == bombX && qy == bombY) {
                 for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) < 4) paint(i, qx + a, qy + b);
                 fx.burst(px0(qx), py0(qy), COL[i], 34, 520);
@@ -115,28 +157,43 @@ public class PogoPainters extends MiniGame {
 
     float py0(int k) { return gy + (k + 0.5f) * cell; }
 
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        slab(c, gx - 10, gy - 10, gx + cols * cell + 10, gy + rows * cell + 2, 14, 13, 0xFFB9ACDA);
+        for (int a = 0; a < cols; a++) for (int b = 0; b < rows; b++) tile(c, a, b, (a + b) % 2 == 0 ? 0xFFFFFFFF : 0xFFF1EAFA, 0);
+    }
+
+    void tile(Canvas c, int a, int b, int col, float up) {
+        float l = gx + a * cell + 2, u = gy + b * cell + 2 - up * 7, s = cell - 4;
+        box(c, l, u + 6 + up * 7, l + s, u + s + 1 + up * 5, 10, shade(col, 0.38f));
+        box(c, l, u, l + s, u + s - 5, 10, col);
+        box(c, l + 6, u + 3, l + s - 6, u + 7, 2, alpha(WHITE, 0.45f));
+    }
+
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF4B3B7A);
-        obox(c, gx - 6, gy - 6, gx + cols * cell + 6, gy + rows * cell + 6, 14, 0xFFEFE6F7);
-        for (int a = 0; a < cols; a++) for (int b = 0; b < rows; b++) {
-            int o = own[a + b * cols];
-            float l = gx + a * cell + 2, tt = gy + b * cell + 2;
-            box(c, l, tt, l + cell - 4, tt + cell - 4, 9, o == 0 ? ((a + b) % 2 == 0 ? 0xFFFFFFFF : 0xFFF6F0FB) : (a + b) % 2 == 0 ? COL[o - 1] : mix(COL[o - 1], WHITE, 0.14f));
+        for (int b = 0; b < rows; b++) for (int a = 0; a < cols; a++) {
+            int k = a + b * cols, o = own[k];
+            if (o == 0) continue;
+            float p = Math.max(0, pop[k]);
+            tile(c, a, b, mix((a + b) % 2 == 0 ? COL[o - 1] : light(COL[o - 1], 0.14f), WHITE, p * 0.6f), sin(p * 3.14f));
         }
         if (bombX >= 0) {
-            float s = 19 + sin(time * 8) * 3;
-            dot(c, px0(bombX), py0(bombY), s, 0xFF3A2D52);
-            for (int k = 0; k < 4; k++) circ(c, px0(bombX) + cos(k * 1.57f + time * 3) * 9, py0(bombY) + sin(k * 1.57f + time * 3) * 9, 5, COL[k]);
+            float s = 21 + sin(time * 8) * 3, x0 = px0(bombX), y0 = py0(bombY) - 8;
+            shadow(c, x0, y0 + 22, 24);
+            glow(c, x0, y0, 60, 0xAAFFFFFF);
+            dot(c, x0, y0, s, 0xFF4A3A68);
+            for (int k = 0; k < 4; k++) dot(c, x0 + cos(k * 1.57f + time * 3) * 10, y0 + sin(k * 1.57f + time * 3) * 10, 5, COL[k]);
         }
         for (int i = 0; i < n; i++) {
-            float h = clamp(hop[i], 0, 1), z = sin(h * 3.14f) * 26;
-            float xx = px0(x[i]) , yy = py0(y[i]);
+            float h = clamp(hop[i], 0, 1), z = sin(h * 3.14f) * 30, xx = px0(x[i]), yy = py0(y[i]), sq = h < 0.15f || h > 0.85f ? 0.16f : -0.06f;
             int q = (d[i] + 1) % 4;
-            shadow(c, xx, yy + 16, 20);
-            arrow(c, xx + DX[d[i]] * 40, yy + DY[d[i]] * 40, 13, d[i] * 1.5708f, INK);
-            arrow(c, xx + DX[q] * 32, yy + DY[q] * 32, 7, q * 1.5708f, 0x992B1B3D);
-            line(c, xx, yy + 16, xx, yy - z, 6, INK);
-            critter(c, i, xx, yy - 14 - z, 22, DX[d[i]] * 0.8f, DY[d[i]] * 0.8f, HAPPY);
+            shadow(c, xx, yy + 14, 24);
+            arrow(c, xx + DX[d[i]] * 42, yy + DY[d[i]] * 42, 14, d[i] * 1.5708f, INK);
+            arrow(c, xx + DX[d[i]] * 42, yy + DY[d[i]] * 42, 8, d[i] * 1.5708f, WHITE);
+            arrow(c, xx + DX[q] * 34, yy + DY[q] * 34, 8, q * 1.5708f, 0x992B1B3D);
+            line(c, xx, yy + 14, xx, yy - z, 9, INK);
+            for (float s = yy + 10; s > yy - z; s -= 6) line(c, xx - 4, s, xx + 4, s - 3, 3, 0xFFD5DEEA);
+            critter(c, i, xx, yy - 16 - z, 23, DX[d[i]] * 0.8f, DY[d[i]] * 0.8f, HAPPY, 1 + sq, 1 - sq, DX[d[i]] * 9);
         }
     }
 }

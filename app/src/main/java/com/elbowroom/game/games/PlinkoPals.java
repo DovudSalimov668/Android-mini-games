@@ -17,9 +17,15 @@ public class PlinkoPals extends MiniGame {
     final int[] val = {2, 0, 5, 1, 10, 1, 5, 0, 2};
     float[] pgx, pgy;
     float top, floor, shift = 9, quiet, wob;
+    /** Two bumpers slide across the board and kick balls back up. */
+    float bump(int k) { return cx + sin(time0 * (0.7f + k * 0.23f) + k * 3) * aw * 0.36f; }
+
+    float time0;
+    final float[] kick = new float[2];
 
     protected void init() {
-        limit = 42;
+        theme = Scene.FAIR;
+        limit = 44;
         top = ay + 118;
         floor = ay + ah - 78;
         int rows = 6, cols = (int) (aw / 84);
@@ -82,6 +88,8 @@ public class PlinkoPals extends MiniGame {
             }
             snd(Sfx.BELL);
         }
+        time0 += dt;
+        for (int k = 0; k < 2; k++) kick[k] = Math.max(0, kick[k] - dt * 4);
         boolean live = false;
         for (int i = 0; i < n; i++) {
             ph[i] += dt * (0.42f + i * 0.02f);
@@ -99,6 +107,19 @@ public class PlinkoPals extends MiniGame {
                 if (x[k] < ax + 13) { x[k] = ax + 13; vx[k] = Math.abs(vx[k]) * 0.6f; }
                 if (x[k] > ax + aw - 13) { x[k] = ax + aw - 13; vx[k] = -Math.abs(vx[k]) * 0.6f; }
                 for (int p = 0; p < pgx.length; p++) knock(k, pgx[p], pgy[p], 22, 0);
+                for (int q = 0; q < 2; q++) {
+                    float by = top + (floor - top) * (0.36f + q * 0.36f), d = dist(x[k], y[k], bump(q), by);
+                    if (d < 40 && d > 0.1f) {
+                        float nx = (x[k] - bump(q)) / d, ny = (y[k] - by) / d;
+                        x[k] = bump(q) + nx * 40;
+                        y[k] = by + ny * 40;
+                        vx[k] = nx * 420;
+                        vy[k] = Math.min(ny * 420, 120) - 160;
+                        kick[q] = 1;
+                        fx.wave(bump(q), by, 60, GOLD);
+                        snd(Sfx.BOING);
+                    }
+                }
             }
             for (int j = 0; j < k; j++) if (on[j] && dist(x[k], y[k], x[j], y[j]) < 25) {
                 float a = ang(x[k] - x[j], y[k] - y[j]);
@@ -111,7 +132,11 @@ public class PlinkoPals extends MiniGame {
                 int b = (int) clamp((x[k] - ax) / aw * B, 0, B - 1);
                 if (val[b] > 0) {
                     gain(o[k], val[b], x[k], floor - 6);
-                    if (val[b] == 10) fx.burst(x[k], floor, GOLD, 20, 380);
+                    if (val[b] == 10) {
+                        fx.burst(x[k], floor, GOLD, 24, 420);
+                        fx.party(x[k], floor, 18);
+                        snd(Sfx.TILL);
+                    }
                 } else snd(Sfx.BUZZ);
             }
         }
@@ -129,30 +154,44 @@ public class PlinkoPals extends MiniGame {
             vx[k] -= nx * v * 1.5f;
             vy[k] -= ny * v * 1.5f;
             vx[k] += rr(-26, 26);
-            if (v < -150) snd(Sfx.TICK);
+            if (v < -150) snd(Sfx.N0 + (int) clamp((qx - ax) / aw * 4, 0, 3));
+        }
+    }
+
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        slab(c, ax - 8, ay + 50, ax + aw + 8, ay + ah - 2, 24, 12, 0xFF8A4FC0);
+        gbox(c, ax + 4, ay + 62, ax + aw - 4, ay + ah - 10, 16, 0xFF5A2F92, 0xFF3A1D66);
+        for (int k = 0; k < 40; k++) circ(c, ax + 20 + k * 373 % (aw - 40), ay + 80 + k * 191 % (ah - 180), 1.8f, 0x55FFFFFF);
+        for (int p = 0; p < pgx.length; p++) if (pgx[p] > 0) {
+            glow(c, pgx[p] + 2, pgy[p] + 7, 16, 0x88000820);
+            dot(c, pgx[p], pgy[p], 9, 0xFFFFE9C0);
         }
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF7A3E9D);
-        obox(c, ax, ay + 56, ax + aw, ay + ah, 20, 0xFF9557BB);
-        for (int p = 0; p < pgx.length; p++) {
-            circ(c, pgx[p], pgy[p] + 3, 10, 0x44201030);
-            circ(c, pgx[p], pgy[p], 9, CREAM);
+        for (int q = 0; q < 2; q++) {
+            float by = top + (floor - top) * (0.36f + q * 0.36f), bx = bump(q), r = 27 + kick[q] * 8;
+            glow(c, bx, by, 80, alpha(0xFFFF7FBF, 0.6f + kick[q] * 0.4f));
+            dot(c, bx, by, r, 0xFFFF5F9A);
+            ring(c, bx, by, r * 0.62f, 5, WHITE);
+            star(c, bx, by, 11, time, GOLD);
         }
         float bw = aw / B;
         for (int b = 0; b < B; b++) {
-            float jump = wob > 0 ? sin(wob * 30 + b) * 6 : 0;
-            int col = val[b] == 10 ? GOLD : val[b] == 5 ? 0xFF6CE5A0 : val[b] == 0 ? 0xFF5A4B6B : 0xFF8FD3FF;
-            obox(c, ax + b * bw + 6, floor + 24 + jump, ax + (b + 1) * bw - 6, ay + ah - 8 + jump, 10, col);
-            text(c, String.valueOf(val[b]), ax + (b + 0.5f) * bw, floor + 48 + jump, 36, INK);
+            float jump = wob > 0 ? sin(wob * 30 + b) * 8 : 0, l = ax + b * bw + 6, r = ax + (b + 1) * bw - 6;
+            int col = val[b] == 10 ? GOLD : val[b] == 5 ? 0xFF4FD98F : val[b] == 0 ? 0xFF6A5A86 : 0xFF6FC4FF;
+            if (val[b] == 10) glow(c, (l + r) / 2, floor + 50, 110, alpha(GOLD, 0.6f + 0.3f * sin(time * 6)));
+            obox(c, l, floor + 26 + jump, r, ay + ah - 12 + jump, 11, col);
+            text(c, String.valueOf(val[b]), (l + r) / 2, floor + 48 + jump, 38, INK);
         }
-        for (int k = 0; k < M; k++) if (on[k]) dot(c, x[k], y[k], 12, COL[o[k]]);
+        for (int k = 0; k < M; k++) if (on[k]) dot(c, x[k], y[k], 13, COL[o[k]]);
         for (int i = 0; i < n; i++) {
             float xx = dx(i);
-            if (left[i] > 0) dot(c, xx, ay + 78, 12, COL[i]);
-            critter(c, i, xx, ay + 44, 24, 0, 1, left[i] > 0 ? CALM : SLEEPY);
-            if (left[i] > 0) otext(c, "x" + left[i], xx + 38, ay + 44, 22, LIGHT[i]);
+            line(c, xx, ay - 10, xx, ay + 14, 4, INK);
+            if (left[i] > 0) dot(c, xx, ay + 80, 13, COL[i]);
+            critter(c, i, xx, ay + 40, 27, 0, 1, left[i] > 0 ? CALM : SLEEPY, 1, 1, sin(time * 4 + i) * 6);
+            if (left[i] > 0) otext(c, "x" + left[i], xx + 44, ay + 40, 23, LIGHT[i]);
         }
     }
 }

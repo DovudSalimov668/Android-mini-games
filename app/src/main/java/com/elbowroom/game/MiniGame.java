@@ -1,11 +1,14 @@
 package com.elbowroom.game;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
 import java.util.Random;
 
 /**
- * Base class of all fifty games. A game never knows whether a seat is a thumb or a robot: both
+ * Base class of all games. A game never knows whether a seat is a thumb or a robot: both
  * arrive through {@link #btn}, {@link #stick} and {@link #point}. World units: 720 high, 960-1700 wide.
  */
 public abstract class MiniGame {
@@ -42,6 +45,14 @@ public abstract class MiniGame {
     public boolean mute, flip;
     public float overT = -1;
     public boolean done;
+    /** Surroundings and ground, see {@link Scene}; -1 for none. */
+    public int theme = -1;
+    protected int ground = -1;
+    /** Timed games may pay double in their last ten seconds. */
+    protected boolean rushes;
+    public boolean rush;
+    /** Power-up seconds left per player. */
+    public final float[] fast = new float[4], shield = new float[4], big = new float[4], slowed = new float[4], twice = new float[4];
     /** Heats played and planned. A game with heats pays one point for every rival outlived. */
     public int heat = 1, heats = 1;
     private float interval;
@@ -109,7 +120,7 @@ public abstract class MiniGame {
                 t = 0;
                 for (int i = 0; i < n; i++) {
                     out[i] = held[i] = false;
-                    sx[i] = sy[i] = 0;
+                    sx[i] = sy[i] = fast[i] = shield[i] = big[i] = slowed[i] = twice[i] = 0;
                 }
                 startHeat();
                 snd(Sfx.BELL);
@@ -117,6 +128,17 @@ public abstract class MiniGame {
             return;
         }
         t += dt;
+        for (int i = 0; i < n; i++) {
+            fast[i] -= dt;
+            shield[i] -= dt;
+            big[i] -= dt;
+            slowed[i] -= dt;
+            twice[i] -= dt;
+        }
+        if (rushes && !rush && limit - t < 10) {
+            rush = true;
+            snd(Sfx.HURRY);
+        }
         for (int i = 0; i < n; i++) if (!human[i] && !out[i]) bot(i, dt);
         for (int i = 0; i < n; i++) if (held[i]) heldFor[i] += dt;
         if (overT < 0) update(dt);
@@ -205,8 +227,10 @@ public abstract class MiniGame {
         outAt[i] = t;
         held[i] = false;
         sx[i] = sy[i] = 0;
-        fx.burst(x, y, Art.COL[i], 22, 420);
+        fx.burst(x, y, Art.COL[i], 24, 440);
+        fx.stars(x, y, Art.GOLD, 5);
         fx.shake = 14;
+        fx.punch = 1;
         snd(Sfx.LOSE);
         if (human[i] && !mute) Sfx.vibrate(90);
         if (heats > 1) for (int j = 0; j < n; j++) if (!out[j]) score[j]++;
@@ -216,7 +240,15 @@ public abstract class MiniGame {
     /** Takes a heart; kills on the last one. */
     protected final void hurt(int i, float x, float y) {
         if (out[i] || lives == null) return;
+        if (shield[i] > 0) {
+            shield[i] = 0;
+            fx.wave(x, y, 90, 0xFF7FE8FF);
+            fx.say(x, y - 40, "BLOCKED", 26, 0xFF9FF0FF);
+            snd(Sfx.METAL);
+            return;
+        }
         lives[i]--;
+        fx.punch = Math.max(fx.punch, 0.5f);
         fx.burst(x, y, Art.COL[i], 10, 300);
         fx.shake = 8;
         if (lives[i] <= 0) kill(i, x, y);
@@ -226,6 +258,11 @@ public abstract class MiniGame {
         }
     }
 
+    /** What a point is worth to player i right now. */
+    protected final int bonus(int i) {
+        return (rush ? 2 : 1) * (twice[i] > 0 ? 2 : 1);
+    }
+
     protected final void hearts(int k) {
         lives = new int[4];
         for (int i = 0; i < 4; i++) lives[i] = k;
@@ -233,9 +270,11 @@ public abstract class MiniGame {
     }
 
     protected final void gain(int i, float pts, float x, float y) {
+        if (pts > 0) pts *= bonus(i);
         score[i] += pts;
         int p = Math.round(pts);
-        fx.say(x, y, (p >= 0 ? "+" : "") + p, 30, p >= 0 ? Art.LIGHT[i] : 0xFFFF8080);
+        fx.say(x, y, (p >= 0 ? "+" : "") + p, 30 + Math.min(16, p * 1.5f), p >= 0 ? rush || twice[i] > 0 ? Art.GOLD : Art.LIGHT[i] : 0xFFFF8080);
+        if (p > 0) fx.stars(x, y, Art.LIGHT[i], Math.min(5, 1 + p));
         snd(pts >= 0 ? Sfx.COIN : Sfx.BUZZ);
     }
 
@@ -255,6 +294,206 @@ public abstract class MiniGame {
 
     public String scoreText(int i) {
         return elim ? "" : String.valueOf(Math.round(score[i]));
+    }
+
+    // ---------------------------------------------------------------- power-ups
+
+    public static final int FAST = 0, SHIELD = 1, BIG = 2, FREEZE = 3, TWICE = 4, SPECIAL = 5, HEART = 6;
+    private static final int[] GOOD_COL = {0xFFFFD23F, 0xFF5FD4FF, 0xFFFF7FBF, 0xFFBFE6FF, 0xFFFFA23F, 0xFFB98CFF, 0xFFFF5F78};
+    private static final int GOODS = 3;
+    private final float[] gox = new float[GOODS], goy = new float[GOODS], goAge = new float[GOODS];
+    private final int[] gok = new int[GOODS];
+    private float goodIn = 5;
+    /** Kinds of power-ups that may appear in this game; empty for none. */
+    protected int[] goods = {};
+
+    /** Spawns power-ups in the arena and hands them to whoever touches them. Call from update. */
+    protected final void goods(float dt, float[] x, float[] y, float reach) {
+        if (goods.length == 0) return;
+        goodIn -= dt;
+        if (goodIn < 0) {
+            goodIn = rr(4, 7.5f);
+            for (int k = 0; k < GOODS; k++) if (goAge[k] <= 0) {
+                goAge[k] = 9;
+                gok[k] = goods[ri(goods.length)];
+                goodSpot(k);
+                fx.wave(gox[k], goy[k], 60, GOOD_COL[gok[k]]);
+                snd(Sfx.BUBBLE);
+                break;
+            }
+        }
+        for (int k = 0; k < GOODS; k++) {
+            if (goAge[k] <= 0) continue;
+            goAge[k] -= dt;
+            for (int i = 0; i < n; i++) if (!out[i] && dist(x[i], y[i], gox[k], goy[k]) < reach + 26) {
+                goAge[k] = 0;
+                take(i, gok[k], gox[k], goy[k]);
+                break;
+            }
+        }
+    }
+
+    private void goodSpot(int k) {
+        float[] p = {cx, cy};
+        for (int tries = 0; tries < 20; tries++) {
+            p[0] = cx + rr(-0.4f, 0.4f) * aw;
+            p[1] = cy + rr(-0.36f, 0.36f) * ah;
+            if (goodPlace(p)) break;
+        }
+        gox[k] = p[0];
+        goy[k] = p[1];
+    }
+
+    /** Lets a game reject or move a spot for a power-up. */
+    protected boolean goodPlace(float[] p) {
+        return true;
+    }
+
+    /** Position of the nearest power-up for robots, or null. */
+    protected final float[] nearGood(float x, float y, float within) {
+        float[] best = null;
+        for (int k = 0; k < GOODS; k++) if (goAge[k] > 0) {
+            float d = dist(x, y, gox[k], goy[k]);
+            if (d < within) {
+                within = d;
+                best = new float[]{gox[k], goy[k]};
+            }
+        }
+        return best;
+    }
+
+    protected final void take(int i, int kind, float x, float y) {
+        snd(Sfx.POWER);
+        fx.stars(x, y, GOOD_COL[kind], 8);
+        fx.wave(x, y, 90, GOOD_COL[kind]);
+        String[] what = {"SPEED!", "SHIELD!", "GIANT!", "FREEZE!", "DOUBLE POINTS!", "", "+1 HEART"};
+        if (kind != SPECIAL) fx.say(x, y - 34, what[kind], 30, GOOD_COL[kind]);
+        switch (kind) {
+            case FAST: fast[i] = 5; break;
+            case SHIELD: shield[i] = 12; break;
+            case BIG: big[i] = 6; break;
+            case TWICE: twice[i] = 8; break;
+            case HEART: if (lives != null) lives[i] = Math.min(4, lives[i] + 1); break;
+            case FREEZE: for (int j = 0; j < n; j++) if (j != i) slowed[j] = 3; break;
+            default:
+        }
+        picked(i, kind);
+    }
+
+    /** Called after a power-up was taken; games with a SPECIAL one act here. */
+    protected void picked(int i, int kind) {}
+
+    /** Speed factor of player i. */
+    protected final float pace(int i) {
+        return (fast[i] > 0 ? 1.42f : 1) * (slowed[i] > 0 ? 0.55f : 1);
+    }
+
+    protected final float girth(int i) {
+        return big[i] > 0 ? 1.4f * Math.min(1, big[i] * 3) + 1 - Math.min(1, big[i] * 3) : 1;
+    }
+
+    protected final void drawGoods(Canvas c) {
+        for (int k = 0; k < GOODS; k++) {
+            if (goAge[k] <= 0 || goAge[k] < 2 && (int) (goAge[k] * 8) % 2 == 0) continue;
+            float in = Math.min(1, (9 - goAge[k]) * 5), y = goy[k] - 12 + sin(Art.time * 4 + k) * 5, x = gox[k];
+            Art.shadow(c, x, goy[k] + 20, 22 * in);
+            Art.glow(c, x, y, 58 * in, Art.alpha(GOOD_COL[gok[k]], 0.55f));
+            Art.dot(c, x, y, 23 * in, GOOD_COL[gok[k]]);
+            goodIcon(c, gok[k], x, y, 13 * in);
+        }
+    }
+
+    /** Symbol of a power-up. */
+    protected void goodIcon(Canvas c, int kind, float x, float y, float s) {
+        int w = Art.WHITE, d = 0xFF3A2558;
+        switch (kind) {
+            case FAST:
+                float[] z = {x + s * 0.3f, y - s, x - s * 0.7f, y + s * 0.15f, x - s * 0.05f, y + s * 0.15f, x - s * 0.3f, y + s, x + s * 0.7f, y - s * 0.2f, x + s * 0.05f, y - s * 0.2f};
+                Art.poly(c, d, z, 6);
+                break;
+            case SHIELD:
+                float[] h = {x - s * 0.8f, y - s * 0.8f, x, y - s, x + s * 0.8f, y - s * 0.8f, x + s * 0.7f, y + s * 0.25f, x, y + s, x - s * 0.7f, y + s * 0.25f};
+                Art.poly(c, d, h, 6);
+                Art.line(c, x, y - s * 0.55f, x, y + s * 0.5f, s * 0.24f, w);
+                break;
+            case BIG:
+                for (int q = -1; q <= 1; q += 2) Art.arrow(c, x + q * s * 0.62f, y, s * 0.62f, q > 0 ? 0 : 3.1416f, d);
+                break;
+            case FREEZE:
+                for (int q = 0; q < 3; q++) Art.line(c, x - cos(q * 1.047f) * s * 0.85f, y - sin(q * 1.047f) * s * 0.85f, x + cos(q * 1.047f) * s * 0.85f, y + sin(q * 1.047f) * s * 0.85f, s * 0.24f, 0xFF2F7BD0);
+                break;
+            case TWICE:
+                Art.text(c, "x2", x, y, s * 1.5f, d);
+                break;
+            case HEART:
+                Art.heart(c, x, y, s * 0.8f, w);
+                break;
+            default:
+                Art.star(c, x, y, s, 0, Art.GOLD);
+        }
+    }
+
+    /** Glows and bubbles that show which power-ups player i has. Draw right after the player. */
+    protected final void aura(Canvas c, int i, float x, float y, float r) {
+        if (fast[i] > 0 && chance(0.4f)) fx.puff(x, y + r * 0.6f, 0x99FFE27A);
+        if (slowed[i] > 0) {
+            Art.circ(c, x, y, r * 1.12f, 0x66BFE6FF);
+            for (int q = 0; q < 3; q++) Art.star(c, x + cos(q * 2.1f + 1) * r * 0.8f, y + sin(q * 2.1f + 1) * r * 0.7f, r * 0.2f, q, 0xFFE8F8FF);
+        }
+        if (shield[i] > 0 && (shield[i] > 2 || (int) (shield[i] * 7) % 2 == 0)) {
+            Art.circ(c, x, y, r * 1.45f, 0x335FD4FF);
+            Art.ring(c, x, y, r * 1.45f, 3.5f, 0xCC9FF0FF);
+            Art.arc(c, x, y, r * 1.22f, 205, 50, 4, 0xCCFFFFFF);
+        }
+        if (twice[i] > 0) Art.otext(c, "x2", x + r, y - r * 1.25f, 20, Art.GOLD);
+    }
+
+    // ---------------------------------------------------------------- picture
+
+    private static final int EDGE = 16;
+    private static final Bitmap[] PLATE = new Bitmap[2];
+    private static final MiniGame[] USER = new MiniGame[2];
+    private static int turnPlate;
+    private static final RectF FULL = new RectF();
+    private static final Paint COPY = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private int plate = -1;
+
+    /** Everything that never moves. Painted once per game, so it may be detailed. */
+    protected void scenery(Canvas c) {
+        if (theme >= 0) Scene.paint(c, theme, W, H, getClass().getName().hashCode());
+        else Art.bg(c, W, H, 0xFF5B4A8C);
+        if (ground >= 0) Scene.floor(c, ground, ax, ay, ax + aw, ay + ah - 4, 26, 15, getClass().getName().hashCode() + 7);
+    }
+
+    /** Draws only what stands around the game; the result screen uses it too. */
+    public final void backdrop(Canvas c) {
+        if (plate < 0 || USER[plate] != this) {
+            plate = turnPlate = 1 - turnPlate;
+            USER[plate] = this;
+            float s = Math.min(1, Art.res), keep = Art.res;
+            int pw = Math.round((W + EDGE * 2) * s), ph = Math.round((H + EDGE * 2) * s);
+            if (PLATE[plate] == null || PLATE[plate].getWidth() != pw || PLATE[plate].getHeight() != ph) PLATE[plate] = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+            Canvas m = new Canvas(PLATE[plate]);
+            m.scale(s, s);
+            m.translate(EDGE, EDGE);
+            Art.res = s;
+            scenery(m);
+            Art.res = keep;
+        }
+        FULL.set(-EDGE, -EDGE, W + EDGE, H + EDGE);
+        c.drawBitmap(PLATE[plate], null, FULL, COPY);
+        if (theme >= 0) Scene.air(c, theme, W, H);
+    }
+
+    /** Draws the whole game: scenery, moving air, the game itself. */
+    public final void render(Canvas c) {
+        backdrop(c);
+        draw(c);
+    }
+
+    /** Forgets the painted scenery, for example when a player changed colour. */
+    public static void repaint() {
+        USER[0] = USER[1] = null;
     }
 
     // ---------------------------------------------------------------- geometry of the seats

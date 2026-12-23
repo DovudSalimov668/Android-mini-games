@@ -12,11 +12,16 @@ public class SnowSiege extends MiniGame {
     static final int M = 24;
     final float[] bx = new float[M], by = new float[M], bvx = new float[M], bvy = new float[M], bl = new float[M];
     final int[] bo = new int[M];
+    /** Size of each ball, 1 to 2.4. Running rolls the ball in your hands bigger. */
+    final float[] bz = new float[M], roll = {1, 1, 1, 1};
     final float[][] fort = new float[6][];
 
     protected void init() {
-        hearts(4);
-        limit = 60;
+        theme = Scene.SNOW;
+        ground = Scene.SNOWY;
+        goods = new int[]{FAST, SHIELD, BIG, HEART};
+        hearts(3);
+        limit = 62;
         for (int k = 0; k < 6; k++) {
             float a = k * 1.0472f + 0.5f;
             fort[k] = new float[]{cx + cos(a) * aw * 0.24f, cy + sin(a) * ah * 0.27f, 34, 4};
@@ -40,7 +45,11 @@ public class SnowSiege extends MiniGame {
             by[k] = y[i] + fyy[i] * 34;
             bvx[k] = fxx[i] * 640;
             bvy[k] = fyy[i] * 640;
-            bl[k] = 1.1f;
+            bz[k] = roll[i] * (big[i] > 0 ? 1.35f : 1);
+            bl[k] = 1.1f + bz[k] * 0.2f;
+            bvx[k] *= 1.12f - bz[k] * 0.14f;
+            bvy[k] *= 1.12f - bz[k] * 0.14f;
+            roll[i] = 1;
             bo[k] = i;
             break;
         }
@@ -80,14 +89,22 @@ public class SnowSiege extends MiniGame {
         }
     }
 
+    protected boolean goodPlace(float[] p) {
+        for (float[] f : fort) if (dist(p[0], p[1], f[0], f[1]) < f[2] + 40) return false;
+        return true;
+    }
+
     protected void update(float dt) {
+        goods(dt, x, y, 26);
         for (int i = 0; i < n; i++) {
             if (out[i]) continue;
             cool[i] -= dt;
             safe[i] -= dt;
             float k = Math.min(1, dt * 8);
-            vx[i] += (sx[i] * 235 - vx[i]) * k;
-            vy[i] += (sy[i] * 235 - vy[i]) * k;
+            float sp = 238 * pace(i) * (1.05f - (roll[i] - 1) * 0.16f);
+            vx[i] += (sx[i] * sp - vx[i]) * k;
+            vy[i] += (sy[i] * sp - vy[i]) * k;
+            if (cool[i] <= 0 && held[i]) roll[i] = Math.min(2.4f, roll[i] + dt * 0.62f * dist(0, 0, sx[i], sy[i]));
             if (Math.abs(sx[i]) + Math.abs(sy[i]) > 0.3f) {
                 float l = dist(0, 0, sx[i], sy[i]);
                 fxx[i] = sx[i] / l;
@@ -110,55 +127,79 @@ public class SnowSiege extends MiniGame {
             bx[k] += bvx[k] * dt;
             by[k] += bvy[k] * dt;
             if (bx[k] < ax || bx[k] > ax + aw || by[k] < ay || by[k] > ay + ah) bl[k] = 0;
-            for (float[] f : fort) if (f[3] > 0 && dist(bx[k], by[k], f[0], f[1]) < f[2] + 9) {
-                f[3]--;
+            for (float[] f : fort) if (f[3] > 0 && dist(bx[k], by[k], f[0], f[1]) < f[2] + 9 * bz[k]) {
+                f[3] -= bz[k] > 1.8f ? 3 : 1;
                 f[2] = 20 + f[3] * 3.5f;
                 bl[k] = 0;
                 fx.burst(bx[k], by[k], WHITE, 8, 220);
                 snd(Sfx.TAP);
                 break;
             }
-            for (int i = 0; i < n && bl[k] > 0; i++) if (!out[i] && i != bo[k] && safe[i] <= 0 && dist(bx[k], by[k], x[i], y[i]) < 36) {
+            for (int i = 0; i < n && bl[k] > 0; i++) if (!out[i] && i != bo[k] && safe[i] <= 0 && dist(bx[k], by[k], x[i], y[i]) < 27 + 9 * bz[k]) {
                 bl[k] = 0;
                 safe[i] = 1.4f;
-                vx[i] += bvx[k] * 0.9f;
-                vy[i] += bvy[k] * 0.9f;
-                fx.burst(x[i], y[i], WHITE, 14, 320);
+                vx[i] += bvx[k] * 0.8f * bz[k];
+                vy[i] += bvy[k] * 0.8f * bz[k];
+                fx.burst(x[i], y[i], WHITE, 10 + (int) (bz[k] * 6), 260 + bz[k] * 80);
+                if (bz[k] > 1.8f && lives[i] > 1 && shield[i] <= 0) {
+                    // A really big one takes two hearts.
+                    lives[i]--;
+                    fx.say(x[i], y[i] - 60, "BIG ONE!", 30, WHITE);
+                }
                 hurt(i, x[i], y[i]);
             }
-            if (bl[k] <= 0) fx.puff(bx[k], by[k], WHITE);
+            if (bl[k] <= 0) for (int z = 0; z < 4; z++) fx.puff(bx[k] + rr(-9, 9), by[k] + rr(-9, 9), WHITE);
         }
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF7FA8D6);
-        obox(c, ax, ay, ax + aw, ay + ah, 26, 0xFFEFF8FF);
-        for (int k = 0; k < 20; k++) arc(c, ax + 40 + k * 217 % (aw - 80), ay + 40 + k * 149 % (ah - 70), 20, 200, 130, 5, 0xFFD5E7F7);
         for (float[] f : fort) {
             if (f[3] <= 0) {
-                oval(c, f[0], f[1], 22, 12, 0xFFD5E7F7);
+                oval(c, f[0], f[1] + 4, 30, 15, 0xFFC4DCF2);
+                oval(c, f[0], f[1], 28, 12, WHITE);
                 continue;
             }
-            shadow(c, f[0], f[1] + f[2], f[2] * 1.1f);
-            dot(c, f[0], f[1], f[2], 0xFFFFFFFF);
-            circ(c, f[0] + f[2] * 0.25f, f[1] + f[2] * 0.25f, f[2] * 0.6f, 0xFFDDEDF9);
+            float s = f[2];
+            shadow(c, f[0], f[1] + s * 0.9f, s * 1.25f);
+            circ(c, f[0], f[1], s + 3.5f, 0xFF6F93BC);
+            gcirc(c, f[0], f[1], s, WHITE, 0xFFC2DAF2);
+            circ(c, f[0], f[1] - s * 0.7f, s * 0.62f + 3.5f, 0xFF6F93BC);
+            gcirc(c, f[0], f[1] - s * 0.7f, s * 0.62f, WHITE, 0xFFCFE3F6);
+            for (int q = -1; q <= 1; q += 2) circ(c, f[0] + q * s * 0.2f, f[1] - s * 0.8f, 3, INK);
+            poly(c, 0xFFFF9440, f[0] - 2, f[1] - s * 0.72f, f[0] - 2, f[1] - s * 0.58f, f[0] + s * 0.42f, f[1] - s * 0.6f);
+            for (int q = 0; q < 2; q++) circ(c, f[0], f[1] - s * 0.1f + q * s * 0.36f, 3, INK);
         }
+        drawGoods(c);
         for (int k = 0; k < M; k++) if (bl[k] > 0) {
-            shadow(c, bx[k], by[k] + 16, 9);
-            dot(c, bx[k], by[k], 9, mix(WHITE, COL[bo[k]], 0.35f));
+            float r = 9.5f * bz[k];
+            shadow(c, bx[k], by[k] + r + 9, r * 1.1f);
+            line(c, bx[k], by[k], bx[k] - bvx[k] * 0.06f, by[k] - bvy[k] * 0.06f, r * 1.1f, 0x66FFFFFF);
+            circ(c, bx[k], by[k], r + 3, 0xFF6F93BC);
+            circ(c, bx[k], by[k], r, mix(WHITE, COL[bo[k]], 0.25f));
+            lit(c, bx[k], by[k], r, r);
         }
         for (int i = 0; i < n; i++) {
             if (out[i]) {
-                dot(c, x[i], y[i] + 6, 24, WHITE);
-                critter(c, i, x[i], y[i] - 16, 17, 0, 0, DIZZY);
+                circ(c, x[i], y[i] + 8, 29, 0xFF6F93BC);
+                gcirc(c, x[i], y[i] + 8, 26, WHITE, 0xFFC2DAF2);
+                critter(c, i, x[i], y[i] - 18, 19, 0, 0, DIZZY);
                 continue;
             }
-            shadow(c, x[i], y[i] + 27, 28);
             if (safe[i] > 0 && (int) (safe[i] * 14) % 2 == 0) continue;
-            arrow(c, x[i] + fxx[i] * 48, y[i] + fyy[i] * 48, 12, ang(fxx[i], fyy[i]), cool[i] <= 0 ? COL[i] : 0x55201030);
-            critter(c, i, x[i], y[i], 28, fxx[i], fyy[i], safe[i] > 0 ? DIZZY : CALM);
-            if (cool[i] <= 0) dot(c, x[i] + fxx[i] * 22 - fyy[i] * 22, y[i] + fyy[i] * 22 + fxx[i] * 22, 8, WHITE);
-            for (int k = 0; k < lives[i]; k++) circ(c, x[i] - 18 + k * 12, y[i] + 41, 4.5f, COL[i]);
+            float g = girth(i), hop = held[i] ? Math.abs(sin(t * 14 + i)) * 7 : 0, r = 9.5f * roll[i] * g;
+            shadow(c, x[i], y[i] + 28 * g, 30 * g);
+            arrow(c, x[i] + fxx[i] * 58 * g, y[i] + fyy[i] * 58 * g, 14, ang(fxx[i], fyy[i]), INK);
+            arrow(c, x[i] + fxx[i] * 58 * g, y[i] + fyy[i] * 58 * g, 9, ang(fxx[i], fyy[i]), cool[i] <= 0 ? COL[i] : 0xFF9AA8BC);
+            critter(c, i, x[i], y[i] - hop, 29 * g, fxx[i], fyy[i], safe[i] > 0 ? DIZZY : roll[i] > 2 ? ANGRY : CALM, 1, 1, clamp(vx[i] * 0.05f, -12, 12));
+            if (cool[i] <= 0) {
+                float hx = x[i] + fxx[i] * 24 - fyy[i] * 26, hy = y[i] + fyy[i] * 24 + fxx[i] * 26 - hop;
+                if (roll[i] > 1.8f) glow(c, hx, hy, r * 2.4f, 0xCCFFFFFF);
+                circ(c, hx, hy, r + 3, 0xFF6F93BC);
+                circ(c, hx, hy, r, WHITE);
+                lit(c, hx, hy, r, r);
+            }
+            aura(c, i, x[i], y[i], 28 * g);
+            for (int k = 0; k < lives[i]; k++) heart(c, x[i] - (lives[i] - 1) * 8 + k * 16, y[i] + 46 * g, 6, 0xFFFF4F6D);
         }
     }
 }

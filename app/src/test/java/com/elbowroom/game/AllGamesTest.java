@@ -108,15 +108,7 @@ public class AllGamesTest {
 
     /** Plays one game with four people of whom only `seat` touches the phone. Returns a fingerprint of what was on screen. */
     private static String only(int id, int seat, long seed, boolean active) {
-        Shell shell = new Shell(new Shell.Store() {
-            @Override
-            public int get(String key, int fallback) {
-                return key.equals("humans") ? 4 : key.equals("bots") ? 0 : fallback;
-            }
-
-            @Override
-            public void put(String key, int value) {}
-        }, seed);
+        Shell shell = new Shell(FakeHost.with(4, 0), seed);
         Art.time = 0;
         Bitmap b = Bitmap.createBitmap(180, 90, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
@@ -154,7 +146,7 @@ public class AllGamesTest {
             }
             shell.frame(1 / 60f);
             if (k % 150 == 149) {
-                g.draw(c);
+                g.render(c);
                 b.getPixels(px, 0, 180, 0, 0, 180, 90);
                 seen.append(java.util.Arrays.hashCode(px)).append(' ');
             }
@@ -184,7 +176,7 @@ public class AllGamesTest {
             for (int s = 0; s < 200; s++) g.step(1 / 60f);
             Canvas c = new Canvas(b);
             c.scale(1 / 3f, 1 / 3f);
-            g.draw(c);
+            g.render(c);
             java.util.Set<Integer> colours = new java.util.HashSet<>();
             for (int k = 0; k < 900; k++) colours.add(b.getPixel(k * 37 % 480, k * 53 % 240));
             assertNotNull(b);

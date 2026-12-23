@@ -1,15 +1,22 @@
 package com.elbowroom.game;
 
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 
+import java.util.HashMap;
+
 /**
- * Every pixel in the game is drawn by these helpers. There are no image files, which keeps the
- * APK tiny and sharp on any screen. Main thread only: the paints are shared.
+ * Every pixel in the game is drawn by these helpers. Light comes from the upper left: balls are lit
+ * like balls, boxes have a face and a lower edge, shadows are soft. There are no image files, so
+ * everything stays sharp on any screen. Main thread only: the paints are shared.
  */
 public final class Art {
     private Art() {}
@@ -18,26 +25,25 @@ public final class Art {
     public static final int CREAM = 0xFFFFF3DA;
     public static final int WHITE = 0xFFFFFFFF;
     public static final int GOLD = 0xFFFFC93C;
-    /** Player colours: Chili, Bloop, Moss, Zest. */
+    /** Colours of the four players. {@link Look#apply} changes them when somebody picks another colour. */
     public static final int[] COL = {0xFFFF5A5F, 0xFF2F9BFF, 0xFF3CC46A, 0xFFFFC22E};
     public static final int[] DARK = {0xFFC93A48, 0xFF1E6FC4, 0xFF27934B, 0xFFD9930F};
     public static final int[] LIGHT = {0xFFFFC2BD, 0xFFB5DCFF, 0xFFBDEEC9, 0xFFFFE9A8};
+    /** Names of the four players, in the language of the game or as typed by the players. */
     public static final String[] NAME = {"CHILI", "BLOOP", "MOSS", "ZEST"};
 
     public static final int CALM = 0, HAPPY = 1, DIZZY = 2, SCARED = 3, ANGRY = 4, SLEEPY = 5;
 
-    public static final int HATS = 9;
-    public static final String[] HAT_NAME = {"BARE", "CROWN", "TOP HAT", "PARTY", "PROPELLER",
-            "CHEF", "VIKING", "COWBOY", "FLOWER"};
-    /** Hat worn by each player. */
-    public static final int[] hat = {0, 0, 0, 0};
     /** Seconds since launch, used for blinking and idle wobbles. */
     public static float time;
 
     private static final Paint F = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint S = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint T = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint IMG = new Paint(Paint.FILTER_BITMAP_FLAG);
     private static final RectF R = new RectF();
+    private static final Matrix M = new Matrix();
+    private static Typeface body = Typeface.create("sans-serif-black", Typeface.NORMAL), head = body;
 
     static {
         F.setStyle(Paint.Style.FILL);
@@ -45,8 +51,19 @@ public final class Art {
         S.setStrokeCap(Paint.Cap.ROUND);
         S.setStrokeJoin(Paint.Join.ROUND);
         T.setTextAlign(Paint.Align.CENTER);
-        T.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        T.setTypeface(body);
         T.setStrokeJoin(Paint.Join.ROUND);
+    }
+
+    /** Loads the typefaces. Without this call the game falls back to the system font. */
+    public static void init(AssetManager a) {
+        try {
+            body = Typeface.createFromAsset(a, "font/main.ttf");
+            head = Typeface.createFromAsset(a, "font/title.ttf");
+            T.setTypeface(body);
+        } catch (RuntimeException e) {
+            // Keep the system font.
+        }
     }
 
     // ---------------------------------------------------------------- colour
@@ -64,6 +81,159 @@ public final class Art {
         return (int) ((col >>> 24) * a) << 24 | col & 0xFFFFFF;
     }
 
+    public static int light(int col, float k) {
+        return mix(col, WHITE, k);
+    }
+
+    /** Darker, and a touch cooler, like something in the shade. */
+    public static int shade(int col, float k) {
+        return mix(col, col & 0xFF000000 | 0x1B1035, k);
+    }
+
+    /** Outline colour that goes with a fill: dark, but still tinted. */
+    public static int edge(int col) {
+        return shade(col | 0xFF000000, 0.74f);
+    }
+
+    // ---------------------------------------------------------------- light
+
+    private static Bitmap ball, soft, frameShade;
+
+    /** Shading of a lit sphere: white where the light falls, black where it does not. */
+    private static Bitmap ball() {
+        if (ball != null) return ball;
+        int n = 192;
+        int[] px = new int[n * n];
+        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
+            float x = (i + 0.5f) / n * 2 - 1, y = (j + 0.5f) / n * 2 - 1, q = x * x + y * y;
+            if (q >= 1) continue;
+            float z = (float) Math.sqrt(1 - q), d = Math.max(0, x * -0.42f + y * -0.62f + z * 0.66f);
+            float lit = 0.56f + 0.66f * d;
+            // Light bounced back from the ground.
+            lit += Math.max(0, y * 0.8f + x * 0.35f - 0.35f) * 0.38f;
+            float hx = -0.21f, hy = -0.31f, hz = 0.927f, s = Math.max(0, x * hx + y * hy + z * hz);
+            float spec = (float) Math.pow(s, 60) * 0.7f;
+            float white = Math.min(0.85f, Math.max(0, lit - 0.98f) * 1.1f + spec), black = Math.max(0, 0.98f - lit) * 0.66f;
+            float rim = Math.min(1, (1 - (float) Math.sqrt(q)) * n / 2.4f);
+            px[i + j * n] = white > black ? (int) (255 * white * rim) << 24 | 0xFFFFFF : (int) (255 * black * rim) << 24 | 0x1B1035;
+        }
+        ball = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888);
+        return ball;
+    }
+
+    /** A blurred dot: soft shadows and glows are tinted copies of it. */
+    private static Bitmap soft() {
+        if (soft != null) return soft;
+        int n = 96;
+        int[] px = new int[n * n];
+        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
+            float x = (i + 0.5f) / n * 2 - 1, y = (j + 0.5f) / n * 2 - 1, q = Math.max(0, 1 - (float) Math.sqrt(x * x + y * y));
+            px[i + j * n] = (int) (255 * q * q * (3 - 2 * q)) << 24;
+        }
+        Bitmap b = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888);
+        soft = b.extractAlpha();
+        return soft;
+    }
+
+    /** Lights a disc drawn in any colour. */
+    public static void lit(Canvas c, float x, float y, float rx, float ry) {
+        R.set(x - rx, y - ry, x + rx, y + ry);
+        c.drawBitmap(ball(), null, R, IMG);
+    }
+
+    public static void glow(Canvas c, float x, float y, float r, int col) {
+        F.setColor(col);
+        F.setFilterBitmap(true);
+        R.set(x - r, y - r, x + r, y + r);
+        c.drawBitmap(soft(), null, R, F);
+    }
+
+    /** Darkens the corners of the picture, like a lens. */
+    public static void vignette(Canvas c, float w, float h) {
+        if (frameShade == null) {
+            int n = 128, m = 64;
+            int[] px = new int[n * m];
+            for (int j = 0; j < m; j++) for (int i = 0; i < n; i++) {
+                float x = (i + 0.5f) / n * 2 - 1, y = (j + 0.5f) / m * 2 - 1, q = Math.max(0, (x * x * x * x + y * y * y * y) * 0.62f - 0.12f);
+                px[i + j * n] = (int) (255 * Math.min(0.3f, q * 0.42f)) << 24 | 0x140A28;
+            }
+            frameShade = Bitmap.createBitmap(px, n, m, Bitmap.Config.ARGB_8888);
+        }
+        R.set(0, 0, w, h);
+        c.drawBitmap(frameShade, null, R, IMG);
+    }
+
+    private static final HashMap<Long, LinearGradient> GRADS = new HashMap<>();
+
+    /** Vertical gradient between two heights, for the fill paint. */
+    private static Shader grad(int top, int bot, float y0, float y1) {
+        long k = (long) top << 32 | bot & 0xFFFFFFFFL;
+        LinearGradient g = GRADS.get(k);
+        if (g == null) {
+            if (GRADS.size() > 220) GRADS.clear();
+            g = new LinearGradient(0, 0, 0, 1, top, bot, Shader.TileMode.CLAMP);
+            GRADS.put(k, g);
+        }
+        M.setScale(1, Math.max(0.01f, y1 - y0));
+        M.postTranslate(0, y0);
+        g.setLocalMatrix(M);
+        return g;
+    }
+
+    /** Rounded box with a vertical gradient. */
+    public static void gbox(Canvas c, float l, float t, float r, float b, float rad, int top, int bot) {
+        F.setColor(WHITE);
+        F.setShader(grad(top, bot, t, b));
+        R.set(l, t, r, b);
+        c.drawRoundRect(R, rad, rad, F);
+        F.setShader(null);
+    }
+
+    /** Circle with a vertical gradient. */
+    public static void gcirc(Canvas c, float x, float y, float r, int top, int bot) {
+        if (r <= 0) return;
+        F.setColor(WHITE);
+        F.setShader(grad(top, bot, y - r, y + r));
+        c.drawCircle(x, y, r, F);
+        F.setShader(null);
+    }
+
+    public static void gpoly(Canvas c, int top, int bot, float[] p, int count) {
+        float y0 = p[1], y1 = p[1];
+        for (int i = 1; i < count; i++) {
+            y0 = Math.min(y0, p[i * 2 + 1]);
+            y1 = Math.max(y1, p[i * 2 + 1]);
+        }
+        Path q = outline(p, count);
+        F.setColor(WHITE);
+        F.setShader(grad(top, bot, (y0 - p[1]) * res, (y1 - p[1]) * res));
+        c.save();
+        c.translate(p[0], p[1]);
+        c.scale(1 / res, 1 / res);
+        c.drawPath(q, F);
+        c.restore();
+        F.setShader(null);
+    }
+
+    /** A thick slab lying on the ground: soft shadow, side of height h, lit top. */
+    public static void slab(Canvas c, float l, float t, float r, float b, float rad, float h, int col) {
+        glow(c, l, b + h, rad * 2 + 40, 0x44000000);
+        glow(c, r, b + h, rad * 2 + 40, 0x44000000);
+        F.setColor(0x38100820);
+        R.set(l - 6, t + h * 0.6f, r + 6, b + h + 12);
+        c.drawRoundRect(R, rad + 6, rad + 6, F);
+        int e = edge(col);
+        F.setColor(e);
+        R.set(l - 4, t - 4, r + 4, b + h + 4);
+        c.drawRoundRect(R, rad + 4, rad + 4, F);
+        gbox(c, l, t + h, r, b + h, rad, shade(col, 0.34f), shade(col, 0.52f));
+        gbox(c, l, t, r, b, rad, light(col, 0.12f), shade(col, 0.07f));
+        S.setColor(alpha(WHITE, 0.3f));
+        S.setStrokeWidth(4);
+        R.set(l + 3, t + 3, r - 3, b - 1);
+        c.drawRoundRect(R, rad, rad, S);
+    }
+
     // ---------------------------------------------------------------- shapes
 
     public static void circ(Canvas c, float x, float y, float r, int col) {
@@ -72,13 +242,15 @@ public final class Art {
         c.drawCircle(x, y, r, F);
     }
 
-    /** Circle with a chunky ink outline, the house style for solid objects. */
+    /** A lit ball with a dark outline: the house style for round objects. */
     public static void dot(Canvas c, float x, float y, float r, int col) {
         if (r <= 0) return;
-        F.setColor(INK);
-        c.drawCircle(x, y, r + 3.5f, F);
+        float e = Math.min(3.5f, 1.4f + r * 0.14f);
+        F.setColor(edge(col));
+        c.drawCircle(x, y, r + e, F);
         F.setColor(col);
         c.drawCircle(x, y, r, F);
+        if (r > 4) lit(c, x, y, r, r);
     }
 
     public static void ring(Canvas c, float x, float y, float r, float w, int col) {
@@ -105,13 +277,28 @@ public final class Art {
         c.drawRoundRect(R, rad, rad, F);
     }
 
+    /** A solid box: outline, lower edge in shadow, lit face with a sheen. */
     public static void obox(Canvas c, float l, float t, float r, float b, float rad, int col) {
-        F.setColor(INK);
+        float h = b - t, w = r - l, lip = Math.min(9, Math.min(h, w) * 0.17f);
+        rad = Math.min(rad, Math.min(h, w) / 2);
+        F.setColor(edge(col));
         R.set(l - 3.5f, t - 3.5f, r + 3.5f, b + 3.5f);
         c.drawRoundRect(R, rad + 3.5f, rad + 3.5f, F);
-        F.setColor(col);
+        F.setColor(shade(col, 0.32f));
         R.set(l, t, r, b);
         c.drawRoundRect(R, rad, rad, F);
+        if (h > 64) gbox(c, l, t, r, b - lip, rad, light(col, 0.13f), shade(col, 0.05f));
+        else {
+            F.setColor(col);
+            R.set(l, t, r, b - lip);
+            c.drawRoundRect(R, rad, rad, F);
+        }
+        if (w > 9 && h > 9) {
+            float in = Math.min(rad * 0.55f + 1.5f, w * 0.3f), s = Math.max(1.6f, Math.min(5, h * 0.09f));
+            F.setColor(0x66FFFFFF);
+            R.set(l + in, t + 2.2f, r - in, t + 2.2f + s);
+            c.drawRoundRect(R, s / 2, s / 2, F);
+        }
     }
 
     public static void frame(Canvas c, float l, float t, float r, float b, float rad, float w, int col) {
@@ -230,6 +417,8 @@ public final class Art {
             STAR[i * 2 + 1] = y + (float) Math.sin(a) * q;
         }
         opoly(c, col, r * 0.28f, STAR, 10);
+        gpoly(c, light(col, 0.35f), shade(col, 0.12f), STAR, 10);
+        if (r > 9) circ(c, x - r * 0.2f, y - r * 0.24f, r * 0.14f, 0x99FFFFFF);
     }
 
     public static void heart(Canvas c, float x, float y, float r, int col) {
@@ -240,6 +429,7 @@ public final class Art {
             circ(c, x + r * 0.45f, y - r * 0.25f, r * 0.52f + g, cc);
             poly(c, cc, x - r * 0.93f - g, y - g * 0.4f, x + r * 0.93f + g, y - g * 0.4f, x, y + r + g * 1.3f);
         }
+        oval(c, x - r * 0.5f, y - r * 0.42f, r * 0.2f, r * 0.13f, 0xAAFFFFFF);
     }
 
     /** Triangle arrow head pointing along angle a. */
@@ -250,34 +440,81 @@ public final class Art {
                 x - cs * r * 0.6f + sn * r * 0.8f, y - sn * r * 0.6f - cs * r * 0.8f);
     }
 
+    /** Soft contact shadow on the ground. */
     public static void shadow(Canvas c, float x, float y, float r) {
-        oval(c, x, y, r, r * 0.36f, 0x33201030);
+        F.setColor(0x9A120820);
+        F.setFilterBitmap(true);
+        R.set(x - r * 1.35f, y - r * 0.5f, x + r * 1.35f, y + r * 0.5f);
+        c.drawBitmap(soft(), null, R, F);
     }
 
     // ---------------------------------------------------------------- text
 
     public static void text(Canvas c, String s, float x, float y, float size, int col) {
+        s = Tr.t(s);
         T.setStyle(Paint.Style.FILL);
         T.setTextSize(size);
         T.setColor(col);
-        c.drawText(s, x, y + size * 0.36f, T);
+        c.drawText(s, x, y + size * 0.355f, T);
     }
 
-    /** Text with an ink outline. */
+    /** Raised lettering: outline, a lower edge, and the letter itself. */
     public static void otext(Canvas c, String s, float x, float y, float size, int col) {
+        s = Tr.t(s);
+        float base = y + size * 0.355f;
         T.setTextSize(size);
         T.setStyle(Paint.Style.STROKE);
         T.setStrokeWidth(size * 0.2f);
         T.setColor(INK);
-        c.drawText(s, x, y + size * 0.36f, T);
+        c.drawText(s, x, base + size * 0.065f, T);
+        c.drawText(s, x, base, T);
         T.setStyle(Paint.Style.FILL);
-        T.setColor(col);
-        c.drawText(s, x, y + size * 0.36f, T);
+        if (size > 30) {
+            T.setColor(shade(col, 0.35f));
+            c.drawText(s, x, base + size * 0.05f, T);
+            T.setShader(grad(light(col, 0.42f), col, base - size * 0.72f, base));
+            T.setColor(WHITE);
+            c.drawText(s, x, base, T);
+            T.setShader(null);
+        } else {
+            T.setColor(col);
+            c.drawText(s, x, base, T);
+        }
+    }
+
+    /** Big display lettering in the title face. */
+    public static void title(Canvas c, String s, float x, float y, float size, int col) {
+        T.setTypeface(head);
+        s = Tr.t(s);
+        float base = y + size * 0.36f;
+        T.setTextSize(size);
+        T.setStyle(Paint.Style.STROKE);
+        T.setColor(INK);
+        T.setStrokeWidth(size * 0.24f);
+        c.drawText(s, x, base + size * 0.12f, T);
+        c.drawText(s, x, base, T);
+        T.setStyle(Paint.Style.FILL);
+        for (int k = 5; k > 0; k--) {
+            T.setColor(shade(col, 0.3f + k * 0.05f));
+            c.drawText(s, x, base + size * 0.024f * k, T);
+        }
+        T.setShader(grad(light(col, 0.62f), col, base - size * 0.72f, base));
+        T.setColor(WHITE);
+        c.drawText(s, x, base, T);
+        T.setShader(null);
+        T.setTypeface(body);
+    }
+
+    public static float titleWidth(String s, float size) {
+        T.setTypeface(head);
+        float w = width(s, size);
+        T.setTypeface(body);
+        return w;
     }
 
     public static float width(String s, float size) {
         T.setTextSize(size);
-        return T.measureText(s);
+        return T.measureText(Tr.t(s));
     }
 
     /** Largest size up to `size` at which the text fits in `max` units. */
@@ -288,7 +525,7 @@ public final class Art {
 
     /** Word-wrapped, centred text. Returns the height used. */
     public static float para(Canvas c, String s, float x, float y, float size, float max, int col) {
-        String[] words = s.split(" ");
+        String[] words = Tr.t(s).split(" ");
         StringBuilder row = new StringBuilder();
         float yy = y;
         for (String w : words) {
@@ -307,7 +544,14 @@ public final class Art {
     // ---------------------------------------------------------------- backdrops
 
     public static void bg(Canvas c, float w, float h, int col) {
-        rect(c, -80, -80, w + 80, h + 80, col);
+        bg(c, w, h, light(col, 0.16f), shade(col, 0.2f));
+    }
+
+    public static void bg(Canvas c, float w, float h, int top, int bot) {
+        F.setColor(WHITE);
+        F.setShader(grad(top, bot, 0, h));
+        c.drawRect(-80, -80, w + 80, h + 80, F);
+        F.setShader(null);
     }
 
     public static void dots(Canvas c, float w, float h, float step, float r, int col) {
@@ -354,133 +598,26 @@ public final class Art {
         c.restore();
     }
 
-    // ---------------------------------------------------------------- critters
+    // ---------------------------------------------------------------- characters
 
     /** Draws player `who`. lookX and lookY (-1..1) move the pupils. */
     public static void critter(Canvas c, int who, float x, float y, float r, float lookX, float lookY, int mood) {
-        int col = COL[who], dk = DARK[who];
-        float o = Math.max(2f, r * 0.12f);
-        // ears first so that the body overlaps them
-        if (who == 0) {
-            for (int s = -1; s <= 1; s += 2) {
-                poly(c, INK, x + s * r * 0.25f, y - r * 0.7f, x + s * r * 0.98f, y - r * 1.45f, x + s * r * 1.02f, y - r * 0.35f);
-                poly(c, dk, x + s * r * 0.45f, y - r * 0.75f, x + s * r * 0.86f, y - r * 1.2f, x + s * r * 0.88f, y - r * 0.45f);
-            }
-        } else if (who == 1) {
-            for (int s = -1; s <= 1; s += 2) {
-                float wob = (float) Math.sin(time * 5 + s) * r * 0.08f;
-                line(c, x + s * r * 0.35f, y - r * 0.8f, x + s * r * 0.6f + wob, y - r * 1.4f, o, INK);
-                circ(c, x + s * r * 0.6f + wob, y - r * 1.4f, r * 0.24f, INK);
-                circ(c, x + s * r * 0.6f + wob, y - r * 1.4f, r * 0.15f, LIGHT[1]);
-            }
-        } else if (who == 2) {
-            for (int s = -1; s <= 1; s += 2) {
-                circ(c, x + s * r * 0.5f, y - r * 0.68f, r * 0.47f, INK);
-                circ(c, x + s * r * 0.5f, y - r * 0.68f, r * 0.47f - o, col);
-            }
-        } else {
-            for (int s = -1; s <= 1; s++)
-                line(c, x, y - r * 0.85f, x + s * r * 0.32f, y - r * (s == 0 ? 1.45f : 1.28f), o * 1.7f, INK);
-        }
-        circ(c, x, y, r, INK);
-        circ(c, x, y, r - o, col);
-        oval(c, x, y + r * 0.42f, r * 0.52f, r * 0.36f, LIGHT[who]);
-
-        float ey = who == 2 ? y - r * 0.5f : y - r * 0.18f, ex = who == 2 ? r * 0.48f : r * 0.36f;
-        float er = r * (mood == SCARED ? 0.32f : 0.27f);
-        boolean blink = mood == CALM && (time + who * 1.7f) % 3.4f < 0.12f;
-        for (int s = -1; s <= 1; s += 2) {
-            float px = x + s * ex;
-            if (mood == HAPPY) {
-                arc(c, px, ey + r * 0.08f, r * 0.19f, 190, 160, o, INK);
-            } else if (mood == DIZZY) {
-                float q = r * 0.17f;
-                line(c, px - q, ey - q, px + q, ey + q, o, INK);
-                line(c, px + q, ey - q, px - q, ey + q, o, INK);
-            } else if (mood == SLEEPY || blink) {
-                line(c, px - r * 0.17f, ey, px + r * 0.17f, ey, o, INK);
-            } else {
-                circ(c, px, ey, er, WHITE);
-                circ(c, px + lookX * er * 0.42f, ey + lookY * er * 0.42f, er * (mood == SCARED ? 0.36f : 0.58f), INK);
-                if (mood == ANGRY) line(c, px - s * er * 0.8f, ey - er * 0.5f, px + s * er, ey - er * 1.2f, o, INK);
-            }
-        }
-        float my = y + r * 0.32f;
-        if (who == 3) {
-            poly(c, INK, x - r * 0.27f, my - r * 0.18f, x + r * 0.27f, my - r * 0.18f, x, my + r * 0.24f);
-            poly(c, 0xFFFF8A3C, x - r * 0.15f, my - r * 0.11f, x + r * 0.15f, my - r * 0.11f, x, my + r * 0.12f);
-        } else if (mood == SCARED || mood == DIZZY) {
-            circ(c, x, my + r * 0.06f, r * 0.15f, INK);
-        } else if (mood == HAPPY) {
-            pie(c, x, my - r * 0.08f, r * 0.27f, 0, 180, INK);
-        } else {
-            arc(c, x, my - r * 0.12f, r * 0.2f, 25, 130, o * 0.8f, INK);
-        }
-        if (r > 15) wear(c, hat[who], x, y - r * 0.86f, r);
+        Look.draw(c, Look.of[who], x, y, r, lookX, lookY, mood);
     }
 
-    /** Hat with its brim centred on (x, y). */
+    /** The same, squashed: sx and sy scale the body around its feet, lean tilts it (degrees). */
+    public static void critter(Canvas c, int who, float x, float y, float r, float lookX, float lookY, int mood, float sx, float sy, float lean) {
+        c.save();
+        c.translate(x, y + r);
+        c.rotate(lean);
+        c.scale(sx, sy);
+        Look.draw(c, Look.of[who], 0, -r, r, lookX, lookY, mood);
+        c.restore();
+    }
+
+    /** Hat of player `who` on something else, such as a cow. */
     public static void wear(Canvas c, int h, float x, float y, float r) {
-        float o = Math.max(2f, r * 0.1f);
-        switch (h) {
-            case 1:
-                float[] cr = {x - r * 0.5f, y + r * 0.05f, x - r * 0.6f, y - r * 0.55f, x - r * 0.24f, y - r * 0.26f, x, y - r * 0.7f,
-                        x + r * 0.24f, y - r * 0.26f, x + r * 0.6f, y - r * 0.55f, x + r * 0.5f, y + r * 0.05f};
-                opoly(c, GOLD, o * 1.6f, cr, 7);
-                circ(c, x, y - r * 0.14f, r * 0.1f, 0xFFFF4F79);
-                break;
-            case 2:
-                obox(c, x - r * 0.66f, y - r * 0.08f, x + r * 0.66f, y + r * 0.08f, r * 0.08f, 0xFF4A3A63);
-                obox(c, x - r * 0.4f, y - r * 0.85f, x + r * 0.4f, y - r * 0.05f, r * 0.06f, 0xFF4A3A63);
-                rect(c, x - r * 0.4f, y - r * 0.3f, x + r * 0.4f, y - r * 0.12f, 0xFFFF4F79);
-                break;
-            case 3:
-                float[] pt = {x - r * 0.42f, y + r * 0.05f, x, y - r * 0.95f, x + r * 0.42f, y + r * 0.05f};
-                opoly(c, 0xFF9B5DE5, o * 1.6f, pt, 3);
-                line(c, x - r * 0.2f, y - r * 0.3f, x + r * 0.26f, y - r * 0.18f, o, GOLD);
-                dot(c, x, y - r * 0.95f, r * 0.14f, 0xFFFFE14D);
-                break;
-            case 4:
-                pie(c, x, y + r * 0.1f, r * 0.55f, 180, 180, INK);
-                pie(c, x, y + r * 0.1f, r * 0.45f, 180, 90, 0xFFFF5A5F);
-                pie(c, x, y + r * 0.1f, r * 0.45f, 270, 90, 0xFFFFD23F);
-                float pw = (float) Math.cos(time * 14) * r * 0.6f;
-                line(c, x, y - r * 0.4f, x, y - r * 0.62f, o, INK);
-                line(c, x - pw, y - r * 0.64f, x + pw, y - r * 0.64f, o * 1.8f, 0xFF2F9BFF);
-                break;
-            case 5:
-                for (int k = 0; k < 2; k++) {
-                    float g = k == 0 ? o * 0.9f : 0;
-                    int cc = k == 0 ? INK : WHITE;
-                    circ(c, x - r * 0.34f, y - r * 0.5f, r * 0.27f + g, cc);
-                    circ(c, x + r * 0.34f, y - r * 0.5f, r * 0.27f + g, cc);
-                    circ(c, x, y - r * 0.64f, r * 0.31f + g, cc);
-                    box(c, x - r * 0.38f - g, y - r * 0.45f - g, x + r * 0.38f + g, y + r * 0.06f + g, 3, cc);
-                }
-                break;
-            case 6:
-                for (int s = -1; s <= 1; s += 2) {
-                    float[] hn = {x + s * r * 0.4f, y - r * 0.2f, x + s * r * 0.95f, y - r * 0.75f, x + s * r * 0.55f, y + r * 0.08f};
-                    opoly(c, CREAM, o * 1.6f, hn, 3);
-                }
-                pie(c, x, y + r * 0.1f, r * 0.58f, 180, 180, INK);
-                pie(c, x, y + r * 0.06f, r * 0.47f, 180, 180, 0xFFB9C3D6);
-                line(c, x, y - r * 0.38f, x, y, o, 0xFF7C879E);
-                break;
-            case 7:
-                obox(c, x - r * 0.36f, y - r * 0.6f, x + r * 0.36f, y, r * 0.18f, 0xFFB5723A);
-                oval(c, x, y, r * 0.92f, r * 0.2f, INK);
-                oval(c, x, y - o * 0.2f, r * 0.82f, r * 0.12f, 0xFFB5723A);
-                break;
-            case 8:
-                for (int k = 0; k < 5; k++) {
-                    double a = k * Math.PI * 0.4 + time * 0.6;
-                    dot(c, x + r * 0.4f + (float) Math.cos(a) * r * 0.2f, y - r * 0.02f + (float) Math.sin(a) * r * 0.2f, r * 0.13f, 0xFFFF9BD2);
-                }
-                circ(c, x + r * 0.4f, y - r * 0.02f, r * 0.14f, GOLD);
-                break;
-            default:
-        }
+        Look.hat(c, h, x, y, r);
     }
 
     public static void cow(Canvas c, float x, float y, float r, int mood) {
@@ -489,10 +626,13 @@ public final class Art {
             oval(c, x + s * r * 0.95f, y - r * 0.55f, r * 0.3f, r * 0.17f, INK);
             line(c, x + s * r * 0.4f, y - r * 0.8f, x + s * r * 0.55f, y - r * 1.12f, r * 0.16f, 0xFFE9C46A);
         }
-        dot(c, x, y, r * 0.85f, WHITE);
-        circ(c, x - r * 0.45f, y - r * 0.3f, r * 0.3f, INK);
-        circ(c, x + r * 0.5f, y + r * 0.05f, r * 0.24f, INK);
+        circ(c, x, y, r * 0.85f + 3, INK);
+        circ(c, x, y, r * 0.85f, WHITE);
+        circ(c, x - r * 0.45f, y - r * 0.3f, r * 0.3f, 0xFF4A3A55);
+        circ(c, x + r * 0.5f, y + r * 0.05f, r * 0.24f, 0xFF4A3A55);
+        lit(c, x, y, r * 0.85f, r * 0.85f);
         oval(c, x, y + r * 0.38f, r * 0.55f, r * 0.33f, 0xFFFFB3BA);
+        oval(c, x, y + r * 0.26f, r * 0.42f, r * 0.12f, 0x55FFFFFF);
         circ(c, x - r * 0.2f, y + r * 0.36f, r * 0.07f, INK);
         circ(c, x + r * 0.2f, y + r * 0.36f, r * 0.07f, INK);
         for (int s = -1; s <= 1; s += 2) {
@@ -514,6 +654,8 @@ public final class Art {
             line(c, x + dir * r * 0.4f, y + r * 0.2f, x + dir * r * 0.5f, y - r * 0.8f, r * 0.36f + g * 2, cc);
             circ(c, x + dir * r * 0.55f, y - r * 0.95f, r * 0.32f + g, cc);
         }
+        lit(c, x - dir * r * 0.2f, y + r * 0.35f, r * 0.85f, r * 0.55f);
+        lit(c, x + dir * r * 0.55f, y - r * 0.95f, r * 0.32f, r * 0.32f);
         float bx = x + dir * r * 0.8f, by = y - r * 0.95f, gp = open ? r * 0.2f : r * 0.03f;
         poly(c, INK, bx - dir * 3, by - r * 0.22f - gp, bx + dir * (r * 0.55f + 5), by - gp * 1.8f, bx - dir * 3, by + 3 - gp * 0.4f);
         poly(c, INK, bx - dir * 3, by + r * 0.22f + gp, bx + dir * (r * 0.5f + 5), by + gp * 1.8f, bx - dir * 3, by - 3 + gp * 0.4f);

@@ -19,6 +19,9 @@ public class SlimeTrails extends MiniGame {
     final float[] lx = new float[4], ly = new float[4];
 
     protected void init() {
+        theme = Scene.MEADOW;
+        ground = Scene.GRASS;
+        goods = new int[]{SPECIAL, SHIELD};
         heats = 3;
         limit = 45;
         gw = (int) (W / CELL) + 2;
@@ -29,15 +32,43 @@ public class SlimeTrails extends MiniGame {
     }
 
     protected void startHeat() {
-        java.util.Arrays.fill(grid, (byte) 0);
+        salt();
         for (int i = 0; i < n; i++) {
-            cnt[i] = 0;
+            ghost[i] = 0;
             x[i] = lx[i] = spawnX(i, rr(0.5f, 0.75f));
             y[i] = ly[i] = spawnY(i, rr(0.4f, 0.7f));
             a[i] = ang(cx - x[i], cy - y[i]) + rr(-0.9f, 0.9f);
             side[i] = chance(0.5f) ? 1 : -1;
             gap[i] = rr(1.8f, 3.2f);
         }
+    }
+
+    final float[] ghost = new float[4];
+    float melt;
+
+    /** Dissolves every trail on the lawn. */
+    void salt() {
+        java.util.Arrays.fill(grid, (byte) 0);
+        for (int i = 0; i < n; i++) cnt[i] = 0;
+    }
+
+    protected void picked(int i, int kind) {
+        if (kind != SPECIAL) return;
+        for (int k = 0; k < n; k++) for (int q = 0; q < cnt[k]; q += 88) fx.puff(pts[k][q], pts[k][q + 1], WHITE);
+        salt();
+        melt = 1;
+        fx.say(cx, cy - 40, "SALT!", 60, WHITE);
+        snd(Sfx.SPLASH);
+    }
+
+    protected void goodIcon(Canvas c, int kind, float x0, float y0, float s) {
+        if (kind != SPECIAL) {
+            super.goodIcon(c, kind, x0, y0, s);
+            return;
+        }
+        obox(c, x0 - s * 0.55f, y0 - s * 0.5f, x0 + s * 0.55f, y0 + s, 4, WHITE);
+        obox(c, x0 - s * 0.45f, y0 - s, x0 + s * 0.45f, y0 - s * 0.45f, 3, 0xFFB9C3D6);
+        text(c, "S", x0, y0 + s * 0.25f, s * 1.1f, INK);
     }
 
     float speed() {
@@ -51,7 +82,7 @@ public class SlimeTrails extends MiniGame {
     boolean bad(int i, float qx, float qy) {
         if (qx < ax + 6 || qx > ax + aw - 6 || qy < ay + 6 || qy > ay + ah - 6) return true;
         int k = (int) (qx / CELL) + (int) (qy / CELL) * gw;
-        return grid[k] != 0 && !(grid[k] == i + 1 && t - when[k] < 0.35f);
+        return ghost[i] <= 0 && grid[k] != 0 && !(grid[k] == i + 1 && t - when[k] < 0.35f);
     }
 
     /** How far snail i can slide if it turns for `bend` steps and then goes straight. */
@@ -96,6 +127,9 @@ public class SlimeTrails extends MiniGame {
     }
 
     protected void update(float dt) {
+        goods(dt, x, y, 18);
+        melt = Math.max(0, melt - dt * 2);
+        for (int i = 0; i < n; i++) ghost[i] -= dt;
         for (int i = 0; i < n; i++) {
             if (out[i]) continue;
             if (held[i]) a[i] += side[i] * 2.75f * dt;
@@ -124,28 +158,43 @@ public class SlimeTrails extends MiniGame {
         }
         for (int i = 0; i < n; i++)
             if (!out[i] && bad(i, x[i] + cos(a[i]) * 11, y[i] + sin(a[i]) * 11)) {
+                boolean wall = x[i] < ax + 18 || x[i] > ax + aw - 18 || y[i] < ay + 18 || y[i] > ay + ah - 18;
+                if (shield[i] > 0 && !wall) {
+                    shield[i] = 0;
+                    ghost[i] = 0.7f;
+                    fx.wave(x[i], y[i], 80, 0xFF7FE8FF);
+                    snd(Sfx.BUBBLE);
+                    continue;
+                }
                 snd(Sfx.SPLASH);
+                fx.splash(x[i], y[i], COL[i], 12);
                 kill(i, x[i], y[i]);
             }
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF274B3A);
-        obox(c, ax, ay, ax + aw, ay + ah, 14, 0xFF9AD36A);
-        for (int k = 0; k < 26; k++) circ(c, ax + 30 + k * 197 % (aw - 60), ay + 30 + k * 131 % (ah - 60), 9, 0xFF8BC65C);
         for (int i = 0; i < n; i++) {
-            lines(c, pts[i], 0, cnt[i], 15, DARK[i]);
-            lines(c, pts[i], 0, cnt[i], 9, COL[i]);
+            lines(c, pts[i], 0, cnt[i], 19, edge(COL[i]));
+            lines(c, pts[i], 0, cnt[i], 13, COL[i]);
+            c.save();
+            c.translate(-2, -3);
+            lines(c, pts[i], 0, cnt[i], 4, light(COL[i], 0.55f));
+            c.restore();
         }
+        if (melt > 0) rect(c, ax, ay, ax + aw, ay + ah, alpha(WHITE, melt * 0.7f));
+        drawGoods(c);
         for (int i = 0; i < n; i++) {
-            float q = a[i] + side[i] * 0.9f;
+            float q = a[i] + side[i] * 0.9f, sx0 = x[i] - cos(a[i]) * 13, sy0 = y[i] - sin(a[i]) * 13;
             if (!out[i]) {
-                arc(c, x[i], y[i], 38, a[i] * 57.3f + (side[i] > 0 ? 12 : -62), 50, 6, held[i] ? WHITE : 0x88FFFFFF);
-                arrow(c, x[i] + cos(q + side[i] * 0.2f) * 38, y[i] + sin(q + side[i] * 0.2f) * 38, 11, q + side[i] * 1.6f, WHITE);
+                arc(c, x[i], y[i], 42, a[i] * 57.3f + (side[i] > 0 ? 12 : -62), 50, 7, held[i] ? WHITE : 0x99FFFFFF);
+                arrow(c, x[i] + cos(q + side[i] * 0.2f) * 42, y[i] + sin(q + side[i] * 0.2f) * 42, 12, q + side[i] * 1.6f, WHITE);
             }
-            dot(c, x[i] - cos(a[i]) * 12, y[i] - sin(a[i]) * 12, 15, DARK[i]);
-            ring(c, x[i] - cos(a[i]) * 12, y[i] - sin(a[i]) * 12, 7, 4, LIGHT[i]);
-            critter(c, i, x[i] + cos(a[i]) * 5, y[i] + sin(a[i]) * 5, 15, cos(a[i]), sin(a[i]), out[i] ? DIZZY : CALM);
+            shadow(c, sx0, sy0 + 13, 24);
+            dot(c, sx0, sy0 - 3, 18, DARK[i]);
+            arc(c, sx0, sy0 - 3, 11, a[i] * 57, 270, 4, LIGHT[i]);
+            arc(c, sx0, sy0 - 3, 5, a[i] * 57 + 90, 230, 3.5f, LIGHT[i]);
+            critter(c, i, x[i] + cos(a[i]) * 6, y[i] + sin(a[i]) * 6, 16, cos(a[i]), sin(a[i]), out[i] ? DIZZY : ghost[i] > 0 ? HAPPY : CALM);
+            if (!out[i]) aura(c, i, x[i], y[i], 20);
         }
     }
 }

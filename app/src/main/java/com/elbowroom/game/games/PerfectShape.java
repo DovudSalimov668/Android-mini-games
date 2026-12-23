@@ -14,17 +14,54 @@ public class PerfectShape extends PadGame {
     final float[][] seg = new float[4][M * 4];
     final int[] cnt = new int[4], st = new int[4], mark = new int[4];
     final float[] plan = new float[4], ph = new float[4];
-    static final String[] SN = {"CIRCLE", "SQUARE", "TRIANGLE", "DIAMOND"};
-    final int[] deck = {0, 1, 2, 3};
+    static final String[] SN = {"CIRCLE", "SQUARE", "TRIANGLE", "DIAMOND", "STAR", "HEART"};
+    final int[] deck = {0, 1, 2, 3, 4, 5};
+    /** Distance from the centre to the outline of the star and the heart, per angle. */
+    static final float[][] RAY = new float[2][];
+
+    static float ray(int k, float a) {
+        if (RAY[k] == null) {
+            int m = k == 0 ? 10 : 40;
+            float[] q = new float[m * 2];
+            for (int j = 0; j < m; j++) {
+                float b = j * 6.2832f / m;
+                if (k == 0) {
+                    float r = j % 2 == 0 ? 1.12f : 0.52f;
+                    q[j * 2] = sin(b) * r;
+                    q[j * 2 + 1] = -cos(b) * r;
+                } else {
+                    float s = sin(b);
+                    q[j * 2] = s * s * s * 1.08f;
+                    q[j * 2 + 1] = -(13 * cos(b) - 5 * cos(2 * b) - 2 * cos(3 * b) - cos(4 * b)) / 15.5f - 0.1f;
+                }
+            }
+            float[] r = new float[361];
+            for (int d = 0; d <= 360; d++) {
+                float dx = cos(d * 0.0174533f), dy = sin(d * 0.0174533f);
+                for (int j = 0; j < m; j++) {
+                    int e = (j + 1) % m;
+                    float ax0 = q[j * 2], ay0 = q[j * 2 + 1], ex = q[e * 2] - ax0, ey = q[e * 2 + 1] - ay0, det = dx * ey - dy * ex;
+                    if (Math.abs(det) < 1e-6f) continue;
+                    float u = (ax0 * ey - ay0 * ex) / det, v = (ax0 * dy - ay0 * dx) / det;
+                    if (u > 0 && v >= -0.001f && v <= 1.001f) r[d] = Math.max(r[d], u);
+                }
+            }
+            RAY[k] = r;
+        }
+        float d = (a * 57.29578f % 360 + 360) % 360;
+        int i = (int) d;
+        return RAY[k][i] + (RAY[k][Math.min(360, i + 1)] - RAY[k][i]) * (d - i);
+    }
     int round;
     float clock, show;
     static final float TIME = 7;
 
     protected void init() {
-        limit = 60;
+        theme = Scene.LAB;
+        limit = 72;
         paper = 0xFFFFFFFF;
         desk = 0xFF2C7A7B;
-        for (int k = 3; k > 0; k--) {
+        for (int k = 5; k > 0; k--) {
             int j = ri(k + 1), v = deck[k];
             deck[k] = deck[j];
             deck[j] = v;
@@ -48,6 +85,7 @@ public class PerfectShape extends PadGame {
     /** Size of the shape that passes through (x, y): constant along a perfect outline. */
     static float gauge(int s, float x, float y) {
         if (s == 0) return (float) Math.sqrt(x * x + y * y);
+        if (s > 3) return (float) Math.sqrt(x * x + y * y) / Math.max(0.2f, ray(s - 4, ang(x, y)));
         if (s == 1) return Math.max(Math.abs(x), Math.abs(y));
         if (s == 3) return (Math.abs(x) + Math.abs(y)) * 0.707f;
         return Math.max(y, Math.max(-y * 0.5f + x * 0.866f, -y * 0.5f - x * 0.866f));
@@ -86,6 +124,7 @@ public class PerfectShape extends PadGame {
                 oy = ny;
             }
         }
+        int sh = shape();
         // How much of the way round was drawn?
         boolean[] seen = new boolean[24];
         int cover = 0;
@@ -97,7 +136,7 @@ public class PerfectShape extends PadGame {
             }
         }
         float gap = dist(p[i][0], p[i][1], p[i][m * 2 - 2], p[i][m * 2 - 1]) / Math.max(1, len);
-        return Math.round(clamp((1 - best * 4.2f) * Math.min(1, cover / 22f) - gap * 0.6f, 0, 1) * 100);
+        return Math.round(clamp((1 - best * (sh > 3 ? 3 : 4.2f)) * Math.min(1, cover / 22f) - gap * 0.6f, 0, 1) * 100);
     }
 
     void add(int i, float x, float y) {
@@ -147,7 +186,7 @@ public class PerfectShape extends PadGame {
         }
         st[i] = 2;
         mark[i] = judge(i);
-        snd(Sfx.POP);
+        snd(Sfx.CARD);
     }
 
     protected void bot(int i, float dt) {
@@ -168,7 +207,7 @@ public class PerfectShape extends PadGame {
         if (show > 0) {
             show -= dt;
             if (show <= 0) {
-                if (round >= 4) finish();
+                if (round >= 5) finish();
                 else fresh();
             }
             return;
@@ -182,19 +221,49 @@ public class PerfectShape extends PadGame {
                 if (st[i] == 1) mark[i] = judge(i);
                 st[i] = 2;
                 if (mark[i] > 0) point(i, mark[i], MX, 70, "+" + mark[i]);
+                if (mark[i] >= 92) fx.party(worldX(i, MX), worldY(i, MY), 16);
             }
         }
     }
 
-    protected void panel(Canvas c, int i) {
-        for (float gx = L; gx <= R; gx += 40) line(c, gx, 14, gx, 326, 2, 0xFFE3EEF2);
-        for (float gy = 20; gy <= 326; gy += 40) line(c, L, gy, R, gy, 2, 0xFFE3EEF2);
-        if (st[i] == 0) {
-            text(c, "DRAW A", MX, MY - 34, 26, 0xFF7A8C99);
-            text(c, SN[shape()], MX, MY + 8, 52, DARK[i]);
+    @Override
+    protected void backdrop(Canvas c, int i) {
+        // a school blackboard
+        gbox(c, 0, 0, 600, 340, 0, 0xFF2F7A62, 0xFF1F5648);
+        for (float gx = L; gx <= R; gx += 40) line(c, gx, 14, gx, 326, 2, 0x22FFFFFF);
+        for (float gy = 20; gy <= 326; gy += 40) line(c, L, gy, R, gy, 2, 0x22FFFFFF);
+        for (int k = 0; k < 5; k++) line(c, 150 + k * 90, 60 + k * 47 % 200, 250 + k * 80, 40 + k * 47 % 200, 26, 0x0CFFFFFF);
+    }
+
+    /** The outline to aim for, dotted. */
+    void ghost(Canvas c, float a0) {
+        int s = shape();
+        for (int k = 0; k < 44; k++) {
+            float a = k * 6.2832f / 44, x = cos(a), y = sin(a), r = 104 / gauge(s, x, y) * (s == 2 ? 0.72f : 1);
+            circ(c, MX + x * r, MY + (s == 2 ? 44 : 8) + y * r, 3.4f, alpha(WHITE, a0));
         }
-        lines(c, seg[i], 0, (cnt[i] - 1) * 4, 10, COL[i]);
-        if (show > 0) otext(c, mark[i] + "%", MX, MY, 68, mark[i] > 80 ? GOLD : WHITE);
-        else box(c, L, B - 8, L + (R - L) * Math.max(0, clock) / TIME, B - 1, 3, COL[i]);
+    }
+
+    protected void panel(Canvas c, int i) {
+        if (st[i] == 0) {
+            ghost(c, clamp((clock - TIME + 3.4f) * 0.35f, 0, 0.75f));
+            text(c, "DRAW A", MX, MY - 26, 24, 0xFFBFE8D8);
+            otext(c, SN[shape()], MX, MY + 14, fit(SN[shape()], 44, 210), LIGHT[i]);
+        } else if (show > 0) ghost(c, 0.35f);
+        lines(c, seg[i], 0, (cnt[i] - 1) * 4, 13, alpha(COL[i], 0.45f));
+        lines(c, seg[i], 0, (cnt[i] - 1) * 4, 7, light(COL[i], 0.35f));
+        if (st[i] == 1 && cnt[i] > 0) {
+            float x = p[i][cnt[i] * 2 - 2], y = p[i][cnt[i] * 2 - 1];
+            glow(c, x, y, 36, 0xAAFFFFFF);
+            c.save();
+            c.rotate(32, x, y);
+            obox(c, x - 6, y - 40, x + 6, y, 3, WHITE);
+            c.restore();
+        }
+        if (show > 0) otext(c, mark[i] + "%", MX, MY + 8, 72, mark[i] > 80 ? GOLD : WHITE);
+        else {
+            box(c, L, B - 10, R, B + 2, 6, 0x55001A10);
+            gbox(c, L, B - 10, L + (R - L) * Math.max(0.02f, clock / TIME), B + 2, 6, LIGHT[i], COL[i]);
+        }
     }
 }

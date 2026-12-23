@@ -19,8 +19,10 @@ public class DiscoOctopus extends MiniGame {
     float fw, fh;
 
     protected void init() {
+        theme = Scene.STAGE;
+        goods = new int[]{SHIELD, HEART, FAST};
         hearts(3);
-        limit = 55;
+        limit = 58;
         for (int i = 0; i < n; i++) {
             x[i] = spawnX(i, 0.72f);
             y[i] = spawnY(i, 0.7f);
@@ -65,7 +67,17 @@ public class DiscoOctopus extends MiniGame {
         stick(i, bdx, bdy);
     }
 
+    protected boolean goodPlace(float[] p) {
+        p[0] = cx + rr(-0.8f, 0.8f) * fw;
+        p[1] = cy + rr(-0.8f, 0.8f) * fh;
+        return dist(p[0], p[1], cx, cy) > 140;
+    }
+
+    /** Near misses: brave dancers earn style, and ten of those mend a heart. */
+    final float[] graze = new float[4], style = new float[4];
+
     protected void update(float dt) {
+        goods(dt, x, y, 22);
         beat += dt;
         pt -= dt;
         float q0 = clamp((t - 6) / 34, 0, 1);
@@ -118,17 +130,34 @@ public class DiscoOctopus extends MiniGame {
         for (int i = 0; i < n; i++) {
             if (out[i]) continue;
             safe[i] -= dt;
-            x[i] = clamp(x[i] + sx[i] * 235 * dt, cx - fw + 22, cx + fw - 22);
-            y[i] = clamp(y[i] + sy[i] * 235 * dt, cy - fh + 22, cy + fh - 22);
+            x[i] = clamp(x[i] + sx[i] * 235 * pace(i) * dt, cx - fw + 22, cx + fw - 22);
+            y[i] = clamp(y[i] + sy[i] * 235 * pace(i) * dt, cy - fh + 22, cy + fh - 22);
             float d = dist(x[i], y[i], cx, cy);
             if (d < 92 && d > 0.1f) {
                 x[i] = cx + (x[i] - cx) / d * 92;
                 y[i] = cy + (y[i] - cy) / d * 92;
             }
+            graze[i] -= dt;
             if (safe[i] > 0) continue;
+            for (int k = 0; k < M && graze[i] <= 0; k++) if (on[k]) {
+                float g = dist(bx[k], by[k], x[i], y[i]);
+                if (g < 50 && g > 30) {
+                    graze[i] = 0.35f;
+                    style[i]++;
+                    fx.puff(x[i], y[i] - 20, 0xCCFFF3B0);
+                    if (style[i] >= 10) {
+                        style[i] = 0;
+                        lives[i] = Math.min(4, lives[i] + 1);
+                        fx.say(x[i], y[i] - 48, "WHAT STYLE!", 28, GOLD);
+                        fx.stars(x[i], y[i], 0xFFFF7F92, 8);
+                        snd(Sfx.POWER);
+                    }
+                }
+            }
             for (int k = 0; k < M; k++) if (on[k] && dist(bx[k], by[k], x[i], y[i]) < 28) {
                 on[k] = false;
                 safe[i] = 1.5f;
+                style[i] = 0;
                 hurt(i, x[i], y[i]);
                 break;
             }
@@ -137,43 +166,61 @@ public class DiscoOctopus extends MiniGame {
 
     public void draw(Canvas c) {
         int[] pc = {0xFFFF5FA2, 0xFF5FD4FF, 0xFFFFD23F, 0xFF8CFF8A, 0xFFC68BFF};
-        bg(c, W, H, 0xFF150F33);
-        float cell = 92;
+        float cell = 92, pulse = Math.max(0, 1 - beat * 2.2f % 1 * 2);
         int k0 = (int) (beat * 2.2f), q = 0;
-        for (float gy = ay; gy < ay + ah - 10; gy += cell) {
+        box(c, ax - 6, ay - 6, ax + aw + 6, ay + ah + 8, 16, 0xFF0C0620);
+        for (float gy = ay; gy < ay + ah - 10; gy += cell, q++) {
             int p = 0;
             for (float gx = ax; gx < ax + aw - 10; gx += cell, p++) {
-                int col = (p * 7 + q * 5 + k0 * 3) % 11 < 3 ? mix(pc[(p + q + k0) % 5], 0xFF241A4D, 0.72f) : 0xFF241A4D;
-                box(c, gx + 3, gy + 3, Math.min(gx + cell - 3, ax + aw), Math.min(gy + cell - 3, ay + ah), 10, col);
+                boolean on0 = (p * 7 + q * 5 + k0 * 3) % 11 < 4;
+                int col = on0 ? mix(pc[(p + q + k0) % 5], 0xFF241A4D, 0.55f - pulse * 0.25f) : 0xFF2C2058;
+                float r = Math.min(gx + cell - 3, ax + aw), b = Math.min(gy + cell - 3, ay + ah);
+                gbox(c, gx + 3, gy + 3, r, b, 9, light(col, 0.16f), shade(col, 0.2f));
+                box(c, gx + 12, gy + 7, r - 9, gy + 11, 2, on0 ? 0x66FFFFFF : 0x22FFFFFF);
             }
-            q++;
         }
         // the lights go out from the walls inward
-        rect(c, ax - 4, ay - 4, cx - fw, ay + ah + 4, 0xD0150F33);
-        rect(c, cx + fw, ay - 4, ax + aw + 4, ay + ah + 4, 0xD0150F33);
-        rect(c, cx - fw, ay - 4, cx + fw, cy - fh, 0xD0150F33);
-        rect(c, cx - fw, cy + fh, cx + fw, ay + ah + 4, 0xD0150F33);
-        frame(c, cx - fw, cy - fh, cx + fw, cy + fh, 12, 6, pc[k0 % 5]);
+        rect(c, ax - 6, ay - 6, cx - fw, ay + ah + 8, 0xE00C0620);
+        rect(c, cx + fw, ay - 6, ax + aw + 6, ay + ah + 8, 0xE00C0620);
+        rect(c, cx - fw, ay - 6, cx + fw, cy - fh, 0xE00C0620);
+        rect(c, cx - fw, cy + fh, cx + fw, ay + ah + 8, 0xE00C0620);
+        frame(c, cx - fw, cy - fh, cx + fw, cy + fh, 12, 12, alpha(pc[k0 % 5], 0.4f));
+        frame(c, cx - fw, cy - fh, cx + fw, cy + fh, 12, 5, light(pc[k0 % 5], 0.4f));
+        for (int k = 0; k < 5; k++) {
+            float a = time * 0.9f + k * 1.2566f;
+            glow(c, cx + cos(a) * fw * 0.8f, cy + sin(a * 1.3f) * fh * 0.8f, 110, alpha(pc[k], 0.35f));
+        }
+        drawGoods(c);
+        float bop = Math.abs(sin(beat * 6.9f)) * 8;
+        shadow(c, cx, cy + 58, 90);
         for (int k = 0; k < 8; k++) {
             float a = k * 0.7854f + sin(time * 2) * 0.2f;
-            for (int s = 1; s < 5; s++) circ(c, cx + cos(a + sin(time * 4 + s * 0.6f) * 0.2f) * (42 + s * 13), cy + sin(a + sin(time * 4 + s * 0.6f) * 0.2f) * (42 + s * 13), 17 - s * 2, INK);
-            for (int s = 1; s < 5; s++) circ(c, cx + cos(a + sin(time * 4 + s * 0.6f) * 0.2f) * (42 + s * 13), cy + sin(a + sin(time * 4 + s * 0.6f) * 0.2f) * (42 + s * 13), 14 - s * 2, 0xFFE0559A);
+            for (int s = 5; s >= 1; s--) {
+                float w = a + sin(time * 4 + s * 0.6f) * 0.2f;
+                dot(c, cx + cos(w) * (40 + s * 14), cy + sin(w) * (40 + s * 13), 18 - s * 2, s % 2 == 0 ? 0xFFFF8FC4 : 0xFFE8559C);
+            }
         }
-        float bop = Math.abs(sin(beat * 6.9f)) * 5;
-        dot(c, cx, cy - bop, 56, 0xFFFF74B1);
-        obox(c, cx - 40, cy - 20 - bop, cx - 4, cy + 4 - bop, 8, 0xFF241A4D);
-        obox(c, cx + 4, cy - 20 - bop, cx + 40, cy + 4 - bop, 8, 0xFF241A4D);
-        line(c, cx - 30, cy - 14 - bop, cx - 20, cy - 4 - bop, 4, WHITE);
-        line(c, cx + 14, cy - 14 - bop, cx + 24, cy - 4 - bop, 4, WHITE);
-        arc(c, cx, cy + 14 - bop, 14, 20, 140, 5, INK);
+        dot(c, cx, cy - bop, 62, 0xFFFF6FB0);
+        obox(c, cx - 48, cy - 24 - bop, cx - 5, cy + 6 - bop, 9, 0xFF2A1D54);
+        obox(c, cx + 5, cy - 24 - bop, cx + 48, cy + 6 - bop, 9, 0xFF2A1D54);
+        line(c, cx - 8, cy - 15 - bop, cx + 8, cy - 15 - bop, 6, 0xFF2A1D54);
+        line(c, cx - 38, cy - 15 - bop, cx - 25, cy - 3 - bop, 5, 0xAAFFFFFF);
+        line(c, cx + 15, cy - 15 - bop, cx + 28, cy - 3 - bop, 5, 0xAAFFFFFF);
+        arc(c, cx, cy + 14 - bop, 17, 15, 150, 6, INK);
+        for (int s = -1; s <= 1; s += 2) obox(c, cx + s * 66 - 11, cy - 26 - bop, cx + s * 66 + 11, cy + 16 - bop, 8, 0xFF5FD4FF);
+        arc(c, cx, cy - 6 - bop, 66, 200, 140, 8, 0xFF2A1D54);
         for (int k = 0; k < M; k++) if (on[k]) {
-            circ(c, bx[k], by[k], 13, INK);
-            circ(c, bx[k], by[k], 10, pc[bc[k]]);
-            circ(c, bx[k] - 3, by[k] - 3, 3, WHITE);
+            glow(c, bx[k], by[k], 27, alpha(pc[bc[k]], 0.7f));
+            circ(c, bx[k], by[k], 12, pc[bc[k]]);
+            circ(c, bx[k], by[k], 7.5f, light(pc[bc[k]], 0.65f));
         }
         for (int i = 0; i < n; i++) {
             if (out[i] || safe[i] > 0 && (int) (safe[i] * 14) % 2 == 0) continue;
-            critter(c, i, x[i], y[i] - Math.abs(sin(beat * 6.9f + i)) * 5, 23, sx[i], sy[i], safe[i] > 0 ? DIZZY : CALM);
+            float up = Math.abs(sin(beat * 6.9f + i)) * 7;
+            shadow(c, x[i], y[i] + 23, 25);
+            critter(c, i, x[i], y[i] - up, 25, sx[i], sy[i], safe[i] > 0 ? DIZZY : style[i] > 5 ? HAPPY : CALM, 1 + (up < 2 ? 0.08f : 0), 1 - (up < 2 ? 0.08f : 0), sin(beat * 6.9f + i) * 9);
+            if (style[i] > 0) arc(c, x[i], y[i], 34, -90, 36 * style[i], 4, GOLD);
+            aura(c, i, x[i], y[i], 25);
         }
     }
 }

@@ -15,6 +15,8 @@ public class CrumbleFloor extends MiniGame {
     static final float JUMP = 0.5f, CRACK = 0.62f;
 
     protected void init() {
+        theme = Scene.LAVA;
+        goods = new int[]{FAST, SHIELD, FREEZE};
         elim = true;
         limit = 60;
         cell = 66;
@@ -42,7 +44,7 @@ public class CrumbleFloor extends MiniGame {
             air[i] = 0;
             fdx[i] = sx[i];
             fdy[i] = sy[i];
-            snd(Sfx.BOING);
+            snd(Sfx.JUMP);
         }
     }
 
@@ -80,7 +82,12 @@ public class CrumbleFloor extends MiniGame {
         if (leap) btn(i, false);
     }
 
+    protected boolean goodPlace(float[] p) {
+        return at(p[0], p[1]) >= 1;
+    }
+
     protected void update(float dt) {
+        goods(dt, x, y, 24);
         float speed = 215;
         for (int i = 0; i < n; i++) {
             if (out[i]) {
@@ -93,18 +100,29 @@ public class CrumbleFloor extends MiniGame {
                 y[i] += fdy[i] * 285 * dt;
                 if (air[i] > JUMP) {
                     air[i] = -1;
-                    snd(Sfx.TAP);
+                    snd(Sfx.LAND);
+                    fx.puff(x[i] - 12, y[i] + 20, 0xAAD8C8F0);
+                    fx.puff(x[i] + 12, y[i] + 20, 0xAAD8C8F0);
                 }
             } else {
-                x[i] += sx[i] * speed * dt;
-                y[i] += sy[i] * speed * dt;
+                x[i] += sx[i] * speed * pace(i) * dt;
+                y[i] += sy[i] * speed * pace(i) * dt;
             }
             x[i] = clamp(x[i], gx + 12, gx + cols * cell - 12);
             y[i] = clamp(y[i], gy + 12, gy + rows * cell - 12);
             if (air[i] >= 0) continue;
             int k = (int) ((x[i] - gx) / cell) + (int) ((y[i] - gy) / cell) * cols;
             if (tile[k] <= 0) {
-                snd(Sfx.WHOOSH);
+                if (shield[i] > 0) {
+                    // The bubble carries its owner back up onto a fresh tile.
+                    shield[i] = 0;
+                    tile[k] = 1;
+                    fx.wave(x[i], y[i], 90, 0xFF7FE8FF);
+                    snd(Sfx.BUBBLE);
+                    continue;
+                }
+                snd(Sfx.SPLASH);
+                fx.splash(x[i], y[i] + 20, 0xFFFFB02E, 18);
                 kill(i, x[i], y[i]);
             } else if (tile[k] >= 1 && t > 0.8f) tile[k] = 0.999f;
         }
@@ -130,34 +148,44 @@ public class CrumbleFloor extends MiniGame {
     }
 
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF2A1B4D);
-        for (int k = 0; k < 9; k++) circ(c, k * 263 % W, k * 191 % H, 60 + k * 9, 0xFF35245E);
-        for (int k = 0; k < tile.length; k++) {
+        for (int k = 0; k < 7; k++) glow(c, (k * 263 + time * 18) % (W + 200) - 100, k * 191 % H, 120 + 20 * sin(time * 2 + k), 0x44FFF08A);
+        // tiles are drawn row by row so that each one covers the side of the row behind it
+        for (int b = 0; b < rows; b++) for (int a = 0; a < cols; a++) {
+            int k = a + b * cols;
+            float l0 = gx + a * cell, u0 = gy + b * cell;
             if (tile[k] <= 0) {
                 if (tile[k] > -0.9f) {
-                    float q = cell * 0.4f * (1 + tile[k] / 0.9f), mx = gx + (k % cols + 0.5f) * cell, my = gy + (k / cols + 0.5f) * cell;
-                    box(c, mx - q, my - q, mx + q, my + q, 8, 0x66C9B2FF);
+                    float q = cell * 0.44f * (1 + tile[k] / 0.9f), mx = l0 + cell / 2, my = u0 + cell / 2 + 20 * -tile[k];
+                    box(c, mx - q, my - q, mx + q, my + q, 9, 0x99B79CF5);
                 }
                 continue;
             }
-            float w = tile[k] < 1 ? (1 - tile[k]) * 7 : 0, sh = tile[k] < 1 ? sin(time * 60 + k) * 3 : 0;
-            float l = gx + k % cols * cell + 3 + w + sh, u = gy + k / cols * cell + 3 + w, r = cell - 6 - w * 2;
-            box(c, l, u + 8, l + r, u + r + 8, 10, 0xFF5B3F93);
-            box(c, l, u, l + r, u + r, 10, tile[k] < 1 ? mix(0xFFFF6B6B, 0xFFFFC3A0, tile[k]) : (k % cols + k / cols) % 2 == 0 ? 0xFFC9B2FF : 0xFFB79CF5);
-            if (tile[k] < 1) {
-                line(c, l + r * 0.2f, u + r * 0.3f, l + r * 0.5f, u + r * 0.5f, 4, INK);
-                line(c, l + r * 0.5f, u + r * 0.5f, l + r * 0.4f, u + r * 0.8f, 4, INK);
-                line(c, l + r * 0.5f, u + r * 0.5f, l + r * 0.8f, u + r * 0.4f, 4, INK);
+            boolean bad = tile[k] < 1;
+            float w = bad ? (1 - tile[k]) * 7 : 0, sh = bad ? sin(time * 60 + k) * 3 : 0, dn = bad ? (1 - tile[k]) * 9 : 0;
+            float l = l0 + 2 + w + sh, u = u0 + 2 + w + dn, r = cell - 4 - w * 2;
+            int col = bad ? mix(0xFFFF6B5A, 0xFFFFC9A0, tile[k]) : (a + b) % 2 == 0 ? 0xFFC4B4EA : 0xFFAE9CDC;
+            box(c, l - 1, u + 10, l + r + 1, u + r + 13, 11, 0xFF3A2558);
+            gbox(c, l, u + r - 12, l + r, u + r + 11, 9, shade(col, 0.38f), shade(col, 0.6f));
+            gbox(c, l, u, l + r, u + r - 3, 10, light(col, 0.2f), shade(col, 0.06f));
+            box(c, l + 9, u + 3, l + r - 9, u + 7, 2, 0x77FFFFFF);
+            if (bad) {
+                line(c, l + r * 0.2f, u + r * 0.3f, l + r * 0.5f, u + r * 0.5f, 5, 0xFF7A1F2A);
+                line(c, l + r * 0.5f, u + r * 0.5f, l + r * 0.4f, u + r * 0.8f, 5, 0xFF7A1F2A);
+                line(c, l + r * 0.5f, u + r * 0.5f, l + r * 0.8f, u + r * 0.4f, 5, 0xFF7A1F2A);
+            } else if ((a * 7 + b * 5) % 11 == 0) {
+                ring(c, l + r / 2, u + r / 2, r * 0.22f, 4, shade(col, 0.16f));
             }
         }
+        drawGoods(c);
         for (int i = 0; i < n; i++) {
             if (out[i]) {
-                if (fall[i] < 1) critter(c, i, x[i], y[i] + fall[i] * 40, 27 * (1 - fall[i]), 0, 0, SCARED);
+                if (fall[i] < 1) critter(c, i, x[i], y[i] + fall[i] * 50, 29 * (1 - fall[i]), 0, 0, SCARED);
                 continue;
             }
-            float z = air[i] < 0 ? 0 : sin(air[i] / JUMP * 3.14f);
-            shadow(c, x[i], y[i] + 22, 24 - z * 8);
-            critter(c, i, x[i], y[i] - 6 - z * 46, 26 + z * 4, sx[i], sy[i], z > 0 ? HAPPY : at(x[i], y[i]) < 0.5f ? SCARED : CALM);
+            float z = air[i] < 0 ? 0 : sin(air[i] / JUMP * 3.14f), run = air[i] < 0 && held[i] ? Math.abs(sin(t * 15 + i)) * 6 : 0;
+            shadow(c, x[i], y[i] + 22, 28 - z * 9);
+            critter(c, i, x[i], y[i] - 6 - z * 52 - run, 28 + z * 4, sx[i], sy[i], z > 0 ? HAPPY : at(x[i], y[i]) < 0.5f ? SCARED : CALM, 1 - z * 0.1f, 1 + z * 0.1f, (air[i] < 0 ? sx[i] : fdx[i]) * 11);
+            aura(c, i, x[i], y[i] - 6 - z * 52, 28);
         }
     }
 }

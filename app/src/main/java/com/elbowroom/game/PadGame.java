@@ -34,11 +34,12 @@ public abstract class PadGame extends MiniGame {
 
     private void place(int i, float l, float t, float r, float b) {
         float m = 7;
+
         bl[i] = l + m;
         bt2[i] = t + m;
         br[i] = r - m;
         bb[i] = b - m;
-        ps[i] = Math.min((r - l - m * 2) / PW, (b - t - m * 2) / PH);
+        ps[i] = Math.min((r - l - m * 2 - 12) / PW, (b - t - m * 2 - 14) / PH);
         ox[i] = (l + r) / 2;
         oy[i] = (t + b) / 2;
     }
@@ -54,7 +55,7 @@ public abstract class PadGame extends MiniGame {
     }
 
     private float ly(int i, float y) {
-        return (y - oy[i]) / ps[i] * (upsideDown(i) ? -1 : 1) + PH / 2;
+        return (y - oy[i] + 4) / ps[i] * (upsideDown(i) ? -1 : 1) + PH / 2;
     }
 
     protected final float worldX(int i, float x) {
@@ -62,7 +63,7 @@ public abstract class PadGame extends MiniGame {
     }
 
     protected final float worldY(int i, float y) {
-        return oy[i] + (y - PH / 2) * ps[i] * (upsideDown(i) ? -1 : 1);
+        return oy[i] - 4 + (y - PH / 2) * ps[i] * (upsideDown(i) ? -1 : 1);
     }
 
     protected final void pop(int i, float x, float y, int col, int count) {
@@ -70,8 +71,13 @@ public abstract class PadGame extends MiniGame {
     }
 
     protected final void point(int i, float pts, float x, float y, String word) {
+        if (pts > 0 && bonus(i) > 1) {
+            pts *= bonus(i);
+            if (word.startsWith("+")) word = "+" + Math.round(pts);
+        }
         score[i] += pts;
-        fx.say(worldX(i, x), worldY(i, y), word, 34 * Math.min(1.3f, ps[i]), pts > 0 ? Art.LIGHT[i] : 0xFFFF8080);
+        fx.say(worldX(i, x), worldY(i, y), word, 36 * Math.min(1.3f, ps[i]), pts > 0 ? rush ? Art.GOLD : Art.LIGHT[i] : 0xFFFF8080);
+        if (pts > 0) fx.stars(worldX(i, x), worldY(i, y), Art.LIGHT[i], 3);
         snd(pts > 0 ? Sfx.COIN : Sfx.BUZZ);
     }
 
@@ -109,31 +115,58 @@ public abstract class PadGame extends MiniGame {
         return out[i] ? Art.DIZZY : Art.CALM;
     }
 
+    /** Paints the inside of a panel, once. The box is 600 x 340 with the origin at its upper left. */
+    protected void backdrop(Canvas c, int i) {}
+
     @Override
-    public final void draw(Canvas c) {
-        Art.bg(c, W, H, desk);
-        Art.dots(c, W, H, 90, 12, 0x14FFFFFF);
+    protected final void scenery(Canvas c) {
+        if (theme >= 0) Scene.paint(c, theme, W, H, getClass().getName().hashCode());
+        else {
+            Art.bg(c, W, H, desk);
+            Art.dots(c, W, H, 90, 12, 0x14FFFFFF);
+        }
         if (n == 3 && human[1]) {
-            Art.otext(c, "50", W / 4, H / 4 - 20, 120, Art.alpha(Art.WHITE, 0.35f));
-            Art.text(c, "this corner is taken by a ghost", W / 4, H / 4 + 60, 22, Art.alpha(Art.WHITE, 0.45f));
+            Art.title(c, "3 / 4", W / 4, H / 4 - 20, 90, Art.alpha(Art.WHITE, 0.6f));
+            Art.text(c, "this corner is taken by a ghost", W / 4, H / 4 + 64, 22, Art.alpha(Art.WHITE, 0.6f));
         }
         for (int i = 0; i < n; i++) {
-            Art.obox(c, bl[i], bt2[i], br[i], bb[i], 26, out[i] ? Art.mix(paper, 0xFF6B5B7D, 0.55f) : paper);
-            Art.frame(c, bl[i] + 6, bt2[i] + 6, br[i] - 6, bb[i] - 6, 20, 8, Art.COL[i]);
+            float l = bl[i], t = bt2[i], r = br[i], b = bb[i] - 8;
+            Art.slab(c, l, t, r, b, 26, 8, Art.COL[i]);
+            Art.box(c, l + 9, t + 9, r - 9, b - 9, 19, Art.edge(Art.COL[i]));
+            Art.gbox(c, l + 12, t + 12, r - 12, b - 12, 16, Art.light(paper, 0.2f), Art.shade(paper, 0.09f));
             c.save();
-            c.translate(ox[i], oy[i]);
-            if (upsideDown(i)) c.rotate(180);
-            c.scale(ps[i], ps[i]);
-            c.translate(-PW / 2, -PH / 2);
-            Art.critter(c, i, 58, 118, 30, 0.6f, 0, mood(i));
+            c.clipRect(l + 12, t + 12, r - 12, b - 12);
+            enter(c, i);
+            backdrop(c, i);
+            c.restore();
+            Art.gbox(c, l + 12, t + 12, r - 12, t + 30, 14, 0x40201030, 0x00201030);
+        }
+    }
+
+    private void enter(Canvas c, int i) {
+        c.translate(ox[i], oy[i] - 4);
+        if (upsideDown(i)) c.rotate(180);
+        c.scale(ps[i], ps[i]);
+        c.translate(-PW / 2, -PH / 2);
+    }
+
+    @Override
+    public final void draw(Canvas c) {
+        for (int i = 0; i < n; i++) {
+            c.save();
+            enter(c, i);
+            float hop = mood(i) == Art.HAPPY ? Math.abs(sin(Art.time * 9)) * 7 : 0;
+            Art.shadow(c, 58, 152, 30);
+            Art.critter(c, i, 58, 120 - hop, 31, 0.6f, 0, mood(i));
             if (lives != null) {
-                for (int k = 0; k < 3; k++) if (k < lives[i]) Art.heart(c, 58, 176 + k * 34, 12, 0xFFFF4F6D);
+                for (int k = 0; k < 4; k++) if (k < lives[i]) Art.heart(c, 58, 182 + k * 33, 12, 0xFFFF4F6D);
             } else {
                 String s = scoreText(i);
-                Art.otext(c, s, 58, 190, Art.fit(s, 44, 84), Art.COL[i]);
+                Art.otext(c, s, 58, 194, Art.fit(s, 44, 84), rush ? Art.GOLD : Art.COL[i]);
             }
             panel(c, i);
             c.restore();
+            if (out[i]) Art.box(c, bl[i] + 8, bt2[i] + 8, br[i] - 8, bb[i] - 16, 18, 0x66201030);
         }
     }
 }

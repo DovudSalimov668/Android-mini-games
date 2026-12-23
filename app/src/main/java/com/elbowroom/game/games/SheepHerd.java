@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
 
-/** You are a sheepdog. Sheep run from you, so stand on the far side and push. */
+/** You are a sheepdog. Sheep run from you, so push from the far side. Lift your thumb to bark. */
 public class SheepHerd extends MiniGame {
     static final int M = 12;
     /** Half the size of a pen. */
@@ -16,7 +16,10 @@ public class SheepHerd extends MiniGame {
     final float[] x = new float[4], y = new float[4], vx = new float[4], vy = new float[4];
 
     protected void init() {
-        limit = 48;
+        theme = Scene.MEADOW;
+        ground = Scene.GRASS;
+        rushes = true;
+        limit = 50;
         for (int i = 0; i < n; i++) {
             x[i] = spawnX(i, 0.5f);
             y[i] = spawnY(i, 0.5f);
@@ -36,7 +39,20 @@ public class SheepHerd extends MiniGame {
 
     float pyy(int i) { return spawnY(i, 0.86f); }
 
+    final float[] bark = new float[4], cool = new float[4];
+
+    /** A bark: every sheep in earshot bolts. */
+    protected void release(int i) {
+        if (cool[i] > 0) return;
+        cool[i] = 2.2f;
+        bark[i] = 0.3f;
+        fx.wave(x[i], y[i], 210, LIGHT[i]);
+        fx.say(x[i], y[i] - 44, "WOOF!", 28, LIGHT[i]);
+        snd(Sfx.BARK);
+    }
+
     protected void bot(int i, float dt) {
+        if (!held[i]) btn(i, true);
         bt[i] -= dt;
         if (bt[i] > 0) return;
         bt[i] = 0.07f + (1 - sk[i]) * 0.22f;
@@ -57,12 +73,18 @@ public class SheepHerd extends MiniGame {
             gx = sxx[b] - dy / l * 105 * s;
             gy = syy[b] + dx / l * 105 * s;
         }
+        if (cool[i] <= 0 && dist(gx, gy, x[i], y[i]) < 30 && chance(sk[i] * 0.5f)) {
+            btn(i, false);
+            btn(i, true);
+        }
         float a = ang(gx - x[i], gy - y[i]) + err(i, 0.3f), m = Math.min(1, dist(gx, gy, x[i], y[i]) / 26);
         stick(i, cos(a) * m, sin(a) * m);
     }
 
     protected void update(float dt) {
         for (int i = 0; i < n; i++) {
+            bark[i] -= dt;
+            cool[i] -= dt;
             float k = Math.min(1, dt * 8);
             vx[i] += (sx[i] * 272 - vx[i]) * k;
             vy[i] += (sy[i] * 272 - vy[i]) * k;
@@ -74,6 +96,10 @@ public class SheepHerd extends MiniGame {
             float fxx = 0, fyy = 0, scare = ram[k] ? 98 : 132;
             for (int i = 0; i < n; i++) {
                 float d = dist(sxx[k], syy[k], x[i], y[i]);
+                if (bark[i] > 0 && d < 210 && d > 1) {
+                    fxx += (sxx[k] - x[i]) / d * 2600;
+                    fyy += (syy[k] - y[i]) / d * 2600;
+                }
                 if (d < scare && d > 1) {
                     float f = (scare - d) / scare * (ram[k] ? 1500 : 1900);
                     fxx += (sxx[k] - x[i]) / d * f;
@@ -110,45 +136,63 @@ public class SheepHerd extends MiniGame {
             for (int i = 0; i < n; i++) if (Math.abs(sxx[k] - pxx(i)) < PX && Math.abs(syy[k] - pyy(i)) < PY) {
                 gain(i, ram[k] ? 3 : 1, pxx(i), pyy(i) - 30);
                 fx.burst(sxx[k], syy[k], WHITE, 12, 260);
+                snd(Sfx.BAA);
                 spawn(k);
                 break;
             }
         }
     }
 
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        for (int i = 0; i < n; i++) {
+            float l = clamp(pxx(i) - PX, ax + 6, W), r = clamp(pxx(i) + PX, 0, ax + aw - 6), u = clamp(pyy(i) - PY, ay + 6, H), b = clamp(pyy(i) + PY, 0, ay + ah - 12);
+            gbox(c, l, u, r, b, 14, alpha(light(COL[i], 0.2f), 0.85f), alpha(COL[i], 0.75f));
+            for (int k = 0; k < 40; k++) line(c, l + 12 + k * 37 % (r - l - 24), u + 12 + k * 53 % (b - u - 24), l + 26 + k * 37 % (r - l - 24), u + 8 + k * 53 % (b - u - 24), 3, 0x55FFE27A);
+            for (int s = 0; s < 2; s++) {
+                float y = s == 0 ? u + 4 : b - 4;
+                box(c, l, y - 11, r, y - 5, 2, 0xFF8A5B3A);
+                box(c, l, y - 12, r, y - 7, 2, 0xFFE8C08A);
+                for (float q = l + 8; q <= r - 4; q += 28) {
+                    box(c, q - 5, y - 21, q + 5, y + 5, 3, 0xFF8A5B3A);
+                    box(c, q - 4, y - 22, q + 3, y + 2, 3, 0xFFF1CF9C);
+                }
+            }
+        }
+    }
+
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF4F8F4C);
-        obox(c, ax, ay, ax + aw, ay + ah, 24, 0xFF9BD770);
-        for (int k = 0; k < 26; k++) circ(c, ax + 30 + k * 173 % (aw - 60), ay + 30 + k * 127 % (ah - 60), 5, k % 3 == 0 ? 0xFFFFF3B0 : 0xFF88C75E);
         for (int i = 0; i < n; i++) {
             float l = clamp(pxx(i) - PX, ax, W), r = clamp(pxx(i) + PX, 0, ax + aw), u = clamp(pyy(i) - PY, ay, H), b = clamp(pyy(i) + PY, 0, ay + ah);
-            box(c, l, u, r, b, 16, alpha(COL[i], 0.55f));
-            for (float q = l + 10; q <= r - 6; q += 26) {
-                line(c, q, u + 2, q, u + 20, 9, INK);
-                line(c, q, u + 2, q, u + 20, 5, WHITE);
-                line(c, q, b - 20, q, b - 2, 9, INK);
-                line(c, q, b - 20, q, b - 2, 5, WHITE);
-            }
-            otext(c, scoreText(i), (l + r) / 2, (u + b) / 2, 44, WHITE);
+            otext(c, scoreText(i), (l + r) / 2, (u + b) / 2, 54, rush ? GOLD : WHITE);
         }
         for (int k = 0; k < M; k++) {
-            float r = 20 * in[k], a = ang(svx[k], svy[k]), hx = sxx[k] + cos(a) * r * 0.9f, hy = syy[k] + sin(a) * r * 0.6f - 4;
-            shadow(c, sxx[k], syy[k] + r, r);
-            for (int q = 0; q < 6; q++) circ(c, sxx[k] + cos(q * 1.05f) * r * 0.62f, syy[k] + sin(q * 1.05f) * r * 0.5f, r * 0.56f + 3, INK);
-            for (int q = 0; q < 6; q++) circ(c, sxx[k] + cos(q * 1.05f) * r * 0.62f, syy[k] + sin(q * 1.05f) * r * 0.5f, r * 0.56f, ram[k] ? 0xFF6B5B8A : WHITE);
-            dot(c, hx, hy, r * 0.42f, ram[k] ? GOLD : 0xFF4A3A55);
-            circ(c, hx - 3, hy - 2, 2.4f, WHITE);
-            circ(c, hx + 3, hy - 2, 2.4f, WHITE);
+            float r = 22 * in[k], a = ang(svx[k], svy[k]), sp = dist(0, 0, svx[k], svy[k]), hop = Math.min(1, sp / 90) * Math.abs(sin(time * 14 + k)) * 7;
+            float hx = sxx[k] + cos(a) * r * 0.95f, hy = syy[k] + sin(a) * r * 0.55f - 5 - hop, y0 = syy[k] - hop;
+            int wool = ram[k] ? 0xFF7A68A0 : 0xFFFFFFFF;
+            shadow(c, sxx[k], syy[k] + r, r * 1.2f);
+            for (int s = -1; s <= 1; s += 2) for (int q = -1; q <= 1; q += 2) line(c, sxx[k] + s * r * 0.45f + q * 3, y0 + r * 0.5f, sxx[k] + s * r * 0.45f + q * 4 + hop * s * 0.6f, syy[k] + r * 0.98f, 5, 0xFF3F3350);
+            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.6f, y0 + sin(q * 0.9f) * r * 0.46f, r * 0.55f + 3, edge(wool));
+            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.6f, y0 + sin(q * 0.9f) * r * 0.46f, r * 0.55f, shade(wool, 0.13f));
+            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.55f - 2, y0 + sin(q * 0.9f) * r * 0.4f - 4, r * 0.43f, wool);
+            dot(c, hx, hy, r * 0.42f, ram[k] ? GOLD : 0xFF5A4A66);
+            for (int s = -1; s <= 1; s += 2) {
+                oval(c, hx + s * r * 0.42f, hy - 2, r * 0.2f, r * 0.12f, ram[k] ? 0xFFB98A2A : 0xFF3F3350);
+                circ(c, hx + s * 3.6f, hy - 2, 3, WHITE);
+                circ(c, hx + s * 3.6f + cos(a), hy - 2 + sin(a), 1.5f, INK);
+            }
+            if (ram[k]) for (int s = -1; s <= 1; s += 2) arc(c, hx + s * r * 0.4f, hy - r * 0.34f, r * 0.24f, s > 0 ? 160 : -90, 250, 5, CREAM);
         }
         for (int i = 0; i < n; i++) {
-            ring(c, x[i], y[i], 60 + sin(time * 5) * 3, 3, 0x44FFFFFF);
-            shadow(c, x[i], y[i] + 25, 26);
-            float hop = Math.abs(vx[i]) + Math.abs(vy[i]) > 60 ? Math.abs(sin(t * 15 + i)) * 6 : 0;
+            ring(c, x[i], y[i] + 6, 62 + sin(time * 5) * 3, 3, cool[i] <= 0 ? alpha(LIGHT[i], 0.7f) : 0x33FFFFFF);
+            boolean run = Math.abs(vx[i]) + Math.abs(vy[i]) > 60;
+            float hop = run ? Math.abs(sin(t * 15 + i)) * 8 : 0, q = bark[i] > 0 ? 0.16f : 0;
+            shadow(c, x[i], y[i] + 26, 29);
             for (int s = -1; s <= 1; s += 2) {
-                line(c, x[i] + s * 21, y[i] - 16 - hop, x[i] + s * 28, y[i] + 6 - hop, 17, INK);
-                line(c, x[i] + s * 21, y[i] - 16 - hop, x[i] + s * 28, y[i] + 6 - hop, 11, DARK[i]);
+                line(c, x[i] + s * 23, y[i] - 17 - hop, x[i] + s * (31 + hop * 0.6f), y[i] + 7 - hop * 1.6f, 21, edge(COL[i]));
+                line(c, x[i] + s * 23, y[i] - 17 - hop, x[i] + s * (31 + hop * 0.6f), y[i] + 7 - hop * 1.6f, 15, DARK[i]);
             }
-            critter(c, i, x[i], y[i] - hop, 26, sx[i], sy[i], CALM);
+            critter(c, i, x[i], y[i] - hop, 28, sx[i], sy[i], bark[i] > 0 ? HAPPY : CALM, 1 + q, 1 + q, clamp(vx[i] * 0.05f, -12, 12));
         }
     }
 }

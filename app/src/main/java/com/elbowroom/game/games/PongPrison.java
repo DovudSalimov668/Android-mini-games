@@ -13,11 +13,21 @@ public class PongPrison extends MiniGame {
     final float[] x = new float[M], y = new float[M], vx = new float[M], vy = new float[M], wait = new float[M];
     final int[] last = new int[M];
     int balls = 1;
-    float s, l0, t0, pw = 0.24f;
+    float s, l0, t0;
+    /** Seconds of extra-wide paddle; the gift in the middle hands out these, shields and spare balls. */
+    final float[] wide = new float[4];
+    float gift = 6, spin0;
+    int giftKind = -1;
+    final float[][] trail = new float[M][12];
+
+    float pw(int i) {
+        return wide[i] > 0 ? 0.36f : 0.24f;
+    }
 
     protected void init() {
         hearts(3);
         limit = 75;
+        for (int i = 0; i < 4; i++) wide[i] = 0;
         s = ah - 8;
         l0 = cx - s / 2;
         t0 = cy - s / 2;
@@ -66,7 +76,34 @@ public class PongPrison extends MiniGame {
     }
 
     protected void update(float dt) {
-        int want = 1 + (int) (t / 13);
+        spin0 += dt;
+        for (int i = 0; i < n; i++) wide[i] -= dt;
+        gift -= dt;
+        if (gift < 0 && giftKind < 0) giftKind = ri(3);
+        for (int k = 0; k < balls && giftKind >= 0; k++) if (wait[k] <= 0 && last[k] >= 0 && dist(x[k], y[k], 0.5f, 0.5f) < 0.075f) {
+            int i = last[k];
+            float bx = l0 + s / 2, by = t0 + s / 2;
+            fx.burst(bx, by, GOLD, 18, 320);
+            if (giftKind == 0) {
+                wide[i] = 9;
+                fx.say(bx, by - 40, "WIDE PADDLE!", 28, LIGHT[i]);
+                snd(Sfx.POWER);
+            } else if (giftKind == 1) take(i, SHIELD, bx, by);
+            else if (balls < M) {
+                fx.say(bx, by - 40, "EXTRA BALL!", 28, WHITE);
+                snd(Sfx.BELL);
+                serve(balls++);
+                last[balls - 1] = i;
+            }
+            giftKind = -1;
+            gift = rr(6, 10);
+        }
+        for (int k = 0; k < balls; k++) {
+            System.arraycopy(trail[k], 0, trail[k], 2, 10);
+            trail[k][0] = x[k];
+            trail[k][1] = y[k];
+        }
+        int want = 1 + (int) (t / 15);
         while (balls < Math.min(want, 1 + n)) {
             serve(balls++);
             snd(Sfx.BELL);
@@ -74,7 +111,7 @@ public class PongPrison extends MiniGame {
         for (int i = 0; i < n; i++) {
             ouch[i] -= dt;
             p[i] += dir[i] * 0.62f * dt;
-            float h = pw / 2;
+            float h = pw(i) / 2;
             if (p[i] < h) { p[i] = h; dir[i] = 1; }
             if (p[i] > 1 - h) { p[i] = 1 - h; dir[i] = -1; }
         }
@@ -96,7 +133,7 @@ public class PongPrison extends MiniGame {
         boolean flat = i < 2;
         float at = flat ? x[k] : y[k];
         boolean wall = i >= n || out[i];
-        if (!wall && Math.abs(at - p[i]) > pw / 2 + 0.025f) {
+        if (!wall && Math.abs(at - p[i]) > pw(i) / 2 + 0.025f) {
             float bx = l0 + clamp(x[k], 0, 1) * s, by = t0 + clamp(y[k], 0, 1) * s;
             ouch[i] = 0.6f;
             fx.burst(bx, by, WHITE, 12, 320);
@@ -112,43 +149,59 @@ public class PongPrison extends MiniGame {
             vx[k] = -vx[k] * up;
             vy[k] = clamp(vy[k] + bend, -0.7f, 0.7f);
         }
-        if (!wall) last[k] = i;
+        if (!wall) {
+            last[k] = i;
+            fx.wave(l0 + x[k] * s, t0 + y[k] * s, 40, COL[i]);
+        }
         snd(wall ? Sfx.TAP : Sfx.POP);
     }
 
+    protected void scenery(Canvas c) {
+        Scene.paint(c, Scene.STAGE, W, H, 2);
+        float s0 = ah - 8, l = cx - s0 / 2, u = cy - s0 / 2;
+        Scene.floor(c, Scene.NEON, l, u, l + s0, u + s0, 20, 10, 5);
+        for (int k = 0; k < 3; k++) ring(c, cx, cy, 92, 12 - k * 4, alpha(0xFF5FD4FF, 0.2f + k * 0.25f));
+        line(c, l + 34, cy, l + s0 - 34, cy, 3, 0x665FD4FF);
+        line(c, cx, u + 34, cx, u + s0 - 34, 3, 0x665FD4FF);
+    }
+
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF0F5C5A);
-        stripes(c, W, H, 50, time * 12, 0xFF126664);
-        obox(c, l0, t0, l0 + s, t0 + s, 18, 0xFF1B8A7E);
-        ring(c, cx, cy, 90, 7, 0xFF25A394);
-        line(c, l0 + 30, cy, l0 + s - 30, cy, 5, 0xFF25A394);
-        line(c, cx, t0 + 30, cx, t0 + s - 30, 5, 0xFF25A394);
         for (int i = 0; i < 4; i++) {
-            float in = 16;
+            float in = 17;
             if (i >= n || out[i]) {
-                int col = 0xFF0A4442;
-                if (i == 0) box(c, l0, t0 + s - 14, l0 + s, t0 + s, 6, col);
-                if (i == 1) box(c, l0, t0, l0 + s, t0 + 14, 6, col);
-                if (i == 2) box(c, l0 + s - 14, t0, l0 + s, t0 + s, 6, col);
-                if (i == 3) box(c, l0, t0, l0 + 14, t0 + s, 6, col);
+                float a = i == 2 ? l0 + s - 18 : l0 + 3, b = i == 0 ? t0 + s - 18 : t0 + 3, e = i == 3 ? l0 + 18 : l0 + s - 3, f = i == 1 ? t0 + 18 : t0 + s - 3;
+                obox(c, a, b, e, f, 6, 0xFF6A5A9A);
                 continue;
             }
-            float m = p[i] * s, h = pw * s / 2, px0, py0;
+            float m = p[i] * s, h = pw(i) * s / 2, px0, py0;
             int col = ouch[i] > 0 && (int) (ouch[i] * 16) % 2 == 0 ? WHITE : COL[i];
-            if (i < 2) {
-                px0 = l0 + m;
-                py0 = i == 0 ? t0 + s - in : t0 + in;
-                obox(c, px0 - h, py0 - 11, px0 + h, py0 + 11, 11, col);
-                arrow(c, px0 + dir[i] * (h - 14), py0, 9, dir[i] > 0 ? 0 : 3.14f, WHITE);
-            } else {
-                py0 = t0 + m;
-                px0 = i == 2 ? l0 + s - in : l0 + in;
-                obox(c, px0 - 11, py0 - h, px0 + 11, py0 + h, 11, col);
-                arrow(c, px0, py0 + dir[i] * (h - 14), 9, dir[i] > 0 ? 1.57f : -1.57f, WHITE);
-            }
-            critter(c, i, px0, py0, 20, 0, 0, ouch[i] > 0 ? DIZZY : CALM);
+            boolean flat = i < 2;
+            px0 = flat ? l0 + m : i == 2 ? l0 + s - in : l0 + in;
+            py0 = flat ? i == 0 ? t0 + s - in : t0 + in : t0 + m;
+            float hx = flat ? h : 12, hy = flat ? 12 : h;
+            glow(c, px0, py0, h * 1.25f, alpha(col, 0.55f));
+            if (shield[i] > 0) frame(c, px0 - hx - 8, py0 - hy - 8, px0 + hx + 8, py0 + hy + 8, 18, 4, 0xCC9FF0FF);
+            obox(c, px0 - hx, py0 - hy, px0 + hx, py0 + hy, 12, col);
+            float q = dir[i] * (h - 15);
+            arrow(c, px0 + (flat ? q : 0), py0 + (flat ? 0 : q), 10, flat ? dir[i] > 0 ? 0 : 3.14f : dir[i] > 0 ? 1.57f : -1.57f, WHITE);
+            critter(c, i, px0, py0, 22, 0, 0, ouch[i] > 0 ? DIZZY : CALM);
         }
-        for (int k = 0; k < balls; k++)
-            dot(c, l0 + x[k] * s, t0 + y[k] * s, wait[k] > 0 ? 12 * (1 - wait[k]) : 12, last[k] < 0 ? WHITE : LIGHT[last[k]]);
+        if (giftKind >= 0) {
+            float q = 26 + sin(time * 5) * 3;
+            glow(c, cx, cy, 90, 0xAAFFE27A);
+            c.save();
+            c.rotate(sin(time * 3) * 10, cx, cy);
+            obox(c, cx - q, cy - q * 0.8f, cx + q, cy + q, 6, 0xFFFF7FBF);
+            gbox(c, cx - 5, cy - q * 0.8f, cx + 5, cy + q, 0, 0xFFFFF3B0, GOLD);
+            obox(c, cx - q - 4, cy - q - 2, cx + q + 4, cy - q * 0.5f, 5, 0xFFFF9BD2);
+            c.restore();
+        }
+        for (int k = 0; k < balls; k++) {
+            int col = last[k] < 0 ? WHITE : COL[last[k]];
+            float bx = l0 + x[k] * s, by = t0 + y[k] * s, r = wait[k] > 0 ? 13 * (1 - wait[k]) : 13;
+            if (wait[k] <= 0) for (int q = 10; q >= 2; q -= 2) circ(c, l0 + trail[k][q] * s, t0 + trail[k][q + 1] * s, 12 - q * 0.9f, alpha(col, 0.34f - q * 0.028f));
+            glow(c, bx, by, 44, alpha(col, 0.7f));
+            dot(c, bx, by, r, light(col, 0.4f));
+        }
     }
 }

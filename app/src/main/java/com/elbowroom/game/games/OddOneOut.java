@@ -8,14 +8,17 @@ import com.elbowroom.game.*;
 
 /** Ten friends, one impostor. Spot it before the others do. */
 public class OddOneOut extends PadGame {
-    int who, md, ht, odd, kind, round, order;
+    Look base = Look.of[0], other = base;
+    boolean gold;
+    int md, odd, kind, round, order;
     float lkx, lky, rest = 0.6f, age;
     final float[] ice = new float[4];
     final int[] got = new int[4];
     final float[] think = new float[4];
 
     protected void init() {
-        limit = 70;
+        theme = Scene.FAIR;
+        limit = 74;
         paper = 0xFFE8F0FF;
         desk = 0xFF3D4F9A;
         round = 0;
@@ -23,11 +26,20 @@ public class OddOneOut extends PadGame {
 
     void fresh() {
         round++;
-        who = ri(4);
+        gold = round == 5 || round == 9;
+        base = Look.random(rnd, Look.HATS, Look.EXTRAS);
+        if (base.hat == 0) base.hat = 1 + ri(Look.HATS - 1);
+        other = base.copy();
         md = ri(5) == 0 ? HAPPY : CALM;
-        ht = ri(HATS);
         odd = ri(10);
-        kind = ri(4);
+        kind = ri(8);
+        if (kind == 0) other.color = (base.color + 2 + ri(Look.PAINT.length - 4)) % Look.PAINT.length;
+        if (kind == 3) other.hat = 1 + (base.hat + ri(Look.HATS - 2)) % (Look.HATS - 1);
+        if (kind == 4) other.ears = (base.ears + 1 + ri(Look.EARS - 1)) % Look.EARS;
+        if (kind == 5) other.extra = (base.extra + 1 + ri(Look.EXTRAS - 1)) % Look.EXTRAS;
+        if (kind == 6) other.skin = (base.skin + 1 + ri(Look.SKINS - 1)) % Look.SKINS;
+        // Dark glasses would hide which way everybody looks.
+        if (kind == 2 || kind == 1) base.eyes = other.eyes = base.extra = other.extra = 0;
         float a = rr(0, 6.28f);
         lkx = cos(a);
         lky = sin(a);
@@ -38,7 +50,7 @@ public class OddOneOut extends PadGame {
             ice[i] = 0;
             think[i] = rr(0.9f, 2.2f) + (1 - sk[i]) * rr(0.3f, 3.4f);
         }
-        snd(Sfx.POP);
+        snd(gold ? Sfx.GONG : Sfx.CARD);
     }
 
     float bx(int k) { return L + 48 + k % 5 * 95; }
@@ -51,7 +63,7 @@ public class OddOneOut extends PadGame {
         for (int k = 0; k < 10; k++) if (Math.abs(x - bx(k)) < 47 && Math.abs(y - by(k)) < 76) {
             if (k == odd) {
                 got[i] = 1;
-                int p = Math.max(1, 3 - order++);
+                int p = Math.max(1, 3 - order++) * (gold ? 2 : 1);
                 point(i, p, bx(k), by(k) - 30, "+" + p);
                 pop(i, bx(k), by(k), COL[i], 14);
             } else {
@@ -92,24 +104,33 @@ public class OddOneOut extends PadGame {
         return ice[i] > 0 ? DIZZY : got[i] != 0 ? HAPPY : CALM;
     }
 
+    @Override
+    protected void backdrop(Canvas c, int i) {
+        gbox(c, 0, 0, 600, 340, 0, 0xFFCFE2FF, 0xFF9FB8F0);
+        for (int r = 0; r < 2; r++) {
+            float y = 146 + r * 158;
+            obox(c, L - 8, y, R + 4, y + 20, 5, 0xFFC98F55);
+            gbox(c, L - 8, y + 20, R + 4, y + 32, 0, 0x55203050, 0x00203050);
+        }
+        for (int k = 0; k < 10; k++) glow(c, bx(k), by(k), 56, 0x55FFFFFF);
+    }
+
     protected void panel(Canvas c, int i) {
         if (round == 0) {
-            otext(c, "FIND THE ODD ONE", MX, MY, 40, WHITE);
+            otext(c, "FIND THE ODD ONE", MX, MY, fit("FIND THE ODD ONE", 40, 440), WHITE);
             return;
         }
+        if (gold) for (int k = 0; k < 6; k++) star(c, L + 40 + k * 78, 166, 9, time * 2 + k, GOLD);
         for (int k = 0; k < 10; k++) {
-            boolean o = k == odd;
-            int w = o && kind == 0 ? (who + 1) % 4 : who, m = o && kind == 1 ? md == CALM ? ANGRY : CALM : md;
-            float q = o && kind == 2 ? -1 : 1;
-            int keep = hat[w];
-            hat[w] = o && kind == 3 ? (ht + 1) % HATS : ht;
-            if (o && (rest > 0 || got[i] != 0)) circ(c, bx(k), by(k) + 4, 52, 0xFFFFD84D);
-            // md == HAPPY hides the pupils, so look-direction puzzles force CALM above.
-            critter(c, w, bx(k), by(k) + 8, 33, lkx * q, lky * q, m);
-            hat[w] = keep;
+            boolean o = k == odd, shown = o && (rest > 0 || got[i] != 0);
+            float q = o && kind == 2 ? -1 : 1, in = clamp(age * 5 - k * 0.12f, 0, 1), hop = shown ? Math.abs(sin(time * 9)) * 10 : 0, r = 31 * in;
+            if (in <= 0) continue;
+            if (shown) glow(c, bx(k), by(k), 74, 0xFFFFE27A);
+            Look.draw(c, o ? other : base, bx(k), by(k) + 10 - hop, o && kind == 7 ? r * 0.8f : r, lkx * q, lky * q, o && kind == 1 ? md == CALM ? ANGRY : CALM : md);
         }
         if (ice[i] > 0) {
-            box(c, L - 6, T, R, B, 18, 0x99BFE4FF);
+            box(c, L - 8, T, R + 4, B, 18, 0xAABFE4FF);
+            for (int k = 0; k < 6; k++) star(c, L + 40 + k * 80, 60 + k % 2 * 210, 22, k, 0xAAFFFFFF);
             otext(c, "FROZEN", MX, MY, 54, WHITE);
         }
     }

@@ -15,7 +15,10 @@ public class MagnetMutts extends MiniGame {
     final float[] mx = new float[4], my = new float[4], bat = {1, 1, 1, 1}, stun = new float[4], chew = new float[4];
 
     protected void init() {
-        limit = 42;
+        theme = Scene.MEADOW;
+        ground = Scene.GRASS;
+        rushes = true;
+        limit = 44;
         for (int i = 0; i < n; i++) {
             mx[i] = spawnX(i, 0.86f);
             my[i] = spawnY(i, 0.74f);
@@ -81,10 +84,13 @@ public class MagnetMutts extends MiniGame {
                         snd(Sfx.BOOM);
                         fx.burst(mx[i], my[i], 0xFFFFB02E, 26, 480);
                         fx.shake = 14;
+                        fx.punch = 0.6f;
+                        for (int z = 0; z < 6; z++) fx.smoke(mx[i] + rr(-30, 30), my[i] + rr(-30, 20), 36, 0xCC4A3A55);
                     } else {
                         gain(i, k[j] == 1 ? 3 : 1, mx[i], my[i] - 60);
                         snd(Sfx.CHOMP);
                         chew[i] = 0.3f;
+                        if (k[j] == 1) snd(Sfx.BARK);
                     }
                     spawn(j);
                     break;
@@ -106,47 +112,61 @@ public class MagnetMutts extends MiniGame {
         }
     }
 
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        for (int i = 0; i < n; i++) {
+            glow(c, mx[i], my[i] + 40, 110, 0x44000000);
+            oval(c, mx[i], my[i] + 40, 84, 34, edge(COL[i]));
+            oval(c, mx[i], my[i] + 37, 79, 30, DARK[i]);
+            oval(c, mx[i], my[i] + 33, 66, 21, light(COL[i], 0.3f));
+        }
+        oval(c, cx, cy + 6, 96, 78, 0xFF6A4A2A);
+        oval(c, cx, cy + 10, 84, 66, 0xFF3F2814);
+        oval(c, cx + 6, cy + 18, 60, 44, 0xFF2A180A);
+    }
+
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFF5CA8A0);
-        obox(c, ax, ay, ax + aw, ay + ah, 30, 0xFF8FD8C6);
-        dots(c, W, H, 110, 8, 0x18000000);
-        circ(c, cx, cy, 78, 0xFF5CA8A0);
-        circ(c, cx, cy, 62, 0xFF3E7D78);
         for (int i = 0; i < n; i++) {
             boolean on = held[i] && stun[i] <= 0 && bat[i] > 0;
-            if (on) for (int q = 0; q < 3; q++) {
-                float r = 230 - (time * 190 + q * 76) % 230 + 40;
-                ring(c, mx[i], my[i], r, 5, alpha(COL[i], 0.5f * (1 - r / 290)));
+            if (!on) continue;
+            glow(c, mx[i], my[i], 220, alpha(COL[i], 0.35f));
+            for (int q = 0; q < 4; q++) {
+                float r = 290 - (time * 240 + q * 72) % 290 + 44;
+                ring(c, mx[i], my[i], r, 6, alpha(light(COL[i], 0.4f), 0.6f * (1 - r / 340)));
             }
         }
         for (int j = 0; j < M; j++) {
             if (in[j] > 0) continue;
+            shadow(c, x[j], y[j] + 15, 19);
             if (k[j] == 2) {
-                dot(c, x[j], y[j], 17, 0xFF3A2D52);
-                line(c, x[j] + 8, y[j] - 14, x[j] + 16, y[j] - 25, 5, INK);
-                circ(c, x[j] + 17, y[j] - 27, 5 + sin(time * 20) * 2, 0xFFFFB02E);
-                circ(c, x[j] - 6, y[j] - 5, 4, 0xFF7A6C94);
+                dot(c, x[j], y[j], 18, 0xFF4A3F68);
+                line(c, x[j] + 9, y[j] - 14, x[j] + 17, y[j] - 26, 5, 0xFFC9B28A);
+                glow(c, x[j] + 18, y[j] - 28, 24, 0xFFFFB04F);
+                star(c, x[j] + 18, y[j] - 28, 7 + sin(time * 20) * 2, time * 8, 0xFFFFE27A);
+                for (int s = -1; s <= 1; s += 2) line(c, x[j] + s * 9, y[j] - 5, x[j] + s * 3, y[j] - 1, 3.4f, 0xFFFF6B6B);
             } else {
+                int bc = k[j] == 1 ? 0xFFFFD04A : 0xFFFDF6E8;
+                if (k[j] == 1) glow(c, x[j], y[j], 46, 0xAAFFE27A);
                 c.save();
                 c.rotate(rot[j], x[j], y[j]);
-                for (int p = 0; p < 2; p++) {
-                    float g = p == 0 ? 3.5f : 0;
-                    int col = p == 0 ? INK : k[j] == 1 ? GOLD : WHITE;
-                    box(c, x[j] - 13 - g, y[j] - 5 - g, x[j] + 13 + g, y[j] + 5 + g, 4, col);
-                    for (int s = -1; s <= 1; s += 2) for (int u = -1; u <= 1; u += 2) circ(c, x[j] + s * 14, y[j] + u * 6, 7 + g, col);
+                for (int p = 0; p < 3; p++) {
+                    float g = p == 0 ? 3.5f : p == 1 ? 0 : -2.5f, o = p == 2 ? -1.5f : 0;
+                    int col = p == 0 ? edge(bc) : p == 1 ? shade(bc, 0.14f) : bc;
+                    box(c, x[j] - 14 - g, y[j] - 6 - g + o, x[j] + 14 + g, y[j] + 6 + g + o, 4, col);
+                    for (int s = -1; s <= 1; s += 2) for (int u = -1; u <= 1; u += 2) circ(c, x[j] + s * 15, y[j] + u * 7 + o, 8 + g, col);
                 }
                 c.restore();
             }
         }
         for (int i = 0; i < n; i++) {
+            float b = chew[i] > 0 ? sin(time * 40) * 0.12f : held[i] ? 0.06f : 0, fl = held[i] && stun[i] <= 0 ? -12 : 0;
             for (int s = -1; s <= 1; s += 2) {
-                line(c, mx[i] + s * 40, my[i] - 26, mx[i] + s * 48, my[i] + 14, 30, INK);
-                line(c, mx[i] + s * 40, my[i] - 26, mx[i] + s * 48, my[i] + 14, 21, DARK[i]);
+                line(c, mx[i] + s * 41, my[i] - 28, mx[i] + s * (52 - fl * 0.3f), my[i] + 14 + fl, 34, edge(COL[i]));
+                line(c, mx[i] + s * 41, my[i] - 28, mx[i] + s * (52 - fl * 0.3f), my[i] + 14 + fl, 26, DARK[i]);
             }
-            float b = chew[i] > 0 ? sin(time * 40) * 4 : 0;
-            critter(c, i, mx[i], my[i] + b, 43, clamp((cx - mx[i]) / 200, -1, 1), clamp((cy - my[i]) / 200, -1, 1), stun[i] > 0 ? DIZZY : held[i] ? ANGRY : CALM);
-            obox(c, mx[i] - 44, my[i] + 56, mx[i] + 44, my[i] + 66, 5, 0xFF2F5C58);
-            box(c, mx[i] - 44, my[i] + 56, mx[i] - 44 + 88 * bat[i], my[i] + 66, 5, bat[i] < 0.25f ? 0xFFFF5D5D : GOLD);
+            critter(c, i, mx[i], my[i], 45, clamp((cx - mx[i]) / 200, -1, 1), clamp((cy - my[i]) / 200, -1, 1), stun[i] > 0 ? DIZZY : chew[i] > 0 ? HAPPY : held[i] ? ANGRY : CALM, 1 + b, 1 - b, 0);
+            obox(c, mx[i] - 48, my[i] + 60, mx[i] + 48, my[i] + 75, 7, 0xFF2F4A3A);
+            gbox(c, mx[i] - 45, my[i] + 62, mx[i] - 45 + 90 * Math.max(0.04f, bat[i]), my[i] + 71, 4, bat[i] < 0.25f ? 0xFFFF9A9A : 0xFFFFF3B0, bat[i] < 0.25f ? 0xFFE83A3A : 0xFFFFB31F);
         }
     }
 }

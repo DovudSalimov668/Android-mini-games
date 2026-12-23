@@ -8,7 +8,10 @@ import com.elbowroom.game.*;
 
 /** A duel of ears and nerves: only a true HONK counts. */
 public class Honk extends MiniGame {
-    static final String[] FAKE = {"HONG!", "HOCK!", "BONK!", "HORK!", "CONK!", "HUNK!", "HONEY!", "QUACK!", "HOOK!"};
+    static final String[] FAKE = {"HONG!", "HOCK!", "BONK!", "HORK!", "CONK!", "HUNK!", "HONEY!", "QUACK!", "HOOK!", "MOO!", "BAA!", "WOOF!"};
+    static final int[] CRY = {Sfx.SQUEAK, Sfx.SQUEAK, Sfx.BOING, Sfx.BURP, Sfx.BOING, Sfx.SQUEAK, Sfx.BUBBLE, Sfx.QUACK, Sfx.SQUEAK, Sfx.MOO, Sfx.BAA, Sfx.BARK};
+    /** A golden goose now and then: this round pays double. */
+    boolean gold;
     final boolean[] jumped = new boolean[4];
     final float[] react = new float[4];
     int round, given;
@@ -18,6 +21,7 @@ public class Honk extends MiniGame {
     int fakes;
 
     protected void init() {
+        theme = Scene.DUSK;
         limit = 99;
         fresh();
     }
@@ -26,6 +30,7 @@ public class Honk extends MiniGame {
         round++;
         given = 0;
         fakes = ri(4);
+        gold = round > 2 && chance(0.34f);
         wait = rr(1.0f, 2.6f);
         word = null;
         real = false;
@@ -41,7 +46,7 @@ public class Honk extends MiniGame {
         float x = spawnX(i, 0.72f), y = spawnY(i, 0.5f);
         if (real) {
             react[i] = Math.max(0.01f, shown);
-            int p = given == 0 ? 3 : given == 1 ? 1 : 0;
+            int p = (given == 0 ? 3 : given == 1 ? 1 : 0) * (gold ? 2 : 1);
             given++;
             if (p > 0) gain(i, p, x, y);
         } else {
@@ -76,8 +81,10 @@ public class Honk extends MiniGame {
                 shown = 0;
                 for (int i = 0; i < n; i++) bt[i] = 9;
                 real = fakes-- <= 0;
-                word = real ? "HONK!" : FAKE[ri(FAKE.length)];
-                snd(real ? Sfx.HONK : chance(0.5f) ? Sfx.MOO : Sfx.SQUEAK);
+                int q = ri(FAKE.length);
+                word = real ? "HONK!" : FAKE[q];
+                snd(real ? Sfx.HONK : CRY[q]);
+                if (real) fx.punch = 0.8f;
                 fx.shake = real ? 14 : 6;
             }
         } else {
@@ -93,21 +100,50 @@ public class Honk extends MiniGame {
         }
     }
 
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        // a farmyard with a barn and a round clearing
+        glow(c, cx, 70, 320, 0x66FFD08A);
+        float bx = cx, by = 190;
+        obox(c, bx - 120, by - 96, bx + 120, by + 20, 4, 0xFFC94A4A);
+        float[] roof = {bx - 142, by - 92, bx - 90, by - 158, bx + 90, by - 158, bx + 142, by - 92};
+        opoly(c, 0xFF6A4A52, 7, roof, 4);
+        gpoly(c, 0xFF8F6A70, 0xFF553A44, roof, 4);
+        obox(c, bx - 40, by - 62, bx + 40, by + 20, 3, 0xFFF1E3D0);
+        line(c, bx - 36, by - 58, bx + 36, by + 14, 8, 0xFFC94A4A);
+        line(c, bx + 36, by - 58, bx - 36, by + 14, 8, 0xFFC94A4A);
+        for (float x = 150; x < W - 140; x += 62) if (Math.abs(x - cx) > 150) {
+            obox(c, x - 6, by - 26, x + 6, by + 26, 3, 0xFFD9A36A);
+            obox(c, x, by - 14, x + 62, by - 4, 2, 0xFFD9A36A);
+            obox(c, x, by + 6, x + 62, by + 16, 2, 0xFFD9A36A);
+        }
+        oval(c, cx, cy + 118, 330, 118, 0x55402010);
+        oval(c, cx, cy + 110, 320, 110, 0xFFD8A868);
+        oval(c, cx - 20, cy + 98, 270, 84, 0xFFE6BC80);
+        for (int i = 0; i < n; i++) oval(c, spawnX(i, 0.72f), spawnY(i, 0.5f) + 46, 74, 26, alpha(COL[i], 0.55f));
+    }
+
     public void draw(Canvas c) {
-        bg(c, W, H, 0xFFF7D488);
-        rays(c, cx, cy, W * 0.75f, time * 6, 0xFFF3C96F);
-        rect(c, -80, cy + 120, W + 80, H + 80, 0xFFD89A55);
-        goose(c, cx - 20, cy + 40, word != null ? 118 : 104, 1, word != null);
-        if (word != null) {
-            float s = 74 + 20 * Math.max(0, 1 - shown * 8);
-            banner(c, word, ay + 62, s, real ? 0xFFFF5D5D : WHITE);
-        } else if (rest <= 0) text(c, "... " + round + " / 7 ...", cx, ay + 62, 34, 0xFF9A6A30);
+        boolean open = word != null;
+        float sq = open ? Math.max(0, 1 - shown * 4) * 0.2f : sin(time * 3) * 0.02f;
+        if (gold) glow(c, cx, cy + 20, 260, 0xAAFFE27A);
+        shadow(c, cx - 30, cy + 128, 130);
+        c.save();
+        c.scale(1 - sq, 1 + sq, cx, cy + 130);
+        goose(c, cx - 20, cy + 40, 110, 1, open);
+        if (gold) {
+            wear(c, 1, cx + 42, cy - 98, 46);
+        }
+        c.restore();
+        if (open && shown < 0.4f) for (int k = 0; k < 3; k++) arc(c, cx + 110, cy - 64, 40 + k * 30 + shown * 160, -38, 76, 9 - k * 2, alpha(WHITE, 1 - shown * 2.5f));
+        if (word != null) banner(c, word, ay + 62, 84 + 26 * Math.max(0, 1 - shown * 8), real ? 0xFFFF5D5D : WHITE);
+        else if (rest <= 0) banner(c, round + " / 7", ay + 62, 34, gold ? GOLD : 0xFFFFE9C0);
         for (int i = 0; i < n; i++) {
-            float x = spawnX(i, 0.72f), y = spawnY(i, 0.5f);
-            shadow(c, x, y + 44, 42);
-            critter(c, i, x, y, 42, clamp((cx - x) / 200, -1, 1), clamp((cy - y) / 200, -1, 1), jumped[i] ? DIZZY : react[i] > 0 ? HAPPY : ANGRY);
-            if (react[i] > 0) otext(c, Math.round(react[i] * 1000) + " ms", x, y + 70, 24, WHITE);
-            if (jumped[i]) otext(c, "TOO SOON", x, y + 70, 24, 0xFFFF8080);
+            float x = spawnX(i, 0.72f), y = spawnY(i, 0.5f), q = react[i] > 0 && rest <= 0 ? 0.12f : 0;
+            shadow(c, x, y + 44, 46);
+            critter(c, i, x, y, 44, clamp((cx - x) / 200, -1, 1), clamp((cy - y) / 200, -1, 1), jumped[i] ? DIZZY : react[i] > 0 ? HAPPY : ANGRY, 1 + q, 1 - q, 0);
+            if (react[i] > 0) otext(c, Tr.f("# ms", Math.round(react[i] * 1000)), x, y + 74, 24, WHITE);
+            if (jumped[i]) otext(c, "TOO SOON", x, y + 74, 24, 0xFFFF8080);
         }
     }
 }
