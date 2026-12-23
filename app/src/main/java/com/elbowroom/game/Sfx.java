@@ -217,8 +217,11 @@ public final class Sfx {
                 m.setDataSource(app, Uri.parse(mine.get(mineAt)));
             } else {
                 AssetFileDescriptor f = app.getAssets().openFd("music/" + TRACK[track] + ".ogg");
-                m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-                f.close();
+                try {
+                    m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                } finally {
+                    f.close();
+                }
                 m.setLooping(true);
             }
             m.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {

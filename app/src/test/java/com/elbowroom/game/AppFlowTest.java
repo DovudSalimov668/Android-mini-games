@@ -43,7 +43,7 @@ public class AppFlowTest {
 
     private void launch(int people, int robots) {
         RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).edit()
-                .putInt("humans", people).putInt("bots", robots).commit();
+                .putInt("humans", people).putInt("bots", robots).putInt("language", 1).commit();
         app = Robolectric.buildActivity(MainActivity.class).setup();
         view = (GameView) ((ViewGroup) app.get().findViewById(android.R.id.content)).getChildAt(0);
         view.measure(View.MeasureSpec.makeMeasureSpec(PW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(PH, View.MeasureSpec.EXACTLY));
@@ -179,6 +179,53 @@ public class AppFlowTest {
         frames(30);
         assertTrue(shell.game.t > before);
         assertFalse(app.get().isFinishing());
+    }
+
+    private void tap(float x, float y) {
+        float[][] at = {{x * 1.5f, y * 1.5f}};
+        touch(MotionEvent.ACTION_DOWN, 1, 0, at);
+        frames(2);
+        touch(MotionEvent.ACTION_UP, 1, 0, at);
+        frames(2);
+    }
+
+    /** Menu, settings, Russian, music, wardrobe and back again, all with real taps. */
+    @Test
+    public void menusWorkByTouch() {
+        launch(2, 2);
+        frames(60);
+        tap(shell.W - 62, 62);
+        assertEquals(Shell.SETTINGS, shell.screen);
+        frames(40);
+        tap(560, 156);
+        assertTrue(Tr.ru);
+        tap(700, 230);
+        assertEquals(0, Sfx.choice);
+        tap(250, 236);
+        assertEquals("music slider", 0, Sfx.musicVol);
+        tap(700, 230);
+        app.get().onBackPressed();
+        assertEquals(Shell.MENU, shell.screen);
+        frames(40);
+        tap(1060, 634);
+        assertEquals(Shell.WARDROBE, shell.screen);
+        frames(40);
+        int hat = Look.of[0].hat;
+        tap(615, 180);
+        assertTrue("another hat", hat != Look.of[0].hat);
+        assertEquals(Look.of[0].pack(), RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).getInt("look0", -1));
+        app.get().onBackPressed();
+        assertEquals(Shell.MENU, shell.screen);
+        frames(40);
+        tap(380, 634);
+        assertEquals(Shell.GRID, shell.screen);
+        frames(40);
+        assertNotNull("previews are in the app", app.get().preview(63));
+        tap(170, 200);
+        assertEquals(Shell.INTRO, shell.screen);
+        assertEquals(0, shell.gameId);
+        Tr.ru = false;
+        app.pause().stop().destroy();
     }
 
     @Test

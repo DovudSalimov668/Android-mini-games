@@ -27,6 +27,8 @@ final class Credits {
             "Slide: jberkuta14, CC0, and kwahmah_02, CC BY 3.0",
             "Car: henrique85n, CC BY 3.0",
             "Coins: keweldog and florian_reinke, CC0",
+            "Hen: from the Minetest mod mobf, CC0",
+            "Mouse: reitanna, CC0",
             "The recordings were cut, mixed and changed in pitch.",
             "",
             "#LETTERS",

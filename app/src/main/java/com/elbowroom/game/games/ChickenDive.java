@@ -89,6 +89,7 @@ public class ChickenDive extends MiniGame {
                     fx.burst(xx(i), cy + 60, WHITE, 22, 420);
                     fx.shake = 14;
                     snd(Sfx.HIT);
+                    snd(Sfx.CLUCK);
                     for (int k = 0; k < 6; k++) fx.smoke(xx(i) + rr(-40, 40), cy + 60, 40, 0xCCD8C8A8);
                 }
             }

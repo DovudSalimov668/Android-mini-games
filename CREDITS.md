@@ -1,0 +1,63 @@
+# Credits
+
+The games, characters, pictures and the twelve original tunes were made for this app.
+
+## Music
+
+Original tunes: Elbow Room, Table Tornado, Goose on the Loose, Midnight Arcade, Boss on the Table, Snow Day, Lounge Lizard, Surf Crab, Ghost Elevator, Disco Octopus, Samba de Moss, Dust and Donuts.
+
+Public domain melodies in our own arrangements:
+
+| Track | Melody |
+| --- | --- |
+| Korobeiniki | Russian folk song |
+| Mountain King | Edvard Grieg, "In the Hall of the Mountain King" |
+| Can-Can | Jacques Offenbach, "Orpheus in the Underworld" |
+| Turkish March | W. A. Mozart, Sonata No. 11 |
+| Shchedryk | Mykola Leontovych, after a folk chant |
+| New Year | folk melodies |
+
+All tracks are played on the instruments of **FluidR3 GM** by Frank Wen, MIT licence (text below). The scores are in `tools/audio/songs.py`.
+
+The music of commercial games such as Undertale and Deltarune (Toby Fox) is copyrighted and is not included. Songs that a player adds in the settings stay on that player's phone.
+
+## Sounds
+
+Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.
+
+| Source | Author | Licence |
+| --- | --- | --- |
+| [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples), from freesound.org | various | CC0 |
+| Water, freesound 34681 | inchadney | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Lock, freesound 85533 | MAJ061785 | CC BY 3.0 |
+| Card, freesound 240776 | f4ngy | CC BY 3.0 |
+| Steps on snow, freesound 28662 | Corsica_S (Tim Kahn) | CC BY 3.0 |
+| Metal, freesound 160045 | jorickhoofd | CC BY 3.0 |
+| Arrow, freesound 20131 | gezortenplotz | CC BY 3.0 |
+| Arrow, second layer | Consul92 | CC0 |
+| Slide, freesound 134894 | jberkuta14 | CC0 |
+| Slide, freesound 251366 | kwahmah_02 | CC BY 3.0 |
+| Car, freesound 160442 | henrique85n | CC BY 3.0 |
+| Coins, freesound 181761 and 63523 | keweldog, florian_reinke | CC0 |
+| Hen | from the Minetest mod [mobf](https://packages.debian.org/source/jessie/minetest-mod-mobf) | CC0 |
+| Mouse | reitanna, from the same mod | CC0 |
+
+The freesound files were taken from the data package of [GCompris](https://gcompris.net). The other animals and the voices of the characters are shaped from recorded wind instruments of FluidR3 GM.
+
+## Letters
+
+* **Rubik** by Hubert & Fischer and others, SIL Open Font License 1.1
+* **Unbounded** by NaumType and others, SIL Open Font License 1.1
+
+The licence texts are in `app/src/main/assets/licenses`.
+
+## FluidR3 GM licence
+
+Copyright (c) 2000-2002, 2008 Frank Wen
+Copyright (c) 2008 Toby Smithe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

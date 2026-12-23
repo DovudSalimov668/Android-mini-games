@@ -2,6 +2,7 @@ package com.elbowroom.game.games;
 
 import static com.elbowroom.game.Art.*;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
@@ -147,6 +148,25 @@ public class FenceFarm extends MiniGame {
         star(c, x + r * 0.7f, y - r * 0.6f, r * 0.3f, time * 2, WHITE);
     }
 
+    /** Finished fields, painted once per owner. */
+    private final Bitmap[] crop = new Bitmap[4];
+
+    /** A field with rows of cabbages in the owner's colour; q runs from 1 to 0 while they grow. */
+    private void field(Canvas c, int o, float x, float y, float h, float q) {
+        gbox(c, x - h, y - h, x + h, y + h, 16, light(COL[o], 0.2f + q * 0.6f), DARK[o]);
+        // rows of cabbages in the owner's colour
+        for (int r = 0; r < 3; r++) {
+            float yy = y - h + 24 + r * (h * 2 - 44) / 2;
+            line(c, x - h + 14, yy + 7, x + h - 14, yy + 7, 9, shade(COL[o], 0.42f));
+            for (int k = 0; k < 5; k++) {
+                float xx = x - h + 20 + k * (h * 2 - 40) / 4, s = 8 * (1 - q);
+                circ(c, xx, yy, s + 2.5f, Art.edge(LIGHT[o]));
+                circ(c, xx, yy, s, light(COL[o], 0.5f));
+                circ(c, xx - 2, yy - 2, s * 0.4f, WHITE);
+            }
+        }
+    }
+
     public void draw(Canvas c) {
         glow(c, spawnX(cur, 0.95f), spawnY(cur, 0.7f), 300, alpha(COL[cur], 0.55f));
         for (int b = 0; b < box0.length; b++) {
@@ -154,17 +174,16 @@ public class FenceFarm extends MiniGame {
             int o = box0[b] - 1;
             if (o >= 0) {
                 float q = Math.max(0, grown[b]);
-                gbox(c, x - h, y - h, x + h, y + h, 16, light(COL[o], 0.2f + q * 0.6f), DARK[o]);
-                // rows of cabbages in the owner's colour
-                for (int r = 0; r < 3; r++) {
-                    float yy = y - h + 24 + r * (h * 2 - 44) / 2;
-                    line(c, x - h + 14, yy + 7, x + h - 14, yy + 7, 9, shade(COL[o], 0.42f));
-                    for (int k = 0; k < 5; k++) {
-                        float xx = x - h + 20 + k * (h * 2 - 40) / 4, s = 8 * (1 - q);
-                        circ(c, xx, yy, s + 2.5f, Art.edge(LIGHT[o]));
-                        circ(c, xx, yy, s, light(COL[o], 0.5f));
-                        circ(c, xx - 2, yy - 2, s * 0.4f, WHITE);
+                if (q > 0) field(c, o, x, y, h, q);
+                else {
+                    int px0 = Math.round(h * 2 * res);
+                    if (crop[o] == null) {
+                        crop[o] = Bitmap.createBitmap(px0, px0, Bitmap.Config.ARGB_8888);
+                        Canvas m = new Canvas(crop[o]);
+                        m.scale(px0 / (h * 2), px0 / (h * 2));
+                        field(m, o, h, h, h, 0);
                     }
+                    image(c, crop[o], x - h, y - h, x + h, y + h);
                 }
                 critter(c, o, x, y + 4 - q * 30, Math.min(36, cell * 0.26f), 0, 0, HAPPY, 1 + q * 0.2f, 1 - q * 0.2f, sin(time * 3 + b) * 4);
             }

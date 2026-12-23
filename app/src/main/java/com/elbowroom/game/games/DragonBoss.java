@@ -320,7 +320,7 @@ public class DragonBoss extends MiniGame {
     void dragon(Canvas c) {
         float bob = sin(time * 2.4f) * 5, x0 = dx, y0 = dy + bob * 0.4f - (plan == 2 && act > 0 ? (1 - act) * 60 : 0), fade = dead > 0 ? Math.max(0, 1 - dead * 0.7f) : 1;
         if (fade <= 0) return;
-        int g = hurt0 > 0.5f ? 0xFFFFB0A0 : 0xFF3FA86A, dk = shade(g, 0.3f);
+        int g = mix(0xFF3FA86A, 0xFFFFC9A0, hurt0 * 0.4f), dk = shade(g, 0.3f);
         shadow(c, x0, dy + 84, 130);
         c.save();
         c.scale(fade, fade, x0, dy + 80);

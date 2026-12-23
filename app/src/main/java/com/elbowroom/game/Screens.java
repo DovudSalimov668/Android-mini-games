@@ -776,7 +776,6 @@ final class Screens {
         g.render(c);
         g.fx.draw(c);
         c.restore();
-        vignette(c, W, H);
         if (g.fx.flash > 0) rect(c, 0, 0, W, H, alpha(g.fx.flashCol, g.fx.flash * 0.5f));
         if (g.rush && g.overT < 0) frame(c, 4, 4, W - 4, H - 4, 20, 9, alpha(GOLD, 0.4f + 0.35f * sin(time * 9)));
         if (s.twist == Shell.CURTAIN && s.countdown <= 0) {

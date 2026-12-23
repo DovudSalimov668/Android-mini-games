@@ -1,21 +1,23 @@
 # Elbow Room
 
-**50 tiny games. One phone. Up to four thumbs.**
+**64 tiny games. One phone. Up to four thumbs. In English and Russian.**
 
-![Main menu](docs/menu.png)
+![Main menu](docs/menu.jpg)
 
 A party game for Android in which two, three or four people play on the same phone at the same time.
 Put it on the table, take a corner each, and go. Missing friends are replaced by robots, so it also
 works alone.
 
-- **50 different minigames**, most of them under a minute long.
+- **64 different minigames**, most of them under a minute long.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
+- **English and Russian.** The app follows the phone's language, or you choose in the settings.
+- **A wardrobe** with 14 colours, 8 kinds of ears, 7 of eyes, 9 patterns, 22 hats and 13 extras. Give everybody a name.
+- **18 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Tiny and offline**: about 250 KB, no libraries, no ads, no internet permission. Every picture and
-  every sound is made by code.
+- **Offline**: 11 MB, no libraries, no ads, no internet permission.
 
-![Four players](docs/play.png)
+![Four players](docs/play.jpg)
 
 ## Put it on your phone
 
@@ -25,92 +27,111 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-To update later, uninstall the old version first if Android says the signatures do not match.
+Version 2 installs over version 1 and keeps your crowns and hats.
 
 ## How it works
 
-- **Party**: 5, 10, 15 or all 50 games in random order. Win points every round; the last round counts double.
-- **Twists**: some party rounds come with an earthquake, a turbo, a curtain, an upside-down world, double
-  points, or a very annoying fly.
-- **All 50 games**: pick any game. Beat the others and your crown stays on its card.
+- **Party**: 5, 10, 15 or all 64 games in random order. Win points every round; the last round counts double.
+- **Twists**: some party rounds come with an earthquake, a turbo, a time warp, a curtain, an upside-down world,
+  a goose parade, double points, or a very annoying fly.
+- **All games**: pick any game. Beat the others and your crown stays on its card. Crowns unlock a few trophies in the wardrobe.
 - **Before every game** robots show how it is played while the rule is on screen, facing both sides of the
   table. Everybody taps their corner to say they are ready.
-- **Hats**: tap your face on the "Who is playing?" screen.
+- **Power-ups**: speed, shields, giants and frost lie around in many games.
+- **Golden rush**: in many games points count double in the last ten seconds.
 - **Pause**: tap the timer at the top, or press Back.
+
+![Wardrobe](docs/wardrobe.jpg)
+
+![Settings and jukebox](docs/settings.jpg)
 
 ## The games
 
-![All fifty games](docs/games.jpg)
+![All games](docs/games.jpg)
 
-### One button (28): press anywhere in your corner
+### One button (33): press anywhere in your corner
 
-| Game | What you do |
-| --- | --- |
-| **Bumper Blobs** | Hold to wind up, let go to ram. Outlive the others on the ice. Three heats. |
-| **Slime Trails** | Hold to turn. Every press turns the other way. Do not touch slime. Three heats. |
-| **Lighthouse Leap** | Press to jump when the beam sweeps past. |
-| **Gravity Goons** | Press to flip gravity. Dodge the spikes on both sides. |
-| **Tug of Goo** | Mash to pull the donut home. Press on the glow for triple pull. First to 2. |
-| **Balloon Bluff** | Hold to inflate, let go to bank it. Biggest balloon that did not pop wins. |
-| **Honk!** | Press on HONK! and nothing but HONK! Lies cost a point. |
-| **Snack Stack** | Press to drop each slice. Line them up for the tallest sandwich. |
-| **Moo Landing** | Hold to fire the jetpack. Soft landings score more. Land as often as you can. |
-| **Tank Tango** | Your tank spins by itself. Press to shoot, hold to drive. |
-| **Hot Potato** | Press when the pointer faces a rival to throw the potato. Do not be holding it. |
-| **Red Light, Green Goose** | Hold to run. Freeze when the goose looks back. |
-| **Lily Leap** | Press to hop forward from log to log. Every crossing is a point. |
-| **Gone Fishing** | Hold to sink the hook, let go to reel in. Gold fish hide deep. Avoid eels. |
-| **Orbit Hoppers** | Press to leap off your planet. Grab stars, bump flyers to steal theirs. |
-| **Pogo Painters** | You never stop hopping. Press to turn right. Paint the most tiles. |
-| **Pong Prison** | Your paddle slides by itself. Press to reverse it. Guard your wall. |
-| **Feed the Beast** | Hold to aim the distance, let go to throw. Hit the open mouth. |
-| **Cat and Mice** | Mice: hold to nibble. Cat: press to slam. Everyone gets a turn as the cat. |
-| **Magnet Mutts** | Hold to switch on your magnet. Pull in bones, not bombs. |
-| **Tick Tock** | Press at the exact second. The clock hides halfway. |
-| **Liar Lizard** | Press only when the lizard tells the truth. |
-| **Pancake Panic** | Press to flip when it is golden brown. Not raw, not black. |
-| **Plinko Pals** | Press to drop a ball. Aim for the 10. The buckets keep moving. |
-| **Drum Circle** | Press when each note hits the ring. Ten in a row earns a bonus. |
-| **Plank You** | Hold to grow a plank, let go to drop it. Reach the next tower exactly. |
-| **Chicken Dive** | Press to open your parachute as LOW as you dare, but above 150 m. |
-| **Dutch Donuts** | The price keeps falling. Press to buy. Most donuts wins. |
+| Game | По-русски | What you do |
+| --- | --- | --- |
+| **Bumper Blobs** | Толкай-толкай | Hold to wind up, let go to ram. Outlive the others on the ice. Three heats. |
+| **Slime Trails** | Слизняки | Hold to turn. Every press turns the other way. Do not touch slime. Three heats. |
+| **Lighthouse Leap** | Прыжки у маяка | Press to jump when the beam sweeps past. Jump late: three close calls mend a heart. |
+| **Gravity Goons** | Вверх тормашками | Press to flip gravity. Dodge the spikes on both sides. Five coins make a shield. |
+| **Tug of Goo** | Тяни-тянучка | Mash to pull the donut home. Press on the glow for triple pull. First to 2. |
+| **Balloon Bluff** | Не лопни! | Hold to inflate, let go to bank it. Biggest balloon that did not pop wins. |
+| **Honk!** | Га-га! | Press on HONK! and nothing but HONK! Lies cost a point. |
+| **Snack Stack** | Бутерброд до неба | Press to drop each slice. Line them up for the tallest sandwich. |
+| **Moo Landing** | Коровы-космонавты | Hold to fire the jetpack. Soft landings score more. Land as often as you can. |
+| **Tank Tango** | Танковое танго | Your tank spins by itself. Press to shoot, hold to drive. |
+| **Hot Potato** | Горячая картошка | Press when the pointer faces a rival to throw the potato. Do not be holding it. |
+| **Red Light, Green Goose** | Гусь смотрит! | Hold to run. Freeze when the goose looks back. |
+| **Lily Leap** | По кочкам | Press to hop forward from log to log. Every crossing is a point. |
+| **Gone Fishing** | На рыбалке | Hold to sink the hook, let go to reel in. Gold fish hide deep. Avoid eels. |
+| **Orbit Hoppers** | Прыг по орбитам | Press to leap off your planet. Grab stars, bump flyers to steal theirs. |
+| **Pogo Painters** | Кузнечики-маляры | You never stop hopping. Press to turn right. Paint the most tiles; a closed loop fills up. |
+| **Pong Prison** | Пинг-понг в углу | Your paddle slides by itself. Press to reverse it. Guard your wall. |
+| **Feed the Beast** | Накорми зверя | Hold to aim the distance, let go to throw. Hit the open mouth. Its wish counts double. |
+| **Cat and Mice** | Кошки-мышки | Mice: hold to nibble. Cat: press to slam. Everyone gets a turn as the cat. |
+| **Magnet Mutts** | Магнитные псы | Hold to switch on your magnet. Pull in bones, not bombs. |
+| **Tick Tock** | Тик-так | Press at the exact second. The clock hides halfway. |
+| **Liar Lizard** | Ящер-врунишка | Press only when the lizard tells the truth. |
+| **Pancake Panic** | Блинная паника | Press to flip when it is golden brown. Not raw, not black. |
+| **Plinko Pals** | Шарики-гвоздики | Press to drop a ball. Aim for the 10. The buckets keep moving. |
+| **Drum Circle** | Барабанщики | Press when each note hits the ring. Ten in a row doubles your points. |
+| **Plank You** | Доски-мостики | Hold to grow a plank, let go to drop it. Reach the next tower exactly. |
+| **Chicken Dive** | Кто струсит? | Press to open your parachute as LOW as you dare, but above 150 m. |
+| **Dutch Donuts** | Пончики с молотка | The price keeps falling. Press to buy. Most donuts wins. |
+| **Kart-Astrophe** | Гонки на тележках | Hold to steer to the inside, let go to drift out. Five laps. Catch the arrows, avoid the junk. |
+| **Cannon Kings** | Пушечные короли | Hold for power, let go to fire. The barrel swings by itself. Last castle standing wins. |
+| **Sky Hop** | Башня до облаков | Press to hop onto each crate that slides in. Land in the middle for more. |
+| **Thumb Archers** | Лучники | The bow swings by itself. Hold to draw, let go to shoot. Not the bombs! |
+| **Volcano Run** | Беги от лавы | You climb by yourself. Press to leap to the other wall. Spikes slow you down, lava does not. |
 
-### Steer (10): drag your thumb in your corner
+### Steer (15): drag your thumb in your corner
 
-| Game | What you do |
-| --- | --- |
-| **Stink Tag** | Drag to run. If you stink, touch somebody before the cloud bursts. |
-| **Magpie Mayhem** | Drag to fly. Bring treasure to your nest, or rob someone else's. |
-| **Crumble Floor** | Drag to run, lift to jump. The floor falls behind you. |
-| **Snow Siege** | Drag to run, lift to throw a snowball. |
-| **Ninja Heist** | You are invisible! Drag, follow your footprints, take gems, avoid the light. |
-| **Sheep Herd** | Drag your dog. Sheep run away from it. Push them into your pen. |
-| **Sunny Spot** | Drag to walk, lift to pounce. Be alone in the sunbeam to score. |
-| **Disco Octopus** | Drag to dodge. Do not get hit by the bubbles. |
-| **Quad Hockey** | Your finger is the mallet. Guard your corner, score in the others. |
-| **Penguin Curling** | Drag to aim, lift to slide. Finish close to the middle. |
+| Game | По-русски | What you do |
+| --- | --- | --- |
+| **Stink Tag** | Вонючие салки | Drag to run. If you stink, touch somebody before the cloud bursts. |
+| **Magpie Mayhem** | Сороки-воровки | Drag to fly. Bring treasure to your nest, or rob someone else's. |
+| **Crumble Floor** | Пол — это лава | Drag to run, lift to jump. The floor falls behind you. |
+| **Snow Siege** | Снежки | Drag to run, lift to throw a snowball. It grows while you run. |
+| **Ninja Heist** | Ниндзя в музее | You are invisible! Drag, follow your footprints, take gems, avoid the light. Lift for a smoke bomb. |
+| **Sheep Herd** | Пастушьи псы | Drag your dog. Sheep run away from it. Push them into your pen. Lift to bark. |
+| **Sunny Spot** | Место под солнцем | Drag to walk, lift to pounce. Be alone in the sunbeam to score. |
+| **Disco Octopus** | Диско-осьминог | Drag to dodge. Do not get hit by the bubbles. |
+| **Quad Hockey** | Хоккей на четверых | Your finger is the mallet. Guard your corner, score in the others. |
+| **Penguin Curling** | Пингвиний кёрлинг | Drag to aim, lift to slide. Finish close to the middle. |
+| **Pillow Fight** | Бой подушками | Drag to run, up to jump, lift to swing your pillow. Knock the others out of bed. |
+| **Rocket Ball** | Ракетбол | Red cars against blue cars. Drag to drive, lift for a rocket boost. First team to 4. |
+| **Dragon Boss** | Босс-дракон | You shoot by yourself. Drag to dodge the fire, lift to jump over the shock wave. |
+| **Treasure Dig** | Кладоискатели | Drag to search. The redder you glow, the closer the treasure. Lift to dig. |
+| **Boom Garden** | Капустный бум | Drag to run, lift to drop a bomb. Then hide! Blow up crates to find presents. |
 
-### Own panel (9): everybody gets a private panel, turned to face them
+### Own panel (11): everybody gets a private panel, turned to face them
 
-| Game | What you do |
-| --- | --- |
-| **Simon Slime** | Listen to the slimes, then repeat their song. |
-| **Odd One Out** | One of them is different. Tap it first. |
-| **Half Baked** | Swipe a line to cut the cookie exactly in half. |
-| **Perfect Shape** | Draw the shape in one stroke, as perfectly as you can. |
-| **Spin Cycle** | Rub in circles to spin. Follow the arrow, it flips. |
-| **Wobbly Waiter** | The plates are toppling! Slide your finger the way they fall to catch them. |
-| **Burger Rush** | Tap the layers on the ticket, from the bottom up. |
-| **Lumber Jam** | Tap left or right to chop. Do not stand under a branch. |
-| **Shell Shuffle** | Watch the acorn, then tap the right cup. Fast answers score more. |
+| Game | По-русски | What you do |
+| --- | --- | --- |
+| **Simon Slime** | Поющие слизни | Listen to the slimes, then repeat their song. |
+| **Odd One Out** | Найди лишнего | One of them is different. Tap it first. |
+| **Half Baked** | Ровно пополам | Swipe a line to cut the cookie exactly in half. |
+| **Perfect Shape** | Твёрдая рука | Draw the shape in one stroke, as perfectly as you can. |
+| **Spin Cycle** | Большая стирка | Rub in circles to spin. Follow the arrow, it flips. Full foam counts double. |
+| **Wobbly Waiter** | Шаткие тарелки | The plates are toppling! Slide your finger the way they fall to catch them. |
+| **Burger Rush** | Бургерная | Tap the layers on the ticket, from the bottom up. |
+| **Lumber Jam** | Лесорубы | Tap left or right to chop. Do not stand under a branch. |
+| **Shell Shuffle** | Напёрстки | Watch the acorn, then tap the right cup. Fast answers score more. |
+| **Gem Swap** | Самоцветы | Swipe to swap two gems. Three in a row pop. Chains score more. |
+| **Leaky Pipes** | Водопроводчики | Tap pipes to turn them. Lead the water from the tap to the barrel. |
 
-### Turns (3): tap the shared board when it is your turn
+### Turns (5): tap the shared board when it is your turn
 
-| Game | What you do |
-| --- | --- |
-| **Croc Dentist** | Take turns pressing teeth: 1, 2, then 3 points. PASS before it bites. |
-| **Ink Flood** | Take turns. Tap a colour next to your blob to absorb it. Biggest blob wins. |
-| **Fence Farm** | Take turns drawing fences. Close a field to win it and go again. |
+| Game | По-русски | What you do |
+| --- | --- | --- |
+| **Croc Dentist** | Зубы крокодила | Take turns pressing teeth: 1, 2, then 3 points. PASS before it bites. |
+| **Ink Flood** | Чернильный потоп | Take turns. Tap a colour next to your blob to absorb it. Biggest blob wins. |
+| **Fence Farm** | Заборчики | Take turns drawing fences. Close a field to win it and go again. |
+| **Monster Match** | Парные монстры | Take turns. Turn over two cards and find pairs. A pair lets you go again. |
+| **Glass Bridge** | Стеклянный мост | Take turns. Tap the upper or the lower pane. One holds, one breaks. Remember the way! |
 
 ## Build it yourself
 
@@ -133,13 +154,21 @@ The signed APK appears in `dist/`.
 
 | File | What is in it |
 | --- | --- |
-| `app/src/main/java/com/elbowroom/game/games/` | The 50 games, one class each |
-| `MiniGame.java`, `PadGame.java` | What all games share: seats, input, robots, hearts, heats, scores |
-| `Shell.java` | Menus, party rules, twists, results |
-| `Art.java`, `Fx.java`, `Sfx.java` | Drawing, particles, sound synthesis |
-| `Games.java` | The catalogue |
+| `app/src/main/java/com/elbowroom/game/games/` | The 64 games, one class each |
+| `MiniGame.java`, `PadGame.java` | What all games share: seats, input, robots, hearts, heats, power-ups, scores |
+| `Shell.java`, `Screens.java`, `Ui.java` | Party rules and twists; the screens; buttons, sliders and icons |
+| `Look.java`, `Scene.java`, `Art.java`, `Fx.java` | Characters and clothes; painted surroundings; drawing; particles |
+| `Sfx.java` | Sound effects and the music player |
+| `Tr.java`, `Ru.java` | Languages and the Russian texts |
+| `Games.java` | The catalogue: names, rules, controls, tunes |
+| `app/src/main/assets/` | Music, sounds, fonts and preview pictures |
+| `tools/audio/` | The scores of the music and the recipes of the sounds |
 | `app/src/test/` | Robots and random thumbs play every game to the end; the real app runs on Android 8.0, 8.1 and 9 |
 
 To add a game: write a class that extends `MiniGame` (or `PadGame` for private panels) with `init`,
-`update`, `draw` and `bot`, then add it to `Games.java`. Its menu picture and its demo appear by
-themselves, because both are the game being played by robots.
+`update`, `draw` and `bot`, then add it to `Games.java` and its texts to `Ru.java`. A test complains about any text that has no
+Russian translation. The preview picture is made by `Pictures.java`; without one the app draws it on the phone.
+
+## Credits
+
+Who recorded what, and under which licence, is in [CREDITS.md](CREDITS.md). The app shows the same list under Settings, Credits.

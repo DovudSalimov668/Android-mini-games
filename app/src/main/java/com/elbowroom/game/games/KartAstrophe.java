@@ -188,7 +188,8 @@ public class KartAstrophe extends MiniGame {
     }
 
     void road(Canvas c, float w, int col) {
-        for (int k = 0; k < S; k++) line(c, tx[k], ty[k], tx[k + 1], ty[k + 1], w, col);
+        // Long strides are enough for wide lines, and three times faster to paint.
+        for (int k = 0; k < S; k += 3) line(c, tx[k], ty[k], tx[k + 3], ty[k + 3], w, col);
     }
 
     protected void scenery(Canvas c) {
@@ -198,12 +199,12 @@ public class KartAstrophe extends MiniGame {
             float x = r.nextFloat() * W, y = r.nextFloat() * H;
             for (int q = -1; q <= 1; q++) line(c, x, y, x + q * 4, y - 9, 2.6f, 0x662F7A35);
         }
-        for (int k = 0; k < S; k += 3) glow(c, tx[k], ty[k] + 14, HALF + 40, 0x22000000);
+        for (int k = 0; k < S; k += 8) glow(c, tx[k], ty[k] + 14, HALF + 40, 0x44000000);
         road(c, HALF * 2 + 34, 0xFF33264F);
-        for (int k = 0; k < S; k++) line(c, tx[k], ty[k], tx[k + 1], ty[k + 1], HALF * 2 + 24, k / 3 % 2 == 0 ? 0xFFFF5F6D : WHITE);
+        for (int k = 0; k < S; k += 3) line(c, tx[k], ty[k], tx[k + 3], ty[k + 3], HALF * 2 + 24, k / 3 % 2 == 0 ? 0xFFFF5F6D : WHITE);
         road(c, HALF * 2 + 4, 0xFF6A6488);
         road(c, HALF * 2 - 22, 0xFF787299);
-        for (int k = 0; k < S; k++) if (k % 6 < 3) line(c, tx[k], ty[k], tx[k + 1], ty[k + 1], 5, 0x88FFFFFF);
+        for (int k = 0; k < S; k += 6) line(c, tx[k], ty[k], tx[k + 3], ty[k + 3], 5, 0x88FFFFFF);
         // chequered line
         for (int a = 0; a < 10; a++) for (int b = 0; b < 2; b++) {
             float o = -0.9f + a * 0.2f;

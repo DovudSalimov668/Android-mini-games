@@ -478,6 +478,8 @@ public abstract class MiniGame {
             m.translate(EDGE, EDGE);
             Art.res = s;
             scenery(m);
+            // Part of the picture, so that it does not cost a full-screen layer in every frame.
+            Art.vignette(m, W, H);
             Art.res = keep;
         }
         FULL.set(-EDGE, -EDGE, W + EDGE, H + EDGE);

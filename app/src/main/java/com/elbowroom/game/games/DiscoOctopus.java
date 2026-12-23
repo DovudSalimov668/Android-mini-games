@@ -164,21 +164,33 @@ public class DiscoOctopus extends MiniGame {
         }
     }
 
-    public void draw(Canvas c) {
-        int[] pc = {0xFFFF5FA2, 0xFF5FD4FF, 0xFFFFD23F, 0xFF8CFF8A, 0xFFC68BFF};
-        float cell = 92, pulse = Math.max(0, 1 - beat * 2.2f % 1 * 2);
-        int k0 = (int) (beat * 2.2f), q = 0;
+    private static final int[] pc = {0xFFFF5FA2, 0xFF5FD4FF, 0xFFFFD23F, 0xFF8CFF8A, 0xFFC68BFF};
+
+    protected void scenery(Canvas c) {
+        super.scenery(c);
         box(c, ax - 6, ay - 6, ax + aw + 6, ay + ah + 8, 16, 0xFF0C0620);
-        for (float gy = ay; gy < ay + ah - 10; gy += cell, q++) {
+        floor(c, 0, 0, false);
+    }
+
+    /** All tiles dark, or only the ones that are lit on this beat. */
+    private void floor(Canvas c, int k0, float pulse, boolean lights) {
+        int q = 0;
+        for (float gy = ay; gy < ay + ah - 10; gy += 92, q++) {
             int p = 0;
-            for (float gx = ax; gx < ax + aw - 10; gx += cell, p++) {
-                boolean on0 = (p * 7 + q * 5 + k0 * 3) % 11 < 4;
-                int col = on0 ? mix(pc[(p + q + k0) % 5], 0xFF241A4D, 0.55f - pulse * 0.25f) : 0xFF2C2058;
-                float r = Math.min(gx + cell - 3, ax + aw), b = Math.min(gy + cell - 3, ay + ah);
+            for (float gx = ax; gx < ax + aw - 10; gx += 92, p++) {
+                if (lights && (p * 7 + q * 5 + k0 * 3) % 11 >= 4) continue;
+                int col = lights ? mix(pc[(p + q + k0) % 5], 0xFF241A4D, 0.55f - pulse * 0.25f) : 0xFF2C2058;
+                float r = Math.min(gx + 89, ax + aw), b = Math.min(gy + 89, ay + ah);
                 gbox(c, gx + 3, gy + 3, r, b, 9, light(col, 0.16f), shade(col, 0.2f));
-                box(c, gx + 12, gy + 7, r - 9, gy + 11, 2, on0 ? 0x66FFFFFF : 0x22FFFFFF);
+                box(c, gx + 12, gy + 7, r - 9, gy + 11, 2, lights ? 0x66FFFFFF : 0x22FFFFFF);
             }
         }
+    }
+
+    public void draw(Canvas c) {
+        float pulse = Math.max(0, 1 - beat * 2.2f % 1 * 2);
+        int k0 = (int) (beat * 2.2f);
+        floor(c, k0, pulse, true);
         // the lights go out from the walls inward
         rect(c, ax - 6, ay - 6, cx - fw, ay + ah + 8, 0xE00C0620);
         rect(c, cx + fw, ay - 6, ax + aw + 6, ay + ah + 8, 0xE00C0620);

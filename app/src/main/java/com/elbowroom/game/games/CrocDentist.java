@@ -120,9 +120,9 @@ public class CrocDentist extends MiniGame {
         } else if (streak >= 3) pass();
     }
 
-    public void draw(Canvas c) {
-        glow(c, spawnX(cur, 0.9f), spawnY(cur, 0.6f), 330, alpha(COL[cur], 0.5f));
-        float g = shut > 0 ? Math.min(1, (1.7f - shut) * 12) * (shut < 0.35f ? shut / 0.35f : 1) : 0, rx = aw * 0.43f, ry = ah * 0.5f, my = cy - 66;
+    protected void scenery(Canvas c) {
+        super.scenery(c);
+        float rx = aw * 0.43f, ry = ah * 0.5f, my = cy - 66;
         // lower jaw
         c.save();
         c.clipRect(-20, my, W + 20, H + 40);
@@ -139,6 +139,11 @@ public class CrocDentist extends MiniGame {
             circ(c, cx + cos(a) * (rx + 1), my + sin(a) * (ry + 1), 8, 0xFF3F9A4A);
         }
         c.restore();
+    }
+
+    public void draw(Canvas c) {
+        glow(c, spawnX(cur, 0.9f), spawnY(cur, 0.6f), 330, alpha(COL[cur], 0.5f));
+        float g = shut > 0 ? Math.min(1, (1.7f - shut) * 12) * (shut < 0.35f ? shut / 0.35f : 1) : 0, rx = aw * 0.43f, my = cy - 66;
         // the tongue is the button to stop
         float puls = streak > 0 && shut <= 0 ? sin(time * 7) * 3 : 0;
         oval(c, cx, cy - 26, 98 + puls, 70 + puls, edge(0xFFFF7F9E));

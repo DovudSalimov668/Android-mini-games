@@ -212,6 +212,10 @@ def quack():
     return mix((one(1), 1, 0), (one(.95), .85, .22))
 
 
+def squeak():
+    return mix((slide(.1, .9, 1.6), 1, 0), (slide(.11, 1.6, 1.1), .9, .11))
+
+
 def cluck():
     def one(k):
         x = speed(reed('F4', 1, 70), curve(.07, 1.1, 1.6, 1) * k)
@@ -252,7 +256,7 @@ FX = [
     ('hat', .4, lambda: fade(cut(sp('drum_cymbal_closed'), 0, .12), .06)),
     ('buzz', .75, lambda: fade(mix((drive(gm(58, 'E2:.35', 120, .03), 3), 1, 0), (drive(gm(70, 'Bb2:.35', 120, .03), 2), .7, 0), (drive(gm(58, 'Eb2:.7', 120, .05), 3), 1, .2)), .08)),
     ('chomp', .85, lambda: fade(mix((cut(speed(snow, .9), .02, .22), 1, 0), (cut(speed(snow, 1.1), .1, .3), .8, .17), (sp('elec_pop'), .35, 0)), .06)),
-    ('squeak', .55, lambda: mix((slide(.1, .9, 1.6), 1, 0), (slide(.11, 1.6, 1.1), .9, .11))),
+    ('squeak', .55, lambda: fade(animal('mouse', squeak), .03)),
     ('bell', .65, lambda: fade(cut(speed(sp('perc_bell2'), 1.5), 0, 1.1), .8)),
     ('crash', .9, lambda: fade(mix((gc('scalesboard_0'), .9, 0), (speed(gc('scalesboard_0'), 1.45), .8, .07), (speed(gc('scalesboard_0'), 1.9), .7, .15), (cut(gm(8, '[C7,Eb7,F#7,B7]:.2 [D7,F7,A7]:.2', 160, .2)), .4, .05), (fade(cut(sp('drum_splash_soft'), 0, .7), .4), .5, 0)), .25)),
     ('chop', .85, lambda: fade(mix((cut(sp('perc_impact1'), 0, .18), .8, 0), (cut(hit('wood2'), 0, .15), 1, 0), (cut(sp('drum_snare_soft'), 0, .12), .35, 0)), .08)),

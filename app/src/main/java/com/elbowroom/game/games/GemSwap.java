@@ -2,6 +2,7 @@ package com.elbowroom.game.games;
 
 import static com.elbowroom.game.Art.*;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
@@ -226,6 +227,22 @@ public class GemSwap extends PadGame {
         circ(c, x - r * 0.3f, y - r * 0.38f, r * 0.16f, 0xCCFFFFFF);
     }
 
+    /** Every gem is painted once and then only copied: 140 of them move on the screen. */
+    private static final Bitmap[] SPRITE = new Bitmap[5];
+
+    private static Bitmap sprite(int k) {
+        if (SPRITE[k] == null) {
+            SPRITE[k] = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+            Canvas m = new Canvas(SPRITE[k]);
+            float keep = res;
+            res = 1.5f;
+            m.scale(1.5f, 1.5f);
+            gem(m, k, 32, 32, 22);
+            res = keep;
+        }
+        return SPRITE[k];
+    }
+
     protected void panel(Canvas c, int i) {
         c.save();
         c.clipRect(GX - 2, GY - 2, GX + CO * Q + 2, GY + RO * Q + 2);
@@ -233,8 +250,10 @@ public class GemSwap extends PadGame {
             float x = GX + (hold[i] % CO + 0.5f) * Q, y = GY + (hold[i] / CO + 0.5f) * Q;
             glow(c, x, y, 52, 0xDDFFFFFF);
         }
-        for (int k = 0; k < N; k++) if (g[i][k] >= 0)
-            gem(c, g[i][k], GX + (k % CO + 0.5f) * Q + ox[i][k], GY + (k / CO + 0.5f) * Q + oy[i][k], 22 + (k == hold[i] ? sin(time * 10) * 2.5f : 0));
+        for (int k = 0; k < N; k++) if (g[i][k] >= 0) {
+            float x = GX + (k % CO + 0.5f) * Q + ox[i][k], y = GY + (k / CO + 0.5f) * Q + oy[i][k], h = 32 * (1 + (k == hold[i] ? sin(time * 10) * 0.1f : 0));
+            if (y > GY - 40) image(c, sprite(g[i][k]), x - h, y - h, x + h, y + h);
+        }
         c.restore();
     }
 }

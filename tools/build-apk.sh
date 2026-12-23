@@ -22,13 +22,13 @@ mkdir -p "$out/classes" "$out/dex"
 sed 's#<manifest xmlns#<manifest package="com.elbowroom.game" xmlns#' "$main/AndroidManifest.xml" > "$out/AndroidManifest.xml"
 
 echo "== resources"
-aapt package -f -M "$out/AndroidManifest.xml" -S "$main/res" -I "$sdk" -F "$out/raw.apk" \
+aapt package -f -M "$out/AndroidManifest.xml" -S "$main/res" -A "$main/assets" -I "$sdk" -F "$out/raw.apk" \
     --min-sdk-version "$min" --target-sdk-version "$target" --version-code "$code" --version-name "$name"
 
 echo "== java"
 find "$main/java" -name '*.java' > "$out/sources"
 # Compiling against Android's own class library catches anything a phone does not have.
-javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$sdk" -d "$out/classes" @"$out/sources"
+javac -nowarn -encoding UTF-8 -Xlint:-options -source 8 -target 8 -bootclasspath "$sdk" -d "$out/classes" @"$out/sources"
 
 echo "== dex"
 dalvik-exchange --dex --min-sdk-version="$min" --output="$out/dex/classes.dex" "$out/classes"

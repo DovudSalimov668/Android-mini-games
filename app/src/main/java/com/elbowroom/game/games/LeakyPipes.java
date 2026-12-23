@@ -2,6 +2,7 @@ package com.elbowroom.game.games;
 
 import static com.elbowroom.game.Art.*;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 
 import com.elbowroom.game.*;
@@ -176,13 +177,31 @@ public class LeakyPipes extends PadGame {
         c.restore();
     }
 
+    /** Straight and bent, dry and wet: four pictures that are turned as needed. */
+    private static final Bitmap[] SPRITE = new Bitmap[4];
+
+    private void pipe(Canvas c, int p, float x, float y, float rot, boolean full) {
+        boolean bent = p != 5 && p != 10;
+        int k = (bent ? 1 : 0) + (full ? 2 : 0), turns = p == 6 || p == 10 ? 1 : p == 12 ? 2 : p == 9 ? 3 : 0;
+        if (SPRITE[k] == null) {
+            SPRITE[k] = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888);
+            Canvas m = new Canvas(SPRITE[k]);
+            m.scale(1.5f, 1.5f);
+            piece(m, bent ? 3 : 5, 40, 40, 0, full ? 0xFF4FB4E8 : 0xFFB9C3D6, full);
+        }
+        c.save();
+        c.rotate(turns * 90 - rot * 90, x, y);
+        image(c, SPRITE[k], x - 40, y - 40, x + 40, y + 40);
+        c.restore();
+    }
+
     protected void panel(Canvas c, int i) {
         float ty = GY + (from[i] + 0.5f) * Q, by = GY + (to[i] + 0.5f) * Q;
         obox(c, GX - 26, ty - 13, GX + 2, ty + 13, 4, 0xFFE8604F);
         obox(c, GX - 22, ty - 30, GX - 6, ty - 12, 4, 0xFFE8604F);
         for (int k = 0; k < N; k++) {
             float x = GX + (k % CO + 0.5f) * Q, y = GY + (k / CO + 0.5f) * Q;
-            piece(c, pipe[i][k], x, y, turn[i][k], wet[i][k] ? 0xFF4FB4E8 : 0xFFB9C3D6, wet[i][k]);
+            pipe(c, pipe[i][k], x, y, turn[i][k], wet[i][k]);
         }
         // the barrel fills up as the water arrives
         float lv = flow[i] < 0 ? 0 : flow[i];
