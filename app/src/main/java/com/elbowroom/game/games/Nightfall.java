@@ -1005,7 +1005,7 @@ public class Nightfall extends BigGame {
 
     private void sign(Canvas c, String s0) {
         if (views < 2) {
-            otext(c, s0, W / 2, 84, 26, 0xFFD8D0FF);
+            otext(c, s0, W / 2, wave % 5 == 0 ? 108 : 84, 26, 0xFFD8D0FF);
             return;
         }
         otext(c, s0, W / 2 + 210, H / 2, 20, 0xFFD8D0FF);
@@ -1216,5 +1216,12 @@ public class Nightfall extends BigGame {
     @Override
     public String scoreText(int i) {
         return String.valueOf(kills[i]);
+    }
+
+    @Override
+    public boolean posing() {
+        int m = 0;
+        for (int k = 0; k < E; k++) if (on[k] && Math.abs(ex[k] - camX) < 560 && Math.abs(ey[k] - camY) < 270) m += ek[k] == BOSS ? 8 : 1;
+        return m > 14 && banner < 0 && !choosing;
     }
 }

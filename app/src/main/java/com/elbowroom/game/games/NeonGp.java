@@ -33,7 +33,7 @@ public class NeonGp extends BigGame {
     final boolean[] home = new boolean[K];
     final Look[] look = new Look[K];
     int homeCount;
-    float raceT, ending = -1, table0 = -1;
+    float raceT, ending = -1, table0 = -1, late;
 
     /** Boxes along the road: step, side, seconds until it is back. */
     static final int BOX = 18, PAD = 8;
@@ -100,6 +100,7 @@ public class NeonGp extends BigGame {
             place[i] = slot;
         }
         homeCount = 0;
+        late = 30;
         raceT = 0;
         ending = -1;
         for (int k = 0; k < BOX; k++) {
@@ -417,7 +418,9 @@ public class NeonGp extends BigGame {
         rank();
         boolean all = true;
         for (int i = 0; i < n; i++) if (human[i] || !human[0]) all &= home[i];
-        if (ending < 0 && (all || homeCount == K)) ending = 0;
+        // Latecomers get half a minute once the first rival is home.
+        if (homeCount > 0) late -= dt;
+        if (ending < 0 && (all || homeCount == K || late <= 0)) ending = 0;
         if (ending >= 0) {
             ending += dt;
             if (ending > 3) {
@@ -928,6 +931,7 @@ public class NeonGp extends BigGame {
         circ(c, mx0 + x[i] * ms, my0 + y[i] * ms, 3.6f * g, COL[i]);
         if (home[i]) otext(c, place[i] == 0 ? "WINNER!" : "FINISH!", w / 2, h * 0.3f, 64 * g, GOLD);
         else if (lap[i] == LAPS && at[i] < 40) otext(c, "LAST LAP!", w / 2, h * 0.24f, 44 * g, GOLD);
+        if (late < 30 && !home[i] && ending < 0) otext(c, Tr.f("RACE ENDS IN #", (int) Math.ceil(late)), w / 2, h * 0.24f, 26 * g, 0xFFFFB0B0);
         if (fallen[i] > 0) otext(c, "OOPS", w / 2, h * 0.3f, 50 * g, 0xFFFF8080);
         if (table0 >= 0) {
             rect(c, 0, 0, w, h, 0xAA100820);
@@ -946,7 +950,7 @@ public class NeonGp extends BigGame {
         }
     }
 
-    static String clock(float s) {
+    public static String clock(float s) {
         int q = (int) (s * 10);
         return q / 600 + ":" + (q / 10 % 60 < 10 ? "0" : "") + q / 10 % 60 + "." + q % 10;
     }
@@ -973,6 +977,14 @@ public class NeonGp extends BigGame {
 
     @Override
     public int poster() {
-        return 9;
+        return 7;
+    }
+
+    @Override
+    public boolean posing() {
+        int m = 0;
+        for (int j = 1; j < K; j++) if (z[j] <= 0 && (at[j] - at[0] + S) % S > 4 && (at[j] - at[0] + S) % S < 26) m++;
+        int p = (at[0] + 14) % S;
+        return m > 3 && z[0] <= 0 && spin[0] <= 0 && dist(x[0], y[0], tx[at[0]], ty[at[0]]) < HALF * 0.6f && Math.abs(adiff(ang(ny[p], -nx[p]), a0[0])) < 0.25f;
     }
 }

@@ -164,6 +164,29 @@ public class AppFlowTest {
     }
 
     @Test
+    public void bigGamesSurviveFourWildPlayers() {
+        launch(4, 0);
+        frames(3);
+        Random r = new Random(12);
+        for (int id = Games.COUNT; id < Games.ALL; id++) {
+            shell.startBig(id);
+            frames(220);
+            assertEquals(Shell.PLAY, shell.screen);
+            for (int k = 0; k < 40 && shell.screen == Shell.PLAY; k++) {
+                float[][] at = new float[4][];
+                for (int i = 0; i < 4; i++) at[i] = new float[]{THUMB[i][0] + r.nextInt(420) - 210, THUMB[i][1] + r.nextInt(160) - 80};
+                if (fingers == 0) allDown(4);
+                touch(MotionEvent.ACTION_MOVE, 4, 0, at);
+                frames(3);
+                if (r.nextInt(3) == 0) allUp();
+            }
+            if (fingers > 0) allUp();
+            if (shell.paused) shell.setPaused(false);
+        }
+        app.pause().stop().destroy();
+    }
+
+    @Test
     public void leavingTheAppPausesTheGame() {
         launch(1, 3);
         begin(0, 1);
@@ -207,23 +230,39 @@ public class AppFlowTest {
         app.get().onBackPressed();
         assertEquals(Shell.MENU, shell.screen);
         frames(40);
-        tap(1060, 634);
+        tap(1202, 636);
         assertEquals(Shell.WARDROBE, shell.screen);
         frames(40);
-        int hat = Look.of[0].hat;
-        tap(615, 180);
-        assertTrue("another hat", hat != Look.of[0].hat);
-        assertEquals(Look.of[0].pack(), RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).getInt("look0", -1));
+        assertEquals(Look.FOX, Look.of[0].animal);
+        tap(758, 250);
+        assertEquals("another animal", Look.CAT, Look.of[0].animal);
+        assertEquals(Look.of[0].pack(), RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).getInt("style0", -1));
         app.get().onBackPressed();
         assertEquals(Shell.MENU, shell.screen);
         frames(40);
-        tap(380, 634);
+        tap(238, 636);
         assertEquals(Shell.GRID, shell.screen);
         frames(40);
         assertNotNull("previews are in the app", app.get().preview(63));
         tap(170, 200);
         assertEquals(Shell.INTRO, shell.screen);
         assertEquals(0, shell.gameId);
+        shell.go(Shell.MENU);
+        frames(40);
+        tap(544, 628);
+        assertEquals(Shell.ARENA, shell.screen);
+        frames(40);
+        for (int id = Games.COUNT; id < Games.ALL; id++) assertNotNull("posters are in the app", app.get().preview(id));
+        // the third poster on the shelf, then START
+        tap(604, 557);
+        frames(10);
+        tap(720, 668);
+        assertEquals(Shell.PLAY, shell.screen);
+        assertEquals(Games.COUNT + 2, shell.gameId);
+        frames(260);
+        // the pause key in the middle, for two people
+        tap(720, 360);
+        assertTrue(shell.paused);
         Tr.ru = false;
         app.pause().stop().destroy();
     }

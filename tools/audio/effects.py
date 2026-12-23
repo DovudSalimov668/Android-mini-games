@@ -3,7 +3,7 @@
   gc:  sounds of GCompris-qt that are CC0 or CC-BY (folder given on the command line)
   gm(): notes and noises of the FluidR3 GM instrument library, MIT
   an:  animal recordings, public domain or CC0 (optional folder, see CREDITS.md)
-Usage: python3 effects.py GCOMPRIS_WAVS OUTPUT_DIR [ANIMALS_DIR]"""
+Usage: python3 effects.py GCOMPRIS_WAVS OUTPUT_DIR [ANIMALS_DIR [effect ...]]"""
 import os
 import subprocess
 import sys
@@ -300,6 +300,18 @@ FX = [
     ('voice1', .7, lambda: voice('B3', 1, 1.3, 1.2)),
     ('voice2', .7, lambda: voice('G3', 1.2, 1, 1.45)),
     ('voice3', .7, lambda: voice('E4', 1, 1.35, 1.6)),
+    ('shot', .8, lambda: fade(mix((cut(gm(127, 'C4:.5', 120, .1), 0, .3), 1, 0), (cut(sp('drum_snare_hard'), 0, .12), .6, 0), (cut(sp('bd_tek'), 0, .15), .7, 0)), .14)),
+    ('shotgun', .95, lambda: fade(mix((cut(gm(127, 'C3:1', 120, .2), 0, .6), 1, 0), (cut(sp('drum_heavy_kick'), 0, .3), .9, 0), (cut(sp('sn_dolf'), 0, .3), .5, 0), (cut(gc('canal_lock_1'), 0, .18), .28, .34), (cut(gc('canal_lock_1'), .02, .16), .22, .5)), .2)),
+    ('laser', .6, lambda: fade(shape(mix((speed(sp('elec_twip'), curve(.22, 2.2, .7)), 1, 0), (drive(speed(reed('C6', 1, 80), curve(.2, 2.1, .35)), 2), .7, 0)), 1, .8, .4, 0), .06)),
+    ('rocket', .85, lambda: fade(mix((shape(filt(noise(.75), 'band', 180, 1900), 0, 1, .7, .45, .2, 0), 1, 0), (cut(speed(sp('ambi_dark_woosh'), 2.6), 0, .75), .9, 0), (cut(sp('bd_tek'), 0, .2), .6, 0)), .25)),
+    ('growl', .8, lambda: fade(animal('growl', lambda: shape(speed(drive(sp('misc_burp'), 3), .6), 0, 1, .8, 0)), .15)),
+    ('roar', 1.0, lambda: fade(mix((animal('roar', lambda: speed(drive(sp('misc_burp'), 3), .45), k=.62), 1, 0), (cut(sp('misc_cineboom'), 0, 1.8), .55, 0)), .6)),
+    ('heal', .65, lambda: fade(gm(10, 'C6:.12 G6:.12 E7:.4', 130, .5), .4)),
+    ('reload', .7, lambda: fade(mix((cut(gc('canal_lock_1'), 0, .12), 1, 0), (cut(hit('rim', tail=.1), 0, .1), .7, .02), (cut(speed(gc('canal_lock_1'), 1.5), 0, .12), .9, .16)), .06)),
+    ('drift', .5, lambda: fade(shape(mix((filt(noise(.5), 'band', 880, 1220, order=4), 1, 0), (filt(noise(.5), 'band', 1900, 2450, order=4), .45, 0)), 0, 1, .9, .85, .6, 0), .15)),
+    ('slash', .65, lambda: fade(mix((cut(speed(sp('perc_swoosh'), 1.7), .02, .3), 1, 0), (cut(speed(sp('perc_bell'), 3.2), 0, .22), .28, .05)), .1)),
+    ('emp', .9, lambda: fade(mix((cut(speed(sp('ambi_dark_woosh'), 1.8), 0, 1.1), 1, 0), (speed(cut(sp('elec_fuzz_tom'), 0, .4), .5), .8, 0), (cut(speed(sp('ambi_glass_hum'), 2.5), 0, .9), .3, .05)), .5)),
+    ('punch', .9, lambda: fade(mix((cut(sp('perc_impact1'), 0, .22), .9, 0), (cut(sp('bd_gas'), 0, .2), .9, 0), (cut(sp('perc_snap'), 0, .1), .5, 0), (cut(speed(sp('perc_swoosh'), 2), .05, .16), .3, 0)), .1)),
 ]
 
 
@@ -316,7 +328,10 @@ def level(x, want):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     total = 0
+    only = sys.argv[4:]
     for name, want, make in FX:
+        if only and name not in only:
+            continue
         x = level(make(), want)
         p = '%s/%s.ogg' % (OUT, name)
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '32000', '-c:a', 'libvorbis', '-q:a', '2.5', p],

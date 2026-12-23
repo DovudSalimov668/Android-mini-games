@@ -215,6 +215,11 @@ public abstract class BigGame extends MiniGame {
         return 25;
     }
 
+    /** Is this a good moment for the picture? Asked from then on. */
+    public boolean posing() {
+        return true;
+    }
+
     /** One line about the round for the result screen. */
     public String summary() {
         return "";

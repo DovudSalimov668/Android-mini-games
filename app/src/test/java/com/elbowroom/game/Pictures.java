@@ -15,7 +15,7 @@ import java.io.FileOutputStream;
 
 /**
  * Not a test: makes the preview pictures for the list of games. Run it with -Dpictures=FOLDER and
- * turn the results into 400 x 200 WebP files in assets/thumb.
+ * turn the results into 400 x 200 WebP files in assets/thumb (800 x 400 for the full-size games).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 26)
@@ -27,8 +27,8 @@ public class Pictures {
         Assume.assumeNotNull(out);
         Art.init(RuntimeEnvironment.getApplication().getAssets());
         for (int i = 0; i < 4; i++) Look.apply(i);
-        for (int id = 0; id < Games.COUNT; id++) {
-            Bitmap b = Screens.picture(id, 1440, 0.6f);
+        for (int id = Integer.getInteger("from", 0); id < Games.ALL; id++) {
+            Bitmap b = id < Games.COUNT ? Screens.picture(id, 1440, 0.6f) : Screens.bigPicture(id, 1440, 0.9f);
             FileOutputStream f = new FileOutputStream(new File(out, id + ".png"));
             b.compress(Bitmap.CompressFormat.PNG, 100, f);
             f.close();

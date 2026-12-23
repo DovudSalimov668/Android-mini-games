@@ -406,7 +406,7 @@ public class BlackLab extends BigGame {
     }
 
     String name(int i) {
-        return i < n ? NAME[i] : Tr.t(Look.ANIMAL_NAME[look[i].animal]);
+        return i < n ? Tr.t(NAME[i]) : Tr.t(Look.ANIMAL_NAME[look[i].animal]);
     }
 
     void end() {
@@ -794,9 +794,9 @@ public class BlackLab extends BigGame {
         Canvas c = new Canvas(b);
         float keep = res;
         res = 1.4f;
-        if (back) Look.drawRear(c, look[i], 36, 45, 23);
+        if (back) Look.drawRear(c, look[i], 34, 49, 19.5f);
         else {
-            Look.draw(c, look[i], 36, 45, 23, 0, 0.1f, ANGRY);
+            Look.draw(c, look[i], 34, 49, 19.5f, 0, 0.1f, ANGRY);
             Guns.draw(c, Guns.SMG, 40, 66, 2.9f, 15);
         }
         res = keep;
@@ -897,7 +897,7 @@ public class BlackLab extends BigGame {
             if (id < 100) {
                 float rel = Math.abs(adiff(a0[id], ang(x[id] - px, y[id] - py)));
                 float jump = Math.abs(sin(bob[id] * 5)) * 0.05f;
-                sprite(p, bw, bh, hz, fighter(id, rel < 1.3f), x[id] - px, y[id] - py, ca, sa, foc, eye, d, 0.86f, jump, hurt[id] > 0.7f ? 2 : safe[id] > 0 ? 3 : quad[id] > 0 ? 4 : 0, 0);
+                sprite(p, bw, bh, hz, fighter(id, rel < 1.3f), x[id] - px, y[id] - py, ca, sa, foc, eye, d, 1, jump, hurt[id] > 0.7f ? 2 : safe[id] > 0 ? 3 : quad[id] > 0 ? 4 : 0, 0);
                 if (flash[id] > 0) sprite(p, bw, bh, hz, thing(200), x[id] - px, y[id] - py, ca, sa, foc, eye, d - 0.05f, 0.4f, 0.26f, 1, 0);
             } else if (id < 200) {
                 int z = id - 100;
@@ -1030,9 +1030,9 @@ public class BlackLab extends BigGame {
         int lr = 330, lg = 330, lb = 330;
         if (mode != 1) {
             int m = G * LM, li = (int) clamp((rx + camPx) * LM, 0, m - 1), lj = (int) clamp((ry + camPy) * LM, 0, m - 1), lt = lm[li + lj * m], dim = (int) (256 / (1 + d * d * 0.009f));
-            lr = ((lt >> 20) + 110) * dim >> 8;
-            lg = ((lt >> 10 & 1023) + 110) * dim >> 8;
-            lb = ((lt & 1023) + 110) * dim >> 8;
+            lr = ((lt >> 20) + 170) * dim >> 8;
+            lg = ((lt >> 10 & 1023) + 170) * dim >> 8;
+            lb = ((lt & 1023) + 170) * dim >> 8;
         }
         if (mode == 2) lr = 600;
         if (mode == 4) {
@@ -1077,7 +1077,7 @@ public class BlackLab extends BigGame {
             glow(c, mx, my, 120 * s, alpha(t0, 0.9f));
             star(c, mx, my, rr(28, 44) * s, rr(0, 3), 0xFFFFF6C0);
         }
-        float bw = g == Guns.ROCKET ? 30 : g == Guns.MINIGUN ? 27 : g == Guns.SHOTGUN ? 19 : g == Guns.FLAMER ? 22 : g == Guns.PISTOL ? 14 : 17;
+        float bw = g == Guns.ROCKET ? 38 : g == Guns.MINIGUN ? 34 : g == Guns.SHOTGUN ? 27 : g == Guns.FLAMER ? 30 : g == Guns.PISTOL ? 21 : 25;
         // the barrel runs away from the eye
         float[] body = {x0 - bw * 1.5f * s, y0, mx - bw * 0.62f * s, my + 8 * s, mx + bw * 0.62f * s, my + 8 * s, x0 + bw * 1.7f * s, y0};
         int base = g == Guns.LASER ? 0xFFDDE4F2 : g == Guns.ROCKET ? 0xFF5E7A4A : g == Guns.RIFLE ? 0xFF4F7A52 : g == Guns.FLAMER ? 0xFFB8283F : 0xFF5A6482;
@@ -1091,6 +1091,12 @@ public class BlackLab extends BigGame {
         }
         else if (g == Guns.SHOTGUN) for (int e = -1; e <= 1; e += 2) dot(c, mx + e * 7 * s, my + 7 * s, 6 * s, 0xFF2A2C40);
         else dot(c, mx, my + 7 * s, (g == Guns.ROCKET ? 15 : 6) * s, 0xFF2A2C40);
+        // sight, vents and a glowing charge
+        obox(c, mx - 4 * s, my - 7 * s, mx + 4 * s, my + 4 * s, 2 * s, 0xFF2A2C40);
+        for (int k = 0; k < 4; k++) {
+            float q = 0.3f + k * 0.1f, vx0 = mx + (x0 - mx) * q, vy0 = my + (y0 - my) * q, hw = bw * (0.62f + q * 0.9f) * s;
+            line(c, vx0 - hw * 0.72f, vy0, vx0 + hw * 0.72f, vy0, 3.4f * s, k == 3 ? t0 : 0x99201830);
+        }
         // paws
         for (int e = 0; e < 2; e++) {
             float hx = e == 0 ? x0 - 31 * s : x0 + 36 * s, hy = e == 0 ? y0 - 38 * s : y0 - 8 * s;
@@ -1168,6 +1174,16 @@ public class BlackLab extends BigGame {
 
     @Override
     public int poster() {
-        return 40;
+        return 6;
+    }
+
+    @Override
+    public boolean posing() {
+        int m = 0;
+        for (int j = 1; j < F; j++) if (dead[j] <= 0) {
+            float d = dist(x[0], y[0], x[j], y[j]);
+            if (d > 1.6f && d < 5 && Math.abs(adiff(ang(x[j] - x[0], y[j] - y[0]), a0[0])) < 0.42f && sees(x[0], y[0], x[j], y[j])) m++;
+        }
+        return m > 1 && dead[0] <= 0 && hurt[0] < 0.2f && ray(x[0], y[0], cos(a0[0]), sin(a0[0])) > 5;
     }
 }

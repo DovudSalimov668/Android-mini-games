@@ -67,16 +67,40 @@ public class RussianTest {
     }
 
     @Test
+    public void everyBigGameIsTranslated() {
+        Canvas wide = new Canvas(Bitmap.createBitmap(144, 72, Bitmap.Config.ARGB_8888));
+        wide.scale(0.1f, 0.1f);
+        for (int id = Games.COUNT; id < Games.ALL; id++) for (int lv = 0; lv < Games.LEVEL[id - Games.COUNT].length; lv++) {
+            assertTrue(Tr.RU.containsKey(Games.LEVEL[id - Games.COUNT][lv]));
+            BigGame g = BigGamesTest.start(id, lv, 4, lv % 2 == 0 ? 0 : 4, true, 5 + lv);
+            for (int k = 0; k < 60 * 150 && !g.done; k++) {
+                if (k % 40 == 0) BigGamesTest.wild(g, k);
+                g.step(1 / 60f);
+                if (k % 50 == 0) {
+                    g.render(wide);
+                    g.overlay(wide, true);
+                }
+            }
+            g.summary();
+            g.scoreText(0);
+        }
+        nothingMissing("a big game");
+        for (String[] t : new String[][]{com.elbowroom.game.Guns.NAME, Look.ANIMAL_NAME, Look.HAT_NAME, Look.EXTRA_NAME, Look.EYES_NAME, Look.FUR_NAME, Look.WEAR_NAME})
+            for (String word : t) assertTrue(word, Tr.RU.containsKey(word));
+    }
+
+    @Test
     public void everyScreenIsTranslated() {
         FakeHost phone = FakeHost.with(2, 2);
         phone.numbers.put("language", 2);
         Shell s = new Shell(phone, 5);
         Sfx.choice = Sfx.AUTO;
-        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS}) {
+        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA}) {
             s.go(screen);
             for (int k = 0; k < 90; k++) {
                 s.frame(1 / 60f);
-                s.screens.part = k % 6;
+                s.screens.part = k % 7;
+                s.screens.door = k / 5 % 6;
                 if (k % 5 == 0) s.draw(c);
             }
         }
@@ -110,8 +134,8 @@ public class RussianTest {
             int a = e.getKey().replaceAll("[^#]", "").length(), b = e.getValue().replaceAll("[^#]", "").length();
             assertEquals("blanks in " + e.getKey(), a, b);
         }
-        assertEquals(Games.COUNT, Ru.TITLE.length);
-        assertEquals(Games.COUNT, Ru.RULE.length);
+        assertEquals(Games.ALL, Ru.TITLE.length);
+        assertEquals(Games.ALL, Ru.RULE.length);
     }
 
     /** Rules stay readable on the narrowest screen: two lines of at least size 19. */

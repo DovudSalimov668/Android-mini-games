@@ -773,21 +773,13 @@ public class Starfall extends BigGame {
 
     private void ship(Canvas c, int i) {
         if (safe[i] > 0 && (int) (safe[i] * 12) % 2 == 0) return;
-        float x0 = x[i], y0 = y[i], h = tilt[i] * 9;
+        float x0 = x[i], y0 = y[i];
         int col = COL[i];
         float fl = 34 + rr(0, 22) + (vx[i] > 60 ? 18 : 0);
         glow(c, x0 - 44, y0, 34, 0xCC5FB4FF);
         poly(c, 0xFF5FB4FF, x0 - 34, y0 - 9, x0 - 34 - fl, y0, x0 - 34, y0 + 9);
         poly(c, WHITE, x0 - 34, y0 - 5, x0 - 34 - fl * 0.5f, y0, x0 - 34, y0 + 5);
-        for (int e = -1; e <= 1; e += 2) {
-            float s = e * (32 - Math.abs(h) * 0.6f) + h * 0.4f;
-            float[] p = {x0 - 34, y0 + e * 8, x0 - 30, y0 + s, x0 - 6, y0 + s, x0 + 16, y0 + e * 9};
-            opoly(c, shade(col, 0.15f), 5, p, 4);
-            line(c, x0 - 16, y0 + s, x0 + 14, y0 + s, 6, 0xFFDDE4F2);
-        }
-        float[] b0 = {x0 - 36, y0 - 11, x0 + 14, y0 - 15, x0 + 46, y0 + h * 0.3f, x0 + 14, y0 + 15, x0 - 36, y0 + 11};
-        opoly(c, light(col, 0.12f), 5, b0, 5);
-        line(c, x0 - 26, y0 + 7, x0 + 18, y0 + 9, 4, 0x55000000);
+        image(c, pic(i * 5 + (int) clamp(Math.round(tilt[i] * 2) + 2, 0, 4)), x0 - 60, y0 - 60, x0 + 60, y0 + 60);
         critter(c, i, x0 - 2, y0 - 9, 17, 1, tilt[i], hp[i] < 2 ? SCARED : a[i] ? ANGRY : HAPPY);
         arc(c, x0 - 1, y0 - 9, 22, 200, 150, 4, 0xAACFF4FF);
         for (int q = 0; q < pods[i]; q++) dot(c, podX(i, q), podY(i, q), 10, light(col, 0.3f));
@@ -809,36 +801,102 @@ public class Starfall extends BigGame {
         else dot(c, x0, y0, 10, WHITE);
     }
 
+    /** Ships and enemies as ready pictures, 120 x 120 units: shapes are slow to build every frame. */
+    private final Bitmap[] pics = new Bitmap[34];
+    private int picsOf = -1;
+
+    private void sprite(Canvas c, int id, float x0, float y0, float a0, float s) {
+        Bitmap b = pic(id);
+        if (a0 == 0) image(c, b, x0 - 60 * s, y0 - 60 * s, x0 + 60 * s, y0 + 60 * s);
+        else {
+            c.save();
+            c.rotate(a0 * 57.3f, x0, y0);
+            image(c, b, x0 - 60 * s, y0 - 60 * s, x0 + 60 * s, y0 + 60 * s);
+            c.restore();
+        }
+    }
+
+    private Bitmap pic(int id) {
+        if (picsOf != sector) {
+            // Enemies wear the colours of the sector.
+            picsOf = sector;
+            for (int k = 20; k < pics.length; k++) pics[k] = null;
+        }
+        if (pics[id] != null) return pics[id];
+        float z = Math.max(1, res);
+        pics[id] = Bitmap.createBitmap(Math.round(120 * z), Math.round(120 * z), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(pics[id]);
+        c.scale(z, z);
+        c.translate(60, 60);
+        boolean lit = id >= 20 && id % 2 == 1;
+        int hue = HUE[sector], body = lit ? WHITE : shade(hue, 0.3f), dark = lit ? WHITE : 0xFF3A3558;
+        if (id < 20) hull(c, COL[id / 5], (id % 5 - 2) * 4.5f);
+        else if (id < 22) {
+            for (int e = -1; e <= 1; e += 2) {
+                float[] p = {6, e * 6, 26, e * 29, -10, e * 22};
+                opoly(c, dark, 4, p, 3);
+            }
+            circ(c, 0, 0, 19, INK);
+            circ(c, 0, 0, 16, body);
+            circ(c, -6, 0, 8.5f, WHITE);
+            circ(c, -9, 0, 4.5f, 0xFFE8283F);
+        } else if (id < 24) {
+            glow(c, -24, 0, 30, 0xCCFF7A2E);
+            float[] p = {32, 0, -20, -19, -10, 0, -20, 19};
+            opoly(c, lit ? WHITE : 0xFFFF5F4F, 5, p, 4);
+            circ(c, 2, 0, 5, 0xFFFFE27A);
+        } else if (id < 26) {
+            obox(c, -14, -28, 24, 28, 10, dark);
+            obox(c, -40, -7, -8, 7, 3, 0xFF8A93AE);
+            dot(c, 3, 0, 16, body);
+        } else if (id < 28) {
+            c.scale(0.625f, 0.625f);
+            float[] p = {-74, 0, -36, -46, 60, -54, 78, -18, 78, 18, 60, 54, -36, 46};
+            opoly(c, dark, 7, p, 7);
+            obox(c, -30, -26, 50, 26, 12, body);
+            for (int e = 0; e < 4; e++) circ(c, -16 + e * 18, 0, 6, 0xFF4A2A3A);
+            for (int e = -1; e <= 1; e += 2) glow(c, 82, e * 28, 30, 0xCCFF7A2E);
+        } else {
+            float[] p = new float[16];
+            for (int e = 0; e < 8; e++) {
+                float g = e * 0.785f, q = 32 + (e * 37 + id * 11) % 12;
+                p[e * 2] = cos(g) * q;
+                p[e * 2 + 1] = sin(g) * q;
+            }
+            opoly(c, lit ? WHITE : 0xFF9A8A7E, 6, p, 8);
+            circ(c, 12, 5, 8, 0x44201020);
+            circ(c, -14, 9, 5, 0x44201020);
+            circ(c, -9, -12, 9, 0x33FFFFFF);
+        }
+        return pics[id];
+    }
+
+    private void hull(Canvas c, int col, float h) {
+        float x0 = 0, y0 = 0;
+        for (int e = -1; e <= 1; e += 2) {
+            float s = e * (32 - Math.abs(h) * 0.6f) + h * 0.4f;
+            float[] p = {x0 - 34, y0 + e * 8, x0 - 30, y0 + s, x0 - 6, y0 + s, x0 + 16, y0 + e * 9};
+            opoly(c, shade(col, 0.15f), 5, p, 4);
+            line(c, x0 - 16, y0 + s, x0 + 14, y0 + s, 6, 0xFFDDE4F2);
+        }
+        float[] b0 = {x0 - 36, y0 - 11, x0 + 14, y0 - 15, x0 + 46, y0 + h * 0.3f, x0 + 14, y0 + 15, x0 - 36, y0 + 11};
+        opoly(c, light(col, 0.12f), 5, b0, 5);
+        line(c, x0 - 26, y0 + 7, x0 + 18, y0 + 9, 4, 0x55000000);
+    }
+
     private void foe(Canvas c, int k) {
         float x0 = ex[k], y0 = ey[k], r = SIZE[ek[k]];
         boolean lit = hit[k] > 0 && (ek[k] != BOSS || (int) (t * 22) % 5 == 0);
-        int hue = HUE[sector], body = lit ? WHITE : shade(hue, 0.3f), dark = lit ? WHITE : 0xFF3A3558;
+        int body = lit ? WHITE : shade(HUE[sector], 0.3f), dark = lit ? WHITE : 0xFF3A3558;
         switch (ek[k]) {
             case DRONE:
-                for (int e = -1; e <= 1; e += 2) {
-                    float[] p = {x0 + 6, y0 + e * 6, x0 + 26, y0 + e * 29, x0 - 10, y0 + e * 22};
-                    opoly(c, dark, 4, p, 3);
-                }
-                circ(c, x0, y0, 19, INK);
-                circ(c, x0, y0, 16, body);
-                circ(c, x0 - 6, y0, 8.5f, WHITE);
-                circ(c, x0 - 9, y0, 4.5f, 0xFFE8283F);
+                sprite(c, 20 + (lit ? 1 : 0), x0, y0, 0, 1);
                 break;
-            case DART: {
-                float a0 = act[k] < -50 ? ang(evx[k], evy[k]) : 3.14f;
-                c.save();
-                c.rotate(a0 * 57.3f, x0, y0);
-                glow(c, x0 - 24, y0, 30, 0xCCFF7A2E);
-                float[] p = {x0 + 32, y0, x0 - 20, y0 - 19, x0 - 10, y0, x0 - 20, y0 + 19};
-                opoly(c, lit ? WHITE : 0xFFFF5F4F, 5, p, 4);
-                circ(c, x0 + 2, y0, 5, 0xFFFFE27A);
-                c.restore();
+            case DART:
+                sprite(c, 22 + (lit ? 1 : 0), x0, y0, act[k] < -50 ? ang(evx[k], evy[k]) : 3.14f, 1);
                 break;
-            }
             case GUNNER:
-                obox(c, x0 - 14, y0 - 28, x0 + 24, y0 + 28, 10, dark);
-                obox(c, x0 - 40, y0 - 7, x0 - 8, y0 + 7, 3, 0xFF8A93AE);
-                dot(c, x0 + 3, y0, 16, body);
+                sprite(c, 24 + (lit ? 1 : 0), x0, y0, 0, 1);
                 for (int e = -1; e <= 1; e += 2) circ(c, x0 + 10, y0 + e * 20, 4, (int) (t * 6) % 2 == 0 ? 0xFFFF4F4F : 0xFF6A2030);
                 break;
             case SPINNER:
@@ -850,28 +908,13 @@ public class Starfall extends BigGame {
                 }
                 dot(c, x0, y0, 17, dark);
                 break;
-            case CARRIER: {
-                float[] p = {x0 - 74, y0, x0 - 36, y0 - 46, x0 + 60, y0 - 54, x0 + 78, y0 - 18, x0 + 78, y0 + 18, x0 + 60, y0 + 54, x0 - 36, y0 + 46};
-                opoly(c, dark, 7, p, 7);
-                obox(c, x0 - 30, y0 - 26, x0 + 50, y0 + 26, 12, body);
-                for (int e = 0; e < 4; e++) circ(c, x0 - 16 + e * 18, y0, 6, (int) (t * 5) % 4 == e ? 0xFFFFE27A : 0xFF4A2A3A);
-                for (int e = -1; e <= 1; e += 2) glow(c, x0 + 84, y0 + e * 28, 36, 0xCCFF7A2E);
+            case CARRIER:
+                sprite(c, 26 + (lit ? 1 : 0), x0, y0, 0, 1.6f);
+                circ(c, x0 - 16 + (int) (t * 5) % 4 * 18, y0, 6, 0xFFFFE27A);
                 break;
-            }
-            case ROCK: {
-                float s = emax[k] > 30 ? 1 : 0.58f;
-                float[] p = new float[16];
-                for (int e = 0; e < 8; e++) {
-                    float g = rot[k] * 0.6f + e * 0.785f, q = (32 + (e * 37 + k * 11) % 12) * s;
-                    p[e * 2] = x0 + cos(g) * q;
-                    p[e * 2 + 1] = y0 + sin(g) * q;
-                }
-                opoly(c, lit ? WHITE : 0xFF9A8A7E, 6, p, 8);
-                circ(c, x0 + cos(rot[k]) * 12 * s, y0 + sin(rot[k]) * 12 * s, 8 * s, 0x44201020);
-                circ(c, x0 - cos(rot[k]) * 14 * s, y0 - sin(rot[k]) * 9 * s, 5 * s, 0x44201020);
-                circ(c, x0 - 9 * s, y0 - 12 * s, 9 * s, 0x33FFFFFF);
+            case ROCK:
+                sprite(c, 28 + k % 3 * 2 + (lit ? 1 : 0), x0, y0, rot[k] * 0.6f, emax[k] > 30 ? 1 : 0.58f);
                 break;
-            }
             case MINE:
                 for (int e = 0; e < 8; e++) line(c, x0, y0, x0 + cos(e * 0.785f + rot[k]) * 28, y0 + sin(e * 0.785f + rot[k]) * 28, 7, INK);
                 dot(c, x0, y0, 18, lit ? WHITE : 0xFF4A4668);
@@ -1058,5 +1101,11 @@ public class Starfall extends BigGame {
     @Override
     public int poster() {
         return 22;
+    }
+
+    @Override
+    public boolean posing() {
+        for (int k = 0; k < E; k++) if (on[k] && ek[k] == BOSS && ex[k] < W - 170 && bossT > 6 && sector > 0) return true;
+        return false;
     }
 }

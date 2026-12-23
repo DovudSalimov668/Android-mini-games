@@ -7,8 +7,8 @@ final class Ru {
     private Ru() {}
 
     static void fill(HashMap<String, String> m) {
-        for (String[] table : new String[][]{NAMES, SCREENS, LOOKS, WORDS, TUNES, CREDITS}) for (int i = 0; i < table.length; i += 2) m.put(table[i], table[i + 1]);
-        for (int i = 0; i < Games.COUNT; i++) {
+        for (String[] table : new String[][]{NAMES, SCREENS, LOOKS, WORDS, ARENA, TUNES, CREDITS}) for (int i = 0; i < table.length; i += 2) m.put(table[i], table[i + 1]);
+        for (int i = 0; i < Games.ALL; i++) {
             m.put(Games.NAME[i], TITLE[i]);
             m.put(Games.RULE[i], RULE[i]);
         }
@@ -23,6 +23,7 @@ final class Ru {
             "Ровно пополам", "Твёрдая рука", "Большая стирка", "Шаткие тарелки", "Бургерная", "Лесорубы", "Напёрстки", "Зубы крокодила",
             "Чернильный потоп", "Заборчики", "Гонки на тележках", "Пушечные короли", "Бой подушками", "Ракетбол", "Босс-дракон", "Башня до облаков",
             "Кладоискатели", "Парные монстры", "Самоцветы", "Водопроводчики", "Лучники", "Беги от лавы", "Стеклянный мост", "Капустный бум",
+            "Наступает ночь", "Неоновые гонки", "Чёрная лаборатория", "Нулевая зона", "Битва когтей", "Звездопад",
     };
 
     static final String[] RULE = {
@@ -90,15 +91,21 @@ final class Ru {
             "Ты лезешь вверх сам. Жми, чтобы прыгнуть на другую стену. От шипов срываешься, а лава ждать не будет.",
             "По очереди нажимайте на верхнее или нижнее стекло. Одно держит, другое нет. Запоминайте путь!",
             "Веди — бежишь, отпусти — кладёшь бомбу. И прячься! В ящиках подарки.",
+            "Вместе против тьмы. Отбивайте волны, ищите оружие, выбирайте улучшения, валите боссов.",
+            "Восемь картов, четыре трассы, ракеты и турбо. Держи ЗАНОС в поворотах — копишь ускорение.",
+            "Стрельба от первого лица в заброшенной лаборатории. Хватай большие пушки раньше других.",
+            "Высадились шестнадцать, уйдёт один. Обыскивай дома, не выходи из круга, останься последним.",
+            "Каждый зверь дерётся по-своему. Выбей остальных с арены. У каждого три жизни.",
+            "Летите вместе через пять секторов. Усиливайте корабли и сбивайте гигантов.",
     };
 
     private static final String[] NAMES = {
-            "CHILI", "ЧИЛИ", "BLOOP", "БУЛЬК", "MOSS", "МОХ", "ZEST", "ЦЫПА",
+            "RUSTY", "РЫЖИК", "SHADOW", "ТЕНЬ", "CAPY", "КАПИ", "BANDIT", "БАНДИТ",
     };
 
     private static final String[] SCREENS = {
-            "# tiny games. One phone. Up to four thumbs.", "# мини-игры. Один телефон. До четырёх игроков.",
-            "PLAY A PARTY", "ИГРАТЬ", "ALL GAMES", "ВСЕ ИГРЫ", "WARDROBE", "ГАРДЕРОБ",
+            "# party games and # big ones. One phone. Up to four players.", "# мини-игр и # больших. Один телефон. До четырёх игроков.",
+            "PARTY", "ВЕЧЕРИНКА", "BIG GAMES", "БОЛЬШИЕ ИГРЫ", "START", "ПОЕХАЛИ", "ALL GAMES", "ВСЕ ИГРЫ", "WARDROBE", "ГАРДЕРОБ",
             "WHO IS PLAYING?", "КТО ИГРАЕТ?", "PEOPLE", "ЛЮДИ", "ROBOTS", "РОБОТЫ", "ROBOT #", "РОБОТ #", "ROBOT", "РОБОТ", "FULL HOUSE!", "МЕСТ НЕТ!",
             "ROBOT BRAINS", "УМ РОБОТОВ", "DECENT", "ОБЫЧНЫЕ", "RUTHLESS", "ЗЛЫЕ", "ROUNDS", "РАУНДЫ", "ALL #", "ВСЕ #",
             "SEATS", "МЕСТА", "ROUND THE TABLE", "ВОКРУГ СТОЛА", "ALL ONE SIDE", "С ОДНОЙ СТОРОНЫ", "TWISTS", "СЮРПРИЗЫ", "OFF", "НЕТ", "ON", "ДА", "SURPRISE ME", "УДИВИ МЕНЯ",
@@ -107,7 +114,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 2.0", "Версия 2.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 3.0", "Версия 3.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -126,22 +133,27 @@ final class Ru {
     };
 
     private static final String[] LOOKS = {
-            "COLOUR", "ЦВЕТ", "EARS", "УШИ", "EYES", "ГЛАЗА", "PATTERN", "УЗОР", "HAT", "ШАПКА", "EXTRA", "ЕЩЁ", "SURPRISE!", "СЮРПРИЗ!", "Win # crowns first", "Сначала выиграй короны: #",
+            "COLOUR", "ЦВЕТ", "EYES", "ГЛАЗА", "HAT", "ШАПКА", "EXTRA", "ЕЩЁ", "SURPRISE!", "СЮРПРИЗ!", "Win # crowns first", "Сначала выиграй короны: #",
             "NO HAT", "БЕЗ ШАПКИ", "CROWN", "КОРОНА", "TOP HAT", "ЦИЛИНДР", "PARTY HAT", "КОЛПАК", "PROPELLER", "ПРОПЕЛЛЕР", "CHEF", "ПОВАР", "VIKING", "ВИКИНГ", "COWBOY", "КОВБОЙ",
             "FLOWER", "ЦВЕТОЧЕК", "USHANKA", "УШАНКА", "SANTA", "ДЕД МОРОЗ", "TUBETEIKA", "ТЮБЕТЕЙКА", "PIRATE", "ПИРАТ", "WIZARD", "ВОЛШЕБНИК", "SOMBRERO", "СОМБРЕРО", "GRADUATE", "ВЫПУСКНИК",
             "HALO", "НИМБ", "HARD HAT", "КАСКА", "ICE CREAM", "МОРОЖЕНОЕ", "PINEAPPLE", "АНАНАС", "SPACE HELMET", "СКАФАНДР", "SAMURAI", "САМУРАЙ",
             "NOTHING", "НИЧЕГО", "GLASSES", "ОЧКИ", "SHADES", "ТЁМНЫЕ ОЧКИ", "BOW TIE", "БАБОЧКА", "SCARF", "ШАРФ", "MOUSTACHE", "УСЫ", "MONOCLE", "МОНОКЛЬ", "EYE PATCH", "ПОВЯЗКА",
             "CAPE", "ПЛАЩ", "HEADPHONES", "НАУШНИКИ", "MASK", "МАСКА", "BEARD", "БОРОДА", "MEDAL", "МЕДАЛЬ",
-            "IMP", "ЧЕРТЁНОК", "ALIEN", "ПРИШЕЛЕЦ", "FROG", "ЛЯГУШКА", "CHICK", "ЦЫПЛЁНОК", "CAT", "КОТИК", "BEAR", "МИШКА", "BUNNY", "ЗАЙКА", "DINO", "ДИНО",
-            "ROUND", "КРУГЛЫЕ", "BIG", "БОЛЬШИЕ", "SLEEPY", "СОННЫЕ", "SPARKLY", "БЛЕСТЯЩИЕ", "BUTTONS", "ПУГОВКИ", "CYCLOPS", "ЦИКЛОП", "FIERCE", "СЕРДИТЫЕ",
-            "PLAIN", "ГЛАДКИЙ", "BELLY", "ПУЗИКО", "SPOTS", "ПЯТНА", "STRIPES", "ПОЛОСКИ", "STAR", "ЗВЕЗДА", "HEART", "СЕРДЦЕ", "FRECKLES", "ВЕСНУШКИ", "TWO-TONE", "ДВА ЦВЕТА", "BANDIT", "БАНДИТ",
+            "CAP", "КЕПКА", "BEANIE", "ШАПОЧКА", "MANDARIN", "МАНДАРИН", "NINJA BAND", "ПОВЯЗКА НИНДЗЯ", "MOTO HELMET", "МОТОШЛЕМ", "HORNS", "РОЖКИ", "CYBER VISOR", "КИБЕРВИЗОР",
+            "ANIMAL", "ЗВЕРЬ", "FUR", "МЕХ", "CLOTHES", "ОДЕЖДА",
+            "FOX", "ЛИС", "CAT", "КОТ", "CAPYBARA", "КАПИБАРА", "RACCOON", "ЕНОТ", "PANDA", "ПАНДА", "RED PANDA", "КРАСНАЯ ПАНДА", "WOLF", "ВОЛК", "SHIBA", "СИБА-ИНУ", "TIGER", "ТИГР",
+            "BUNNY", "КРОЛИК", "BEAR", "МЕДВЕДЬ", "FROG", "ЛЯГУШКА", "AXOLOTL", "АКСОЛОТЛЬ", "PENGUIN", "ПИНГВИН", "OWL", "СОВА", "DRAGON", "ДРАКОН",
+            "ROUND", "КРУГЛЫЕ", "BIG", "БОЛЬШИЕ", "CHILL", "НА РАССЛАБОНЕ", "SLEEPY", "СОННЫЕ", "SPARKLY", "БЛЕСТЯЩИЕ", "BUTTONS", "ПУГОВКИ", "COOL", "КРУТЫЕ", "FIERCE", "СЕРДИТЫЕ",
+            "NATURAL", "РОДНОЙ", "SNOW", "СНЕЖНЫЙ", "MIDNIGHT", "ПОЛНОЧЬ", "GOLD", "ЗОЛОТОЙ", "ROSE", "РОЗОВЫЙ МЕХ", "MINT", "МЯТНЫЙ", "LAVA", "ЛАВА", "MY COLOUR", "МОЕГО ЦВЕТА",
+            "HOODIE", "ХУДИ", "T-SHIRT", "ФУТБОЛКА", "BOMBER", "БОМБЕР", "TRACKSUIT", "СПОРТКОСТЮМ", "ARMOUR", "ДОСПЕХИ", "NINJA", "НИНДЗЯ", "SPACE SUIT", "КОСМОНАВТ", "TUXEDO", "СМОКИНГ",
+            "PUFFER", "ПУХОВИК", "OVERALLS", "КОМБИНЕЗОН", "HAWAII", "ГАВАЙКА", "CYBER", "КИБЕР",
     };
 
     private static final String[] WORDS = {
             "BLOCKED", "ЩИТ СПАС", "SPEED!", "СКОРОСТЬ!", "SHIELD!", "ЩИТ!", "GIANT!", "ВЕЛИКАН!", "FREEZE!", "МОРОЗ!", "+1 HEART", "+1 ЖИЗНЬ", "OK", "ОК",
             "PRICK!", "УКОЛ!", "POP!", "БАХ!", "BALLOON # OF 4", "ШАР # ИЗ 4", "BIGGER BLAST!", "ВЗРЫВ БОЛЬШЕ!", "ONE MORE BOMB!", "ЕЩЁ БОМБА!", "FASTER!", "БЫСТРЕЕ!", "SUPER!", "СУПЕР!",
             "TIP!", "ЧАЕВЫЕ!", "ORDER", "ЗАКАЗ", "WRONG!", "НЕ ТО!", "MISS", "МИМО", "# IS THE CAT!", "КОШКА — #!", "NO CHUTE", "ШЛЁП", "TOO LOW", "НИЗКО", "OPEN ABOVE # m! DIVE # OF 3", "РАСКРОЙ ВЫШЕ # м! ПРЫЖОК # ИЗ 3",
-            "PASS", "ХВАТИТ", "PRESS 1", "ЖМИ НА ЗУБ", "CHOMP!", "ЦАП!", "#'S TURN", "ХОДИТ #", "WHAT STYLE!", "ВОТ ЭТО СТИЛЬ!", "LAST HIT!", "ПОСЛЕДНИЙ УДАР!", "DRAGON", "ДРАКОН", "COMBO #!", "КОМБО #!",
+            "PASS", "ХВАТИТ", "PRESS 1", "ЖМИ НА ЗУБ", "CHOMP!", "ЦАП!", "#'S TURN", "ХОДИТ #", "WHAT STYLE!", "ВОТ ЭТО СТИЛЬ!", "LAST HIT!", "ПОСЛЕДНИЙ УДАР!", "COMBO #!", "КОМБО #!",
             "TOO POOR", "МАЛО МОНЕТ", "EMPTY!", "ПУСТО!", "UNSOLD", "НИКОМУ", "GOLDEN MYSTERY BOX", "ЗОЛОТОЙ СЮРПРИЗ", "MYSTERY BOX 0-12", "СЮРПРИЗ: ОТ 0 ДО 12", "IT WAS #!", "ВНУТРИ БЫЛО: #!",
             "ROTTEN! DO NOT BUY", "ТУХЛЫЕ! НЕ БЕРИ", "# GOLDEN DONUTS", "ЗОЛОТЫХ ПОНЧИКОВ: #", "# DONUTS", "ПОНЧИКОВ: #", "LOT # OF #", "ЛОТ # ИЗ #", "# coins", "МОНЕТ: #",
             "DELICIOUS!", "ВКУСНОТИЩА!", "YUM!", "НЯМ!", "SHUFFLE!", "ПЕРЕМЕШАЛИ!", "CHAIN x#", "ЦЕПЬ x#", "# MADE IT!", "# НА ТОМ БЕРЕГУ!", "BRIDGE # OF 2", "МОСТ # ИЗ 2", "ZAP!", "ТРЕСЬ!",
@@ -149,7 +161,7 @@ final class Ru {
             "HONK!", "ГА-ГА!", "HONG!", "ГО-ГО!", "HOCK!", "ХА-ХА!", "BONK!", "БУМ-БУМ!", "HORK!", "ГУ-ГУ!", "CONK!", "НА-НА!", "HUNK!", "ДА-ДА!", "HONEY!", "ГАЗ!", "QUACK!", "КРЯ-КРЯ!", "HOOK!", "ТА-ТА!",
             "MOO!", "МУ-У!", "BAA!", "БЕ-Е!", "WOOF!", "ГАВ!",
             "FUMBLE", "МИМО РУК", "HOT THROW!", "МЕТКО!", "WINNER!", "ПОБЕДА!", "MEGA MART", "МЕГАМАРКЕТ", "QUICK!", "БЫСТРО!",
-            "RED", "КРАСНЫЙ", "BLUE", "СИНИЙ", "GREEN", "ЗЕЛЁНЫЙ", "YELLOW", "ЖЁЛТЫЙ", "PINK", "РОЗОВЫЙ", "CIRCLE", "КРУГ", "SQUARE", "КВАДРАТ", "TRIANGLE", "ТРЕУГОЛЬНИК", "DIAMOND", "РОМБ", "# STARS", "ЗВЁЗД: #",
+            "RED", "КРАСНЫЙ", "BLUE", "СИНИЙ", "GREEN", "ЗЕЛЁНЫЙ", "YELLOW", "ЖЁЛТЫЙ", "PINK", "РОЗОВЫЙ", "CIRCLE", "КРУГ", "SQUARE", "КВАДРАТ", "HEART", "СЕРДЦЕ", "STAR", "ЗВЕЗДА", "TRIANGLE", "ТРЕУГОЛЬНИК", "DIAMOND", "РОМБ", "# STARS", "ЗВЁЗД: #",
             "CLOSE!", "ЕЛЕ-ЕЛЕ!", "SAVED", "УФ!", "TIMBER!", "БЕРЕГИСЬ!", "BONK -3", "БУМ −3", "THIEF!", "ВОР!", "FEATHER x#", "ПЁРЫШКО x#", "FEATHER!", "ПЁРЫШКО!", "SOFT", "МЯГКО", "BUMPY", "ЖЕСТКО", "SPLAT", "ШМЯК",
             "CAUGHT", "ПОПАЛСЯ", "FIND THE ODD ONE", "НАЙДИ ЛИШНЕГО", "FROZEN", "ЗАМОРОЗКА", "STOLEN!", "УКРАЛИ!", "GOLDEN!", "ЗОЛОТО!", "TASTY", "ВКУСНО", "MEH", "ТАК СЕБЕ", "RAW", "СЫРО", "BURNT", "СГОРЕЛО",
             "SIDE A", "БОК 1", "SIDE B", "БОК 2", "DRAW A", "НАРИСУЙ", "OUT OF BED!", "БРЫСЬ С КРОВАТИ!", "BULLSEYE x#", "В ТОЧКУ x#", "BULLSEYE", "В ТОЧКУ", "BULLSEYE!", "В ТОЧКУ!", "LOOP! +#", "ПЕТЛЯ! +#",
@@ -160,16 +172,46 @@ final class Ru {
             "OLD BOOT!", "СТАРЫЙ БОТИНОК!", "ON FIRE!", "ОГОНЬ!", "TOASTED", "ПОДЖАРКА", "ONE MORE PLATE!", "ЕЩЁ ТАРЕЛКА!", "CRASHED", "ДЗЫНЬ!", "READY...", "ГОТОВЬСЯ...",
     };
 
+    /** Words of the full-size games. */
+    private static final String[] ARENA = {
+            "EASY", "ЛЕГКО", "NORMAL", "НОРМАЛЬНО", "HARD", "ТРУДНО", "INSANE", "БЕЗУМНО", "TRACK", "ТРАССА", "PLACE", "МЕСТО", "DIFFICULTY", "СЛОЖНОСТЬ", "PLAYERS", "ИГРОКИ",
+            "NEON CITY", "НЕОНОВЫЙ ГОРОД", "ICE PASS", "ЛЕДЯНОЙ ПЕРЕВАЛ", "LAVA COAST", "БЕРЕГ ЛАВЫ", "SKY RING", "НЕБЕСНОЕ КОЛЬЦО", "WHOLE CUP", "ВЕСЬ КУБОК", "LAB", "ЛАБОРАТОРИЯ", "REACTOR", "РЕАКТОР", "SEWERS", "КАНАЛИЗАЦИЯ",
+            "ROOFTOP", "КРЫША", "TEMPLE", "ХРАМ", "SPACE DOCK", "КОСМОПОРТ", "VOLCANO", "ВУЛКАН", "RECORD: WAVE #", "РЕКОРД: ВОЛНА #", "RECORD: SECTOR #", "РЕКОРД: СЕКТОР #", "RECORD: #", "РЕКОРД: #", "NEW RECORD!", "НОВЫЙ РЕКОРД!",
+            "RECORD: PLACE #", "РЕКОРД: МЕСТО #", "RECORD: TIME #", "РЕКОРД: ВРЕМЯ #",
+            "MOVE", "ИДТИ", "FIRE", "ОГОНЬ", "DASH", "РЫВОК", "DODGE", "УВОРОТ", "ITEM", "ПРЕДМЕТ", "DRIFT", "ЗАНОС", "HIT", "УДАР", "SPECIAL", "СУПЕР", "NOVA", "НОВА",
+            "PISTOL", "ПИСТОЛЕТ", "SMG", "АВТОМАТ", "SHOTGUN", "ДРОБОВИК", "RIFLE", "ВИНТОВКА", "MINIGUN", "ПУЛЕМЁТ", "ROCKETS", "РАКЕТЫ", "LASER", "ЛАЗЕР", "FLAMETHROWER", "ОГНЕМЁТ",
+            "HEAVY BULLETS", "ТЯЖЁЛЫЕ ПУЛИ", "QUICK TRIGGER", "БЫСТРЫЙ КУРОК", "BIG HEART", "БОЛЬШОЕ СЕРДЦЕ", "FAST PAWS", "БЫСТРЫЕ ЛАПЫ", "PIERCING SHOTS", "НАСКВОЗЬ", "SPLIT SHOT", "ЕЩЁ ОДНА ПУЛЯ", "LUCKY HITS", "МЕТКИЙ ГЛАЗ",
+            "VAMPIRE", "ВАМПИР", "DASH BLAST", "ВЗРЫВНОЙ РЫВОК", "SPINNING BLADES", "ЛЕЗВИЯ", "DRONE", "ДРОН", "CHAIN LIGHTNING", "ЦЕПНАЯ МОЛНИЯ", "THICK HIDE", "ТОЛСТАЯ ШКУРА", "STRONG TORCH", "МОЩНЫЙ ФОНАРЬ", "SELF-HEALING", "ЗАЖИВЛЕНИЕ",
+            "+20% damage", "+20% урона", "+15% fire rate", "+15% к скорости стрельбы", "+30 health, full heal", "+30 здоровья и полное лечение", "+10% speed", "+10% к скорости", "bullets go through one more", "пуля пробивает ещё одного",
+            "one more bullet per shot", "в каждом выстреле пулей больше", "12% chance of triple damage", "12% шанс на тройной урон", "kills give health", "победы лечат", "dashing hurts everything near", "рывок бьёт всех рядом",
+            "one more blade around you", "ещё одно лезвие кружит рядом", "one more drone that shoots", "ещё один стреляющий дрон", "hits jump to the next one", "удар перескакивает на соседей", "-12% damage taken", "на 12% меньше урона",
+            "you see further, more ammo", "видишь дальше, больше патронов", "health comes back by itself", "здоровье растёт само",
+            "GET READY...", "ПРИГОТОВЬСЯ...", "RACE ENDS IN #", "ФИНИШ ЧЕРЕЗ #", "WAVE #", "ВОЛНА #", "WAVE # IN #", "ВОЛНА # ЧЕРЕЗ #", "THE BEAST IS HERE", "ЧУДОВИЩЕ ЗДЕСЬ", "HELP!", "ПОМОГИ!", "BACK!", "В СТРОЮ!", "THE NIGHT WINS", "НОЧЬ ПОБЕДИЛА", "CHOOSE AN UPGRADE", "ВЫБЕРИ УЛУЧШЕНИЕ",
+            "STICK: BROWSE   FIRE: TAKE", "СТИК: ЛИСТАТЬ   ОГОНЬ: ВЗЯТЬ", "WAVE #, # MONSTERS", "ВОЛНА #, МОНСТРОВ: #",
+            "5th", "5-е", "6th", "6-е", "7th", "7-е", "8th", "8-е", "LAP #", "КРУГ #", "LAST LAP!", "ПОСЛЕДНИЙ КРУГ!", "AFTER RACE # OF 4", "ПОСЛЕ ГОНКИ # ИЗ 4", "# POINTS IN THE CUP", "ОЧКОВ В КУБКЕ: #", "BEST TIME #", "ЛУЧШЕЕ ВРЕМЯ #",
+            "# BLEW UP", "БАБАХ! #", "BEATEN BY #", "ТЕБЯ ПОБЕДИЛ: #", "BEST SHOT: #", "ЛУЧШИЙ СТРЕЛОК: #",
+            "THE ZONE TOOK #", "ЗОНА ЗАБРАЛА: #", "ALIVE: #", "В ИГРЕ: #", "THE ZONE IS CLOSING!", "ЗОНА СУЖАЕТСЯ!", "ZONE CLOSES IN #", "ЗОНА СУЗИТСЯ ЧЕРЕЗ #", "PLACE #", "МЕСТО #", "THE ZONE GOT YOU", "ТЕБЯ ЗАБРАЛА ЗОНА",
+            "VICTORY ROYALE!", "КОРОЛЕВСКАЯ ПОБЕДА!", "# WINS THE ISLAND", "# ЗАБИРАЕТ ОСТРОВ", "BEST PLACE: #", "ЛУЧШЕЕ МЕСТО: #", "HIDDEN", "НЕ ВИДНО",
+            "FIREBALL", "ОГНЕННЫЙ ШАР", "SHADOW CUT", "УДАР ТЕНИ", "EARTHQUAKE", "ЗЕМЛЕТРЯСЕНИЕ", "WHIRLWIND", "ВИХРЬ", "TONGUE GRAB", "ЯЗЫК-ЛАССО", "ROCKET SLIDE", "РАКЕТА НА ПУЗЕ",
+            "K.O.", "НОКАУТ", "K.O.!", "НОКАУТ!", "GAME!", "КОНЕЦ БОЯ!", "THE LAVA RISES!", "ЛАВА ПОДНИМАЕТСЯ!", "SPECIAL: #", "СУПЕР: #", "STICK UP: JUMP.  UP + SPECIAL: FLY BACK", "СТИК ВВЕРХ: ПРЫЖОК.  ВВЕРХ + СУПЕР: ВЗЛЁТ",
+            "MOST KNOCK-OUTS: # (#)", "БОЛЬШЕ ВСЕХ НОКАУТОВ: # (#)", "# K.O.", "НОКАУТОВ: #",
+            "ASTEROID BELT", "ПОЯС АСТЕРОИДОВ", "PINK NEBULA", "РОЗОВАЯ ТУМАННОСТЬ", "FROZEN FLEET", "ЗАМЁРЗШИЙ ФЛОТ", "BURNING SUN", "ПЫЛАЮЩЕЕ СОЛНЦЕ", "THE BLACK HEART", "ЧЁРНОЕ СЕРДЦЕ",
+            "ROCK CRUSHER", "КАМНЕДРОБ", "THE JELLY QUEEN", "КОРОЛЕВА МЕДУЗ", "ICE FORTRESS", "ЛЕДЯНАЯ КРЕПОСТЬ", "SUN SERPENT", "СОЛНЕЧНЫЙ ЗМЕЙ", "THE CORE", "ЯДРО",
+            "POWER UP!", "МОЩНЕЕ!", "REPAIRED!", "ПОЧИНИЛИ!", "NOVA +1", "НОВА +1", "WINGMAN!", "НАПАРНИК!", "WARNING!", "ВНИМАНИЕ!", "SECTOR #", "СЕКТОР #", "SECTOR #, # POINTS", "СЕКТОР #, ОЧКОВ: #",
+            "THE STARS HAVE FALLEN", "ЗВЁЗДЫ ПОГАСЛИ", "SPARE SHIPS: #", "ЗАПАСНЫХ КОРАБЛЕЙ: #", "OUT OF SHIPS", "КОРАБЛЕЙ БОЛЬШЕ НЕТ", "BACK IN #", "ВЕРНЁШЬСЯ ЧЕРЕЗ #",
+    };
+
     private static final String[] TUNES = {
             "Elbow Room", "Локоть к локтю", "Table Tornado", "Торнадо на столе", "Goose on the Loose", "Гусь сбежал", "Midnight Arcade", "Полночный автомат", "Boss on the Table", "Босс на столе",
             "Snow Day", "Снежный день", "Lounge Lizard", "Ящерица в кресле", "Surf Crab", "Краб на волне", "Ghost Elevator", "Лифт с призраком", "Disco Octopus", "Диско-осьминог",
             "Samba de Moss", "Самба для Моха", "Dust and Donuts", "Пыль и пончики", "Korobeiniki", "Коробейники", "Mountain King", "Горный король", "Can-Can", "Канкан", "Turkish March", "Турецкий марш",
             "Shchedryk", "Щедрик", "New Year", "Новый год",
+            "Nightfall", "Наступает ночь", "Neon Mile", "Неоновая миля", "Black Lab", "Чёрная лаборатория", "Star Hunters", "Звёздные охотники",
     };
 
     private static final String[] CREDITS = {
             "ELBOW ROOM", "ELBOW ROOM",
-            Credits.LINES[1], "Игры, герои, рисунки и двенадцать мелодий сделаны специально для этого приложения.",
+            Credits.LINES[1], "Игры, герои, рисунки и шестнадцать мелодий сделаны специально для этого приложения.",
             "CLASSICAL TUNES", "КЛАССИКА",
             Credits.LINES[4], "«Коробейники» — русская народная песня. «В пещере горного короля» — Эдвард Григ. «Канкан» — Жак Оффенбах. «Турецкий марш» — В. А. Моцарт. "
                     + "«Щедрик» — Николай Леонтович, по народному напеву. «Новый год» — народные мелодии. Все они в общественном достоянии, аранжировки наши.",
@@ -183,8 +225,12 @@ final class Ru {
             "Slide: jberkuta14, CC0, and kwahmah_02, CC BY 3.0", "Скольжение: jberkuta14, CC0, и kwahmah_02, CC BY 3.0",
             "Car: henrique85n, CC BY 3.0", "Машина: henrique85n, CC BY 3.0", "Coins: keweldog and florian_reinke, CC0", "Монеты: keweldog и florian_reinke, CC0",
             "Hen: from the Minetest mod mobf, CC0", "Курица: из мода mobf для Minetest, CC0", "Mouse: reitanna, CC0", "Мышь: reitanna, CC0",
+            "Growl of a wolf, roar of a bear: from mobf, CC0", "Рык волка и рёв медведя: из мода mobf, CC0",
+            "From Wikimedia Commons:", "С сайта Wikimedia Commons:",
+            "Geese: U.S. Fish and Wildlife Service, public domain", "Гуси: U.S. Fish and Wildlife Service, общественное достояние", "Ducks: Bert76, CC0", "Утки: Bert76, CC0",
+            "Frog: Ammoniumnitrat, public domain", "Лягушка: Ammoniumnitrat, общественное достояние", "Sheep: Eviatar Bach, CC0", "Овца: Eviatar Bach, CC0", "Cat: freemaster2, CC0", "Кошка: freemaster2, CC0",
             "The recordings were cut, mixed and changed in pitch.", "Записи обрезаны, смешаны и изменены по высоте.",
-            "LETTERS", "БУКВЫ", Credits.LINES[26], "Rubik (Hubert & Fischer и другие) и Unbounded (NaumType и другие): лицензия SIL Open Font License.",
-            "THANK YOU", "СПАСИБО", Credits.LINES[29], "всем, кто делится с миром звуками, мелодиями и буквами.",
+            "LETTERS", "БУКВЫ", Credits.LINES[33], "Rubik (Hubert & Fischer и другие) и Unbounded (NaumType и другие): лицензия SIL Open Font License.",
+            "THANK YOU", "СПАСИБО", Credits.LINES[36], "всем, кто делится с миром звуками, мелодиями и буквами.",
     };
 }

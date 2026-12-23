@@ -32,14 +32,16 @@ public class AllGamesTest {
     @Test
     public void thereAreSixtyFourDifferentGames() {
         assertEquals(64, Games.COUNT);
-        assertEquals(64, Games.NAME.length);
-        assertEquals(64, Games.RULE.length);
-        assertEquals(64, Games.KIND.length);
-        assertEquals(64, Games.TUNE.length);
+        assertEquals(70, Games.ALL);
+        assertEquals(Games.ALL, Games.NAME.length);
+        assertEquals(Games.ALL, Games.RULE.length);
+        assertEquals(Games.ALL, Games.KIND.length);
+        assertEquals(Games.ALL, Games.TUNE.length);
         java.util.Set<Class<?>> seen = new java.util.HashSet<>();
-        for (int id = 0; id < Games.COUNT; id++) {
+        for (int id = 0; id < Games.ALL; id++) {
             MiniGame g = Games.make(id);
             assertTrue(seen.add(g.getClass()));
+            assertEquals(Games.NAME[id], id >= Games.COUNT, g instanceof BigGame);
             assertEquals(Games.NAME[id], Games.KIND[id] == MiniGame.PAD, g instanceof PadGame);
         }
     }

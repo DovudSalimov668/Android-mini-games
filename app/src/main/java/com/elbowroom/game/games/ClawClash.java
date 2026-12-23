@@ -815,7 +815,8 @@ public class ClawClash extends BigGame {
             if (side == 1) c.rotate(180, W / 2, H / 2);
             float cw = 158, x0 = W / 2 - (n - 1) * (cw + 8) / 2, y0 = both && table ? H - 34 : 38;
             for (int i = 0; i < n; i++) {
-                float cx0 = x0 + i * (cw + 8);
+                // The pause key sits between the cards when somebody plays alone.
+                float cx0 = x0 + i * (cw + 8) + (both ? 0 : i < (n + 1) / 2 ? -32 : 32) - (both || n % 2 == 0 ? 0 : (cw + 8) / 2);
                 box(c, cx0 - cw / 2, y0 - 30, cx0 + cw / 2, y0 + 30, 13, 0x99140A24);
                 box(c, cx0 - cw / 2, y0 + 24, cx0 + cw / 2, y0 + 30, 3, COL[i]);
                 critter(c, i, cx0 - cw / 2 + 28, y0, 19, 0, 0, lives[i] <= 0 ? DIZZY : CALM);

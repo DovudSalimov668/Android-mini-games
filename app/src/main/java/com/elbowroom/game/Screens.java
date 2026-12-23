@@ -402,7 +402,7 @@ final class Screens {
 
     // ---------------------------------------------------------------- full-size games
 
-    private int door;
+    int door;
     private final Bitmap[] poster = new Bitmap[Games.ALL - Games.COUNT];
     private static final int[] HUE = {0xFF6A4BFF, 0xFFFF3F9A, 0xFF2FD08A, 0xFFFF8A2E, 0xFFE8344F, 0xFF2FA8FF};
 
@@ -421,7 +421,7 @@ final class Screens {
             return;
         }
         // the poster of the chosen game
-        float pw = Math.min(W * 0.56f, 820), ph = pw / 2, pl = 30, pt = 96;
+        float pw = Math.min(W * 0.56f, 796), ph = pw / 2, pl = 30, pt = 90;
         glow(c, pl + pw / 2, pt + ph / 2, pw * 0.75f, alpha(hue, 0.5f));
         box(c, pl - 7, pt - 7, pl + pw + 7, pt + ph + 11, 24, INK);
         if (poster[door] != null) image(c, poster[door], pl, pt, pl + pw, pt + ph);
@@ -433,9 +433,11 @@ final class Screens {
         float rl = pl + pw + 30, rw = W - rl - 26, rx = rl + rw / 2;
         Ui.panel(c, rl, pt - 4, rl + rw, pt + ph + 4);
         float y = pt + 34;
-        y += para(c, Games.RULE[id], rx, y, Math.min(21, rw / 21), rw - 40, 0xFFE6D9FF) + 4;
-        String rec = door == 0 ? Tr.f("RECORD: WAVE #", s.record[door]) : door == 5 ? Tr.f("RECORD: SECTOR #", s.record[door]) : Tr.f("RECORD: #", s.record[door]);
-        if (s.record[door] > 0) text(c, rec, rx, y + 4, fit(rec, 21, rw - 40), GOLD);
+        y += para(c, Games.RULE[id], rx, y, Math.min(20, rw / 23), rw - 36, 0xFFE6D9FF) + 2;
+        int best = s.record[door][s.level[door]];
+        String rec = door == 0 ? Tr.f("RECORD: WAVE #", best) : door == 1 ? Tr.f("RECORD: TIME #", com.elbowroom.game.games.NeonGp.clock((10000 - best) / 10f))
+                : door == 3 ? Tr.f("RECORD: PLACE #", best >= 16 ? 1 : 16 - best) : door == 5 ? Tr.f("RECORD: SECTOR #", best) : Tr.f("RECORD: #", best);
+        if (best > 0) text(c, rec, rx, y + 4, fit(rec, 21, rw - 40), GOLD);
         String[] lv = Games.LEVEL[door];
         float ly = pt + ph - 178, tw = rw - 36;
         text(c, door == 1 ? "TRACK" : door == 2 || door == 4 ? "PLACE" : "DIFFICULTY", rx, ly - 38, 19, 0xFFBBA6E8);
@@ -462,11 +464,16 @@ final class Screens {
         s.fixCounts();
         if (was != s.humans * 100 + s.bots) s.save();
         // the shelf
-        float cw = (W - 60 - 14 * (m - 1)) / m, ch = cw * 0.5f, cy = 548 + (100 - ch) / 2;
+        float cw = (W - 60 - 14 * (m - 1)) / m, ch = Math.min(94, cw * 0.46f), cy = 557;
         for (int k = 0; k < m; k++) {
             float cx = 30 + cw / 2 + k * (cw + 14), up = k == door ? 7 : 0;
             box(c, cx - cw / 2 - 5, cy - ch / 2 - 5 - up, cx + cw / 2 + 5, cy + ch / 2 + 9 - up, 15, k == door ? light(HUE[k], 0.35f) : INK);
-            if (poster[k] != null) image(c, poster[k], cx - cw / 2, cy - ch / 2 - up, cx + cw / 2, cy + ch / 2 - up);
+            if (poster[k] != null) {
+                c.save();
+                c.clipRect(cx - cw / 2, cy - ch / 2 - up, cx + cw / 2, cy + ch / 2 - up);
+                image(c, poster[k], cx - cw / 2, cy - cw / 4 - up, cx + cw / 2, cy + cw / 4 - up);
+                c.restore();
+            }
             if (k != door) rect(c, cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2, 0x66100820);
             otext(c, Games.NAME[Games.COUNT + k], cx, cy + ch / 2 - 13 - up, fit(Games.NAME[Games.COUNT + k], 19, cw - 12), WHITE);
             if (k != door && ui.tap(cx, cy, cw, ch + 12, Sfx.CARD)) door = k;
@@ -482,9 +489,9 @@ final class Screens {
     /** A moment from a full-size game played by robots. */
     static Bitmap bigPicture(int id, float w, float scale) {
         BigGame g = (BigGame) Games.make(id);
-        g.level = id == Games.COUNT + 1 ? 0 : 1;
+        g.level = id == Games.COUNT + 1 || id == Games.COUNT + 2 ? 0 : 1;
         g.setup(4, null, w, 720, 0.8f, 11 + id, true, false);
-        for (int k = 0; k < g.poster() * 60 && g.overT < 0; k++) g.step(Shell.STEP);
+        for (int k = 0; k < 150 * 60 && g.overT < 0 && (g.t < g.poster() || !g.posing()); k++) g.step(Shell.STEP);
         float keep = res;
         Bitmap b = Bitmap.createBitmap(Math.round(w * scale), Math.round(720 * scale), Bitmap.Config.ARGB_8888);
         Canvas m = new Canvas(b);
@@ -622,7 +629,13 @@ final class Screens {
                 gbox(q, x - hx, y - h, x + hx, y + h, 16, lock ? 0xFF3A2A62 : 0xFFA08BE0, lock ? 0xFF2C1D52 : 0xFF6A54B4);
                 glow(q, x, y, h * 1.1f, lock ? 0x22FFFFFF : 0x66FFFFFF);
                 float cr = cell * 0.24f;
-                Look.draw(q, with(now, part, v), x, y + cell * (part == 0 ? 0.07f : 0.05f), cr, 0, 0, CALM);
+                if (part == 3) {
+                    // clothes are looked at closely
+                    q.save();
+                    q.clipRect(x - cell * 0.46f, y - cell * 0.46f, x + cell * 0.46f, y + cell * 0.46f);
+                    Look.draw(q, with(now, part, v), x, y - cell * 0.2f, cr * 1.7f, 0, 0, CALM);
+                    q.restore();
+                } else Look.draw(q, with(now, part, v), x, y + cell * (part == 0 ? 0.07f : 0.05f), cr, 0, 0, CALM);
                 String nm = label(part, v);
                 if (nm.length() > 0) text(q, nm, x, y + h - 11, fit(nm, 16, hx * 2 - 12), lock ? 0xFF8A74C0 : WHITE);
                 if (lock) {
@@ -700,7 +713,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 2.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 3.0", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

@@ -403,7 +403,7 @@ public class ZeroZone extends BigGame {
     }
 
     String name(int i) {
-        return i < n ? NAME[i] : Tr.t(Look.ANIMAL_NAME[look[i].animal]);
+        return i < n ? Tr.t(NAME[i]) : Tr.t(Look.ANIMAL_NAME[look[i].animal]);
     }
 
     // ---------------------------------------------------------------- robots
@@ -974,7 +974,7 @@ public class ZeroZone extends BigGame {
     public String summary() {
         int b0 = 0;
         for (int i = 1; i < n; i++) if (score[i] > score[b0]) b0 = i;
-        return !dead[b0] && left <= 1 ? Tr.f("# WINS THE ISLAND", NAME[b0]) : Tr.f("BEST PLACE: #", dead[b0] ? place[b0] + 1 : 1);
+        return !dead[b0] && left <= 1 ? Tr.f("# WINS THE ISLAND", name(b0)) : Tr.f("BEST PLACE: #", dead[b0] ? place[b0] + 1 : 1);
     }
 
     @Override
@@ -985,5 +985,12 @@ public class ZeroZone extends BigGame {
     @Override
     public int poster() {
         return 30;
+    }
+
+    @Override
+    public boolean posing() {
+        int m = 0;
+        for (int j = 1; j < F; j++) if (!dead[j] && Math.abs(x[j] - x[0]) < 480 && Math.abs(y[j] - y[0]) < 250 && visible(0, j) && indoors(x[j], y[j]) < 0) m++;
+        return m > 2 && !dead[0] && shoot[0] && indoors(x[0], y[0]) < 0;
     }
 }

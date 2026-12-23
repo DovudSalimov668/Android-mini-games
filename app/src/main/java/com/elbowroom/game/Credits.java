@@ -6,7 +6,7 @@ final class Credits {
 
     static final String[] LINES = {
             "#ELBOW ROOM",
-            "Games, characters, pictures and the twelve original tunes were made for this app.",
+            "Games, characters, pictures and the sixteen original tunes were made for this app.",
             "",
             "#CLASSICAL TUNES",
             "Korobeiniki: Russian folk song. In the Hall of the Mountain King: Edvard Grieg. Can-Can: Jacques Offenbach. Turkish March: W. A. Mozart. "
@@ -29,6 +29,13 @@ final class Credits {
             "Coins: keweldog and florian_reinke, CC0",
             "Hen: from the Minetest mod mobf, CC0",
             "Mouse: reitanna, CC0",
+            "Growl of a wolf, roar of a bear: from mobf, CC0",
+            "From Wikimedia Commons:",
+            "Geese: U.S. Fish and Wildlife Service, public domain",
+            "Ducks: Bert76, CC0",
+            "Frog: Ammoniumnitrat, public domain",
+            "Sheep: Eviatar Bach, CC0",
+            "Cat: freemaster2, CC0",
             "The recordings were cut, mixed and changed in pitch.",
             "",
             "#LETTERS",

@@ -63,7 +63,7 @@ public class ShellTest {
         new Shell(phone, 2);
         assertEquals("ОЧЕНЬ ДЛИН", Art.NAME[0]);
         s.named(0, "   ");
-        assertEquals("CHILI", Art.NAME[0]);
+        assertEquals("RUSTY", Art.NAME[0]);
     }
 
     @Test

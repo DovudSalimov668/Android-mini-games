@@ -1,10 +1,10 @@
 # Credits
 
-The games, characters, pictures and the twelve original tunes were made for this app.
+The games, characters, pictures and the sixteen original tunes were made for this app.
 
 ## Music
 
-Original tunes: Elbow Room, Table Tornado, Goose on the Loose, Midnight Arcade, Boss on the Table, Snow Day, Lounge Lizard, Surf Crab, Ghost Elevator, Disco Octopus, Samba de Moss, Dust and Donuts.
+Original tunes: Elbow Room, Table Tornado, Goose on the Loose, Midnight Arcade, Boss on the Table, Snow Day, Lounge Lizard, Surf Crab, Ghost Elevator, Disco Octopus, Samba de Moss, Dust and Donuts, Nightfall, Neon Mile, Black Lab, Star Hunters.
 
 Public domain melodies in our own arrangements:
 
@@ -41,8 +41,14 @@ Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.
 | Coins, freesound 181761 and 63523 | keweldog, florian_reinke | CC0 |
 | Hen | from the Minetest mod [mobf](https://packages.debian.org/source/jessie/minetest-mod-mobf) | CC0 |
 | Mouse | reitanna, from the same mod | CC0 |
+| Growl of a wolf, roar of a bear | from the same mod | CC0 |
+| [Geese](https://commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg) | U.S. Fish and Wildlife Service | public domain |
+| [Ducks](https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg) | Bert76 | CC0 |
+| [Frog](https://commons.wikimedia.org/wiki/File:Frosch.ogv) | Ammoniumnitrat | public domain |
+| [Sheep](https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg) | Eviatar Bach | CC0 |
+| [Cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav) | freemaster2 | CC0 |
 
-The freesound files were taken from the data package of [GCompris](https://gcompris.net). The other animals and the voices of the characters are shaped from recorded wind instruments of FluidR3 GM.
+The freesound files were taken from the data package of [GCompris](https://gcompris.net). The dog, the cow and the voices of the characters are shaped from recorded wind instruments of FluidR3 GM.
 
 ## Letters
 

@@ -61,7 +61,9 @@ public final class Shell {
     private static final String[] NAMES = Art.NAME.clone();
 
     /** Choice and record of every full-size game. */
-    final int[] level = new int[Games.ALL - Games.COUNT], record = new int[Games.ALL - Games.COUNT];
+    final int[] level = new int[Games.ALL - Games.COUNT];
+    /** Best results, one for every track, stage and difficulty. */
+    final int[][] record = new int[Games.ALL - Games.COUNT][5];
     boolean newRecord;
 
     // party
@@ -127,7 +129,7 @@ public final class Shell {
         for (int i = 0; i < Games.COUNT; i++) crown[i] = h.get("crown" + i, 0);
         for (int i = 0; i < level.length; i++) {
             level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, i == 0 || i == 3 || i == 5 ? 1 : 0));
-            record[i] = h.get("record" + i, 0);
+            for (int k = 0; k < 5; k++) record[i][k] = h.get("record" + i + "_" + k, 0);
         }
         speak();
         Calendar now = Calendar.getInstance();
@@ -338,7 +340,7 @@ public final class Shell {
         if (game instanceof BigGame) {
             BigGame g = (BigGame) game;
             g.level = level[gameId - Games.COUNT];
-            g.record = record[gameId - Games.COUNT];
+            g.record = record[gameId - Games.COUNT][level[gameId - Games.COUNT]];
             g.table = table;
         }
         game.setup(seats(), humanMask(), W, H, new float[]{0.3f, 0.62f, 0.92f}[brain], rnd.nextLong(), false, table && humans > 1);
@@ -371,8 +373,8 @@ public final class Shell {
         newRecord = false;
         if (big()) {
             int k = gameId - Games.COUNT, v = ((BigGame) game).result();
-            newRecord = v > record[k];
-            if (newRecord) host.put("record" + k, record[k] = v);
+            newRecord = v > record[k][level[k]];
+            if (newRecord) host.put("record" + k + "_" + level[k], record[k][level[k]] = v);
         }
         for (int i = n - 1; i >= 0; i--) if (place[i] == 0) Sfx.voice(i);
         Sfx.play(Sfx.WIN);
