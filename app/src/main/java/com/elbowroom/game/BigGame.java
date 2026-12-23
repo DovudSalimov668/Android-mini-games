@@ -115,6 +115,22 @@ public abstract class BigGame extends MiniGame {
         }
     }
 
+    // ---------------------------------------------------------------- pace
+
+    /** Size of a computed pixel is multiplied by this: slower phones get coarser pictures instead of a jerky game. */
+    protected static float coarse = 1;
+    private static long spent;
+    private static int frames;
+
+    /** Reports how long the software renderer needed for one view. */
+    protected final void took(long nanos, int v) {
+        spent += nanos;
+        if (v < views - 1 || ++frames < 40) return;
+        long each = spent / frames;
+        spent = frames = 0;
+        if (each > 8500000L && coarse < 1.9f) coarse *= 1.25f;
+    }
+
     // ---------------------------------------------------------------- picture
 
     /** Goes into the local picture of a view: origin at its upper left corner, upright for its owner. */

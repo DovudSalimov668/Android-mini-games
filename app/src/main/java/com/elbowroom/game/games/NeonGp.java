@@ -761,8 +761,10 @@ public class NeonGp extends BigGame {
     }
 
     private void ground(Canvas c, int q, float w, float h, float hz, float f, float ca, float sa, float eye, int fog) {
-        int bw = Math.round(w / RS), top = (int) (hz / RS), bh = Math.round(h / RS) - top;
-        if (FLOOR[q] == null || FLOOR[q].getWidth() != bw || FLOOR[q].getHeight() < bh) {
+        long began = System.nanoTime();
+        float rs = RS * coarse;
+        int bw = Math.round(w / rs), top = (int) (hz / rs), bh = Math.round(h / rs) - top;
+        if (FLOOR[q] == null || FLOOR[q].getWidth() != bw || FLOOR[q].getHeight() < bh || FLOOR[q].getHeight() > bh + 40) {
             FLOOR[q] = Bitmap.createBitmap(bw, bh + 12, Bitmap.Config.ARGB_8888);
             PIX[q] = new int[bw * (bh + 12)];
         }
@@ -770,9 +772,9 @@ public class NeonGp extends BigGame {
         int fr = fog >> 16 & 255, fg = fog >> 8 & 255, fb = fog & 255;
         float ts = TS / WORLD * 65536;
         for (int j = 0; j < bh; j++) {
-            float yy = (top + j + 0.5f) * RS - hz;
+            float yy = (top + j + 0.5f) * rs - hz;
             if (yy < 0.6f) yy = 0.6f;
-            float d = eye * f / yy, st = d / f * RS, x0 = camX[q] + ca * d + sa * (w / 2) * d / f, y0 = camY[q] + sa * d - ca * (w / 2) * d / f;
+            float d = eye * f / yy, st = d / f * rs, x0 = camX[q] + ca * d + sa * (w / 2) * d / f, y0 = camY[q] + sa * d - ca * (w / 2) * d / f;
             int u = (int) ((long) (x0 * ts)), t0 = (int) ((long) (y0 * ts)), du = (int) (-sa * st * ts), dv = (int) (ca * st * ts), o = j * bw;
             int k = (int) (256 * clamp((d - 500) / 2100, 0, 1));
             if (d > 3400) {
@@ -795,9 +797,10 @@ public class NeonGp extends BigGame {
             }
         }
         FLOOR[q].setPixels(p, 0, bw, 0, 0, bw, bh);
+        took(System.nanoTime() - began, q);
         c.save();
         c.clipRect(0, hz - 1, w, h);
-        image(c, FLOOR[q], 0, top * RS, w, (top + FLOOR[q].getHeight()) * RS);
+        image(c, FLOOR[q], 0, top * rs, w, (top + FLOOR[q].getHeight()) * rs);
         c.restore();
     }
 

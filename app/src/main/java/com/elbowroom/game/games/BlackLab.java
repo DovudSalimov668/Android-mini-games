@@ -781,7 +781,7 @@ public class BlackLab extends BigGame {
     private static final Bitmap[] SCREEN = new Bitmap[4];
     private static final int[][] PIX = new int[4][];
     private final float[] zbuf = new float[700];
-    private static final int RS = 3;
+    private static final float RS = 3;
     /** Small pictures of fighters and things for the software renderer. */
     private static final int SW = 72, SH = 80;
     private final int[][] front = new int[F][], rear = new int[F][];
@@ -859,7 +859,8 @@ public class BlackLab extends BigGame {
 
     @Override
     protected void view(Canvas c, int q, float w, float h) {
-        int i = seat[q], bw = Math.round(w / RS), bh = Math.round(h / RS);
+        long began = System.nanoTime();
+        int i = seat[q], bw = Math.round(w / (RS * coarse)), bh = Math.round(h / (RS * coarse));
         if (SCREEN[q] == null || SCREEN[q].getWidth() != bw || SCREEN[q].getHeight() != bh) {
             SCREEN[q] = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
             PIX[q] = new int[bw * bh];
@@ -912,6 +913,7 @@ public class BlackLab extends BigGame {
             }
         }
         SCREEN[q].setPixels(p, 0, bw, 0, 0, bw, bh);
+        took(System.nanoTime() - began, q);
         c.drawBitmap(SCREEN[q], null, box4(w, h), RAW);
         if (dead[i] <= 0) hands(c, i, w, h);
         signs(c, i, q, w, h);

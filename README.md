@@ -1,6 +1,6 @@
 # Elbow Room
 
-**64 tiny games. One phone. Up to four thumbs. In English and Russian.**
+**64 party games and 6 big ones. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -8,14 +8,16 @@ A party game for Android in which two, three or four people play on the same pho
 Put it on the table, take a corner each, and go. Missing friends are replaced by robots, so it also
 works alone.
 
-- **64 different minigames**, most of them under a minute long.
+- **6 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter and a space shooter.
+- **64 party games**, most of them under a minute long.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
 - **English and Russian.** The app follows the phone's language, or you choose in the settings.
-- **A wardrobe** with 14 colours, 8 kinds of ears, 7 of eyes, 9 patterns, 22 hats and 13 extras. Give everybody a name.
-- **18 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
+- **16 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon) and a wardrobe
+  with 14 colours, 8 kinds of fur, 12 outfits, 28 hats, 14 extras and 7 kinds of eyes. Give everybody a name.
+- **22 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 11 MB, no libraries, no ads, no internet permission.
+- **Offline**: 14 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
@@ -27,10 +29,11 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 2 installs over version 1 and keeps your crowns and hats.
+Version 3 installs over the older ones and keeps your crowns, colours and hats.
 
 ## How it works
 
+- **Big games**: choose a game, a track or difficulty, people and robots, and start. Every level keeps its own record.
 - **Party**: 5, 10, 15 or all 64 games in random order. Win points every round; the last round counts double.
 - **Twists**: some party rounds come with an earthquake, a turbo, a time warp, a curtain, an upside-down world,
   a goose parade, double points, or a very annoying fly.
@@ -41,11 +44,29 @@ Version 2 installs over version 1 and keeps your crowns and hats.
 - **Golden rush**: in many games points count double in the last ten seconds.
 - **Pause**: tap the timer at the top, or press Back.
 
+## The big games
+
+![Big games](docs/big.jpg)
+
+Everybody has a stick and two buttons in their own part of the screen. In the split-screen games each player's
+picture is turned towards their seat. Robots fill the empty places.
+
+| Game | По-русски | What it is |
+| --- | --- | --- |
+| **Nightfall** | Наступает ночь | Co-op survival. Torches throw real light and shadows, monsters come in waves, everybody picks one of 15 upgrades after each wave, and every fifth wave brings a boss. |
+| **Neon Grand Prix** | Неоновые гонки | 3D kart racing with 8 drivers, 4 tracks and a cup. Drift to charge a boost; rockets, oil, shields and nitro. Split screen. |
+| **Black Lab** | Чёрная лаборатория | First-person arena shooter: 3 maps, 8 weapons, exploding barrels. First to 15. Split screen. |
+| **Zero Zone** | Нулевая зона | Battle royale: 16 animals on one island, houses to loot, bushes to hide in, a shrinking ring. Split screen. |
+| **Claw Clash** | Битва когтей | Platform fighter on 4 stages. The more damage, the further you fly. Special moves depend on your animal. |
+| **Starfall** | Звездопад | Co-op space shooter: 5 sectors, 5 bosses, and then again, faster. |
+
+![Choosing a big game](docs/arena.jpg)
+
 ![Wardrobe](docs/wardrobe.jpg)
 
 ![Settings and jukebox](docs/settings.jpg)
 
-## The games
+## The party games
 
 ![All games](docs/games.jpg)
 
@@ -154,8 +175,9 @@ The signed APK appears in `dist/`.
 
 | File | What is in it |
 | --- | --- |
-| `app/src/main/java/com/elbowroom/game/games/` | The 64 games, one class each |
+| `app/src/main/java/com/elbowroom/game/games/` | The 70 games, one class each |
 | `MiniGame.java`, `PadGame.java` | What all games share: seats, input, robots, hearts, heats, power-ups, scores |
+| `BigGame.java`, `Guns.java` | Stick, buttons and split screen of the full-size games; their weapons |
 | `Shell.java`, `Screens.java`, `Ui.java` | Party rules and twists; the screens; buttons, sliders and icons |
 | `Look.java`, `Scene.java`, `Art.java`, `Fx.java` | Characters and clothes; painted surroundings; drawing; particles |
 | `Sfx.java` | Sound effects and the music player |
