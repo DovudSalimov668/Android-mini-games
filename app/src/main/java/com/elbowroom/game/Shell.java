@@ -628,6 +628,7 @@ public final class Shell {
         for (int k = 0; k < Ui.P; k++) if (k != id && seatOf[k] == g.seat[v] && role[k] == want) drop(k, seatOf[k]);
         seatOf[id] = g.seat[v];
         role[id] = want;
+        slide[id] = lx;
         if (want > 0) g.button(g.seat[v], want - 1, true);
         else {
             // The stick appears under the thumb, a little pulled towards its usual place.
@@ -636,12 +637,18 @@ public final class Shell {
         }
     }
 
+    private final float[] slide = new float[Ui.P];
+
     private void drag(int id, float x, float y) {
         BigGame g = (BigGame) game;
         int s = seatOf[id];
-        if (role[id] != 0) return;
         int v = s;
         float lx = g.localX(v, x), ly = g.localY(v, y), r = 62 * g.grip(v), dx = lx - g.baseX[v], dy = ly - g.baseY[v], l = MiniGame.dist(0, 0, dx, dy);
+        if (role[id] != 0) {
+            if (role[id] == 1) g.swipe(s, (lx - slide[id]) / g.grip(v));
+            slide[id] = lx;
+            return;
+        }
         g.thumbX[v] = lx;
         g.thumbY[v] = ly;
         if (l > r) {

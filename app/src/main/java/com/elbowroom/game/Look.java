@@ -91,6 +91,11 @@ public final class Look {
     private static final float[] MY = {0.34f, 0.30f, 0.46f, 0.34f, 0.34f, 0.32f, 0.36f, 0.34f, 0.32f, 0.32f, 0.36f, 0.12f, 0.20f, 0.10f, 0.08f, 0.32f};
 
     /** Colours of this animal in its fur variant: {fur, light, dark}. */
+    /** Colour of the fur. */
+    public int coat() {
+        return tones()[0];
+    }
+
     int[] tones() {
         int[] t = TONE[animal].clone();
         int f, l, d;

@@ -104,6 +104,9 @@ public abstract class BigGame extends MiniGame {
 
     protected void pressB(int i, boolean down) {}
 
+    /** The thumb on the first button slides sideways: d in units of a full-size control. */
+    public void swipe(int i, float d) {}
+
     /** Call first in update. */
     protected final void clocks(float dt) {
         for (int i = 0; i < 4; i++) {

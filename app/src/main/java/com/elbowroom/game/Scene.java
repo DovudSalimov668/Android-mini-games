@@ -57,6 +57,18 @@ public final class Scene {
         for (int k = 0; k < p.length; k += 3) circ(c, x + p[k] * s - 4 * s, y + p[k + 1] * s - 5 * s, p[k + 2] * s * 0.68f, light(leaf, 0.08f));
     }
 
+    public static void palm(Canvas c, float x, float y, float s) {
+        shadow(c, x + 10 * s, y + 2, 34 * s);
+        for (int k = 0; k < 6; k++) obox(c, x - 7 * s + k * k * 0.6f * s, y - 18 * s * (k + 1), x + 8 * s + k * k * 0.6f * s, y - 18 * s * k + 2, 4 * s, k % 2 == 0 ? 0xFFB07A44 : 0xFF9A6838);
+        float tx = x + 20 * s, ty = y - 112 * s;
+        for (int k = 0; k < 6; k++) {
+            float a = -2.9f + k * 0.55f, l = 58 * s, ex = tx + (float) Math.cos(a) * l, ey = ty + (float) Math.sin(a) * l * 0.55f + 22 * s, mx = (tx + ex) / 2, my = (ty + ey) / 2 - 16 * s;
+            float[] p = {tx, ty - 5 * s, mx, my - 12 * s, ex, ey, mx, my + 7 * s, tx, ty + 6 * s};
+            opoly(c, k % 2 == 0 ? 0xFF3F9A4A : 0xFF55B45C, 4 * s, p, 5);
+        }
+        for (int k = -1; k <= 1; k += 2) dot(c, tx + k * 7 * s, ty + 9 * s, 7 * s, 0xFF7A4A28);
+    }
+
     public static void rock(Canvas c, float x, float y, float s, int col) {
         glow(c, x, y + 10 * s, 44 * s, 0x55000000);
         float[] p = {x - 30 * s, y + 12 * s, x - 26 * s, y - 8 * s, x - 8 * s, y - 24 * s, x + 14 * s, y - 20 * s, x + 30 * s, y - 2 * s, x + 28 * s, y + 13 * s};
