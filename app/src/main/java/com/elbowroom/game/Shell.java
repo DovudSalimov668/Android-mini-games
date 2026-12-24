@@ -63,6 +63,8 @@ public final class Shell {
     final int[][] star = new int[Games.END - Games.LEARN][4];
     /** Learning games in a party: 0 none, 1 every second one, 2 only them. */
     int learn;
+    /** The lesson was chosen on the page for the third grade: everybody works on that level. */
+    boolean third;
     final Host host;
     private static final String[] NAMES = Art.NAME.clone();
 
@@ -279,6 +281,7 @@ public final class Shell {
 
     public void startParty() {
         party = true;
+        third = false;
         round = 0;
         for (int i = 0; i < 4; i++) total[i] = tapsAll[i] = wins[i] = lasts[i] = 0;
         int want = ROUNDS[roundsAt];
@@ -299,10 +302,53 @@ public final class Shell {
         }
         if (learn > 0) {
             // Russian is for those who read the menus in Russian.
-            int from = Games.LEARN, all = (Tr.ru ? Games.END : Games.RUSSIAN) - from, shift = rnd.nextInt(all), hop = all == 7 ? 3 : 4;
-            for (int q = learn == 1 ? 1 : 0, m = 0; q < want; q += learn == 1 ? 2 : 1, m++) list[q] = from + (shift + m * hop + m / all) % all;
+            int[] pool = lessons(Tr.ru ? 3 : 0);
+            for (int q = learn == 1 ? 1 : 0, m = 0; q < want; q += learn == 1 ? 2 : 1, m++) list[q] = pool[m % pool.length];
         }
         intro(list[0]);
+    }
+
+    /** Learning games in random order: of one page of the School, or of the first two together (3). */
+    private int[] lessons(int page) {
+        int[] a = Games.page(page == 3 ? 0 : page).clone();
+        if (page == 3) {
+            int[] b = Games.page(1), both = new int[a.length + b.length];
+            System.arraycopy(a, 0, both, 0, a.length);
+            System.arraycopy(b, 0, both, a.length, b.length);
+            a = both;
+        }
+        for (int i = a.length - 1; i > 0; i--) {
+            int j = rnd.nextInt(i + 1), v = a[i];
+            a[i] = a[j];
+            a[j] = v;
+        }
+        return a;
+    }
+
+    /** Five learning games of one page in a row, with points and a podium. */
+    void marathon(int page) {
+        party = true;
+        third = page == 2;
+        round = 0;
+        for (int i = 0; i < 4; i++) total[i] = tapsAll[i] = wins[i] = lasts[i] = 0;
+        list = java.util.Arrays.copyOf(lessons(page), 5);
+        intro(list[0]);
+    }
+
+    /** The page of the School on which the present lesson is found, and the lesson after it. */
+    int lessonPage() {
+        return third ? 2 : Games.russian(gameId) ? 1 : 0;
+    }
+
+    int nextLesson() {
+        int[] a = Games.page(lessonPage());
+        for (int k = 0; k < a.length; k++) if (a[k] == gameId) return a[(k + 1) % a.length];
+        return a[0];
+    }
+
+    /** The grade on which player i works now; robots know as much as the first player. */
+    int gradeOf(int i) {
+        return third ? 2 : grade[isHuman(i) ? i : 0];
     }
 
     public void startSingle(int id) {
@@ -338,9 +384,8 @@ public final class Shell {
         return big() ? ARENA : lesson() ? SCHOOL : GRID;
     }
 
-    /** Robots know as much as the first player. */
     private void grades(MiniGame g) {
-        if (g instanceof Lesson) for (int i = 0; i < 4; i++) ((Lesson) g).grade[i] = grade[isHuman(i) ? i : 0];
+        if (g instanceof Lesson) for (int i = 0; i < 4; i++) ((Lesson) g).grade[i] = gradeOf(i);
     }
 
     void intro(int id) {
@@ -359,11 +404,12 @@ public final class Shell {
     /** Swaps the coming game for another one that this party has not seen. */
     void another() {
         // The same kind of game: a lesson for a lesson.
-        int from = lesson() ? Games.LEARN : 0, all = !lesson() ? Games.COUNT : (Tr.ru || gameId >= Games.RUSSIAN ? Games.END : Games.RUSSIAN) - from, id = from + rnd.nextInt(all);
+        int[] pool = lesson() ? lessons(lessonPage()) : null;
+        int id = pool == null ? rnd.nextInt(Games.COUNT) : pool[pool[0] == gameId ? 1 : 0];
         if (party) {
             boolean used = true;
             for (int tries = 0; used && tries < 300; tries++) {
-                id = from + rnd.nextInt(all);
+                id = pool == null ? rnd.nextInt(Games.COUNT) : pool[tries % pool.length];
                 used = false;
                 for (int v : list) used |= v == id;
             }
@@ -432,7 +478,8 @@ public final class Shell {
             for (int i = 0; i < humans; i++) {
                 deeds[Progress.RIGHT] += g.right[i];
                 int k = gameId - Games.LEARN, v = g.stars(i);
-                if (v > star[k][grade[i]]) host.put("star" + k + "_" + grade[i], star[k][grade[i]] = v);
+                int w = g.grade[i];
+                if (v > star[k][w]) host.put("star" + k + "_" + w, star[k][w] = v);
             }
         }
         progress.finished(gameId, won, humans, game.t, newRecord, deeds);

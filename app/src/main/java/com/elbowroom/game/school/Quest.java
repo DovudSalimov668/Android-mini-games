@@ -103,6 +103,30 @@ abstract class Quest extends Lesson {
         tick(c, x, y, h * 0.27f);
     }
 
+    /** Lays words out in centred lines; x, y are the middles, w the widths. Returns the number of lines. */
+    static int flow(String[] s, float size, float gap, float max, float top, float step, float[] x, float[] y, float[] w) {
+        int from = 0, lines = 0;
+        float all = 0;
+        for (int k = 0; k <= s.length; k++) {
+            float d = k < s.length ? width(s[k], size) : 0;
+            if (k == s.length || k > from && all + gap + d > max) {
+                float l = MX - all / 2;
+                for (int q = from; q < k; q++) {
+                    x[q] = l + w[q] / 2;
+                    y[q] = top + lines * step;
+                    l += w[q] + gap;
+                }
+                lines++;
+                from = k;
+                all = 0;
+            }
+            if (k == s.length) break;
+            w[k] = d;
+            all += (k > from ? gap : 0) + d;
+        }
+        return lines;
+    }
+
     /** Russian plural: 1 дом, 2 дома, 5 домов. */
     static String many(int n, String one, String few, String many) {
         int a = n % 10, b = n % 100;

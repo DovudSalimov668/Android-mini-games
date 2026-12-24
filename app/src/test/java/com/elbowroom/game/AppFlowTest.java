@@ -235,12 +235,26 @@ public class AppFlowTest {
         tap(1045, 634);
         assertEquals(Shell.SCHOOL, shell.screen);
         frames(60);
-        tap(720 - 495 + 30 + 100, 156);
+        tap(247, 148);
         assertEquals(1, shell.grade[0]);
-        tap(530, 46);
+        tap(424, 46);
         assertEquals(1, shell.screens.school.page);
         frames(60);
-        tap(188, 300);
+        // the list can be pulled up and down
+        touch(MotionEvent.ACTION_DOWN, 1, 0, new float[][]{{600, 900}});
+        for (int k = 1; k < 12; k++) {
+            touch(MotionEvent.ACTION_MOVE, 1, 0, new float[][]{{600, 900 - k * 40}});
+            frames(1);
+        }
+        touch(MotionEvent.ACTION_UP, 1, 0, new float[][]{{600, 460}});
+        frames(5);
+        assertTrue("scrolled", shell.screens.school.scroll > 100);
+        assertEquals("pulling does not start a game", Shell.SCHOOL, shell.screen);
+        shell.screens.school.scroll = 0;
+        tap(424 + 213, 46);
+        tap(424, 46);
+        frames(60);
+        tap(154, 280);
         assertEquals(Shell.INTRO, shell.screen);
         assertEquals(Games.RUSSIAN, shell.gameId);
         frames(40);
@@ -253,6 +267,20 @@ public class AppFlowTest {
         assertTrue("somebody has answered by now", g.right[0] + g.wrong[0] + g.right[1] + g.wrong[1] > 0);
         app.get().onBackPressed();
         assertTrue(shell.paused);
+        // five games in a row on the page for the third grade
+        shell.go(Shell.SCHOOL);
+        frames(60);
+        tap(424 + 213, 46);
+        assertEquals(2, shell.screens.school.page);
+        frames(60);
+        tap(1281, 142);
+        assertEquals(Shell.INTRO, shell.screen);
+        assertTrue(shell.party && shell.third);
+        assertEquals(5, shell.list.length);
+        frames(40);
+        tap(120, 640);
+        assertEquals(Shell.PLAY, shell.screen);
+        assertEquals(2, ((Lesson) shell.game).grade[0]);
         app.pause().stop().destroy();
     }
 
@@ -324,7 +352,12 @@ public class AppFlowTest {
         assertEquals(Shell.ARENA, shell.screen);
         frames(40);
         for (int id = Games.COUNT; id < Games.ALL; id++) assertNotNull("posters are in the app", app.get().preview(id));
-        for (int id = Games.LEARN; id < Games.END; id++) assertNotNull("pictures of the school are in the app", app.get().preview(id));
+        for (int id = Games.LEARN; id < Games.END; id++) {
+            Tr.ru = !Tr.ru;
+            assertNotNull("pictures of the school are in the app", app.get().preview(id));
+            Tr.ru = !Tr.ru;
+            assertNotNull(app.get().preview(id));
+        }
         // the third poster on the shelf, then START
         tap(533, 557);
         frames(10);

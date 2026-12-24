@@ -125,7 +125,7 @@ public class RussianTest {
 
     @Test
     public void everyChoiceIsTranslated() {
-        List<String[]> all = new ArrayList<>(Arrays.asList(Guns.NAME, Look.ANIMAL_NAME, Look.HAT_NAME, Look.EXTRA_NAME, Look.EYES_NAME, Look.FUR_NAME, Look.WEAR_NAME, Progress.STAT, Progress.TASK, Games.LEVEL_IS, Games.STAGE_IS));
+        List<String[]> all = new ArrayList<>(Arrays.asList(Guns.NAME, Look.ANIMAL_NAME, Look.HAT_NAME, Look.EXTRA_NAME, Look.EYES_NAME, Look.FUR_NAME, Look.WEAR_NAME, Games.TOPIC, Progress.STAT, Progress.TASK, Games.LEVEL_IS, Games.STAGE_IS));
         all.addAll(Arrays.asList(Games.LEVEL));
         all.addAll(Arrays.asList(Games.STAGE));
         for (Object[] t : Progress.TROPHY) all.add(new String[]{(String) t[0], (String) t[1]});
@@ -145,7 +145,7 @@ public class RussianTest {
                 s.screens.part = k % 7;
                 s.screens.arena.door = k / 5 % (Games.ALL - Games.COUNT);
                 s.screens.trophies.tab = k / 5 % 3;
-                s.screens.school.page = k / 5 % 2;
+                s.screens.school.page = k / 5 % 3;
                 if (k % 5 == 0) s.draw(c);
             }
         }

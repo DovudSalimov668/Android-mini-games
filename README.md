@@ -1,6 +1,6 @@
 # Elbow Room
 
-**64 party games, 11 big ones, and 15 for learning maths and Russian. One phone. Up to four players. In English and Russian.**
+**64 party games, 11 big ones, and 36 for learning maths and Russian. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -11,8 +11,8 @@ works alone.
 - **11 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter, a space shooter,
   a dungeon adventure, a digging game, football, 3D dogfights and a tower defence. Each has several maps and modes: 144 combinations in all.
 - **64 party games**, most of them under a minute long.
-- **A School with 15 learning games**: 7 for maths, 8 for Russian spelling and grammar. Everybody has a grade of their own, 1 to 4, so a child and
-  a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
+- **A School with 36 learning games**: 17 for maths, 19 for Russian spelling and grammar, and a page of its own for the third grade. Everybody has a
+  grade of their own, 1 to 4, so a child and a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
 - **English and Russian.** The app follows the phone's language, or you choose in the settings.
 - **24 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon, lion, koala,
@@ -35,12 +35,12 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 5 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 6 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
 - **Big games**: choose a game, a map or difficulty, a mode, people and robots, and start. Every combination keeps its own record.
-- **School**: choose maths or Russian, set everybody's grade, and tap a game. Up to three stars for many right answers and few mistakes, for every
+- **School**: choose maths, Russian or grade 3, set everybody's grade, and tap a game. "5 games in a row" makes a little tournament out of a page. Up to three stars for many right answers and few mistakes, for every
   game and grade. Words that went wrong come back a little later. Learning games can also be mixed into a party.
 - **Coins and trophies**: tap the badge in the corner of the menu for the tasks of the day, trophies and numbers. Tap something with a price
   in the wardrobe to try it on; buying is a second tap.
@@ -93,7 +93,7 @@ picture is turned towards their seat. Robots fill the empty places.
 
 The words were checked for spelling, stress, gender and part of speech against dictionaries; a test works out every kind of sum again.
 
-| Maths | По-русски | Grade 1 to grade 4 |
+| Maths | По-русски | What it practises, grade 1 to 4 |
 | --- | --- | --- |
 | **Rocket Sums** | Ракета-считалка | Plus and minus up to 20, then up to 100 and small tables, then the times table and division, then everything together |
 | **Fish Friends** | Рыбки-друзья | Pairs that make 10, then 20 and 100, then any number, then factors |
@@ -102,6 +102,16 @@ The words were checked for spelling, stress, gender and part of speech against d
 | **Mole Table** | Кроты с ответами | Quick sums and the times table |
 | **Clockmaker** | Часовщик | Turn the hands: full hours, quarters, five minutes, then "in 40 minutes" |
 | **Number Train** | Числовой поезд | Continue the row: steps, tables, doubling, squares |
+| **Garden Plot** | Огород | Draw a plot of the right area or perimeter with the finger |
+| **Fair Donuts** | Пончики поровну | Sharing and division with a remainder |
+| **Pizza Parts** | Доли пиццы | Fractions: a half, a third, three quarters of the slices |
+| **First Step** | Что сначала? | Order of operations, with brackets |
+| **Column Sums** | Столбик | Written addition, subtraction and multiplication with carrying |
+| **Safe Cracker** | Сейф с иксом | Equations |
+| **Abacus** | Счёты | Hundreds, tens and ones; numbers in words |
+| **Story Sums** | Задачи | Word problems: choose the sum that fits the story |
+| **Mirror Picture** | Зеркало | Symmetry |
+| **Memory Pairs** | Пары | Sums and answers, times table, Roman numbers |
 
 | Russian | По-русски | What it practises |
 | --- | --- | --- |
@@ -113,6 +123,17 @@ The words were checked for spelling, stress, gender and part of speech against d
 | **Three Houses** | Он, она, оно | gender |
 | **Magic Signs** | Волшебный знак | ь, ъ or no sign |
 | **Glue or Scissors** | Клей или ножницы | prefixes and prepositions, не with verbs, adverbs |
+| **Word Bricks** | Кирпичики слова | prefix, root, suffix, ending |
+| **Case Lift** | Лифт падежей | the six cases |
+| **Ghost Letter** | Тихая буква | consonants that are not heard: солнце, лестница |
+| **Twin Letters** | Буквы-близнецы | double consonants: касса, осенний |
+| **Word Threads** | Словесные нити | opposites, synonyms, sayings |
+| **Main Words** | Главные слова | subject and verb of a sentence |
+| **Time Gates** | Врата времени | past, present, future |
+| **Root Apples** | Яблоки с корнем | words with the same root |
+| **Proverb Puzzle** | Собери пословицу | proverbs and what they mean |
+| **Book Shelf** | Книжная полка | the alphabet |
+| **Capital Hunt** | Большая буква | names, cities, beginnings of sentences |
 
 ## The party games
 

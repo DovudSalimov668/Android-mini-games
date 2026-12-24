@@ -50,6 +50,7 @@ final class Screens {
     void dragged(float dx, float dy) {
         if (s.screen == Shell.ARENA) arena.drag(dx);
         if (s.screen == Shell.TROPHIES) trophies.drag(dy);
+        if (s.screen == Shell.SCHOOL) school.drag(dy);
         if (s.screen != Shell.GRID && s.screen != Shell.CREDITS) return;
         scroll -= dy;
         scrollV = scrollV * 0.6f - dy * 60 * 0.4f;
@@ -62,6 +63,7 @@ final class Screens {
         spin = Math.max(0, spin - dt * 2.4f);
         arena.step(dt);
         trophies.step(dt);
+        school.step(dt);
         gooseX += dt * 62;
         if (gooseX > s.W + 1400) gooseX = -200;
         if (s.screen == Shell.GRID || s.screen == Shell.CREDITS) {
@@ -337,9 +339,11 @@ final class Screens {
     /** One big panel of a learning game, with somebody in the middle of it. */
     static Bitmap lessonPicture(int id, float scale) {
         Lesson g = (Lesson) Games.make(id);
+        // The newer games show what the third grade does.
+        if (id >= 90) for (int i = 0; i < 4; i++) g.grade[i] = 2;
         // This wide, the panel of a single player is exactly 1440 x 720.
         g.setup(2, new boolean[]{true, false, false, false}, 1440 / 0.68f, 720, 0.9f, 21 + id, true, false);
-        for (int k = 0; k < 60 * 40 && g.overT < 0 && (g.t < 7 || g.card[0] > 0 || g.yay[0] > -0.9f); k++) {
+        for (int k = 0; k < 60 * 40 && g.overT < 0 && (g.t < 5 || g.card[0] > 0 || !g.pretty(0)); k++) {
             if (g.card[0] <= 0) g.bot(0, Shell.STEP);
             g.step(Shell.STEP);
         }
@@ -719,7 +723,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 5.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 6.0", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;
@@ -1119,9 +1123,8 @@ final class Screens {
                 return;
             }
             if (s.lesson()) {
-                int from = s.gameId < Games.RUSSIAN ? Games.LEARN : Games.RUSSIAN, to = s.gameId < Games.RUSSIAN ? Games.RUSSIAN : Games.END;
                 if (ui.button(c, "AGAIN", Ui.AGAIN, x0 - bw - 22, 666, bw, 70, Ui.MINT)) s.startSingle(s.gameId);
-                else if (ui.button(c, "NEXT GAME", Ui.PLAY, x0, 666, bw, 70, Ui.AMBER)) s.startSingle(s.gameId + 1 < to ? s.gameId + 1 : from);
+                else if (ui.button(c, "NEXT GAME", Ui.PLAY, x0, 666, bw, 70, Ui.AMBER)) s.startSingle(s.nextLesson());
                 else if (ui.button(c, "SCHOOL", Ui.PENCIL, x0 + bw + 22, 666, bw, 70, 0xFF2FB8A0)) s.go(Shell.SCHOOL);
                 return;
             }

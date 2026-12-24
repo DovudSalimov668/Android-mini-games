@@ -95,6 +95,16 @@ public class GardenPlot extends Quest {
     }
 
     @Override
+    protected int goal() {
+        return 8;
+    }
+
+    @Override
+    protected boolean pretty(int i) {
+        return joy[i] > 0.3f && joy[i] < 0.7f && wide(i) * high(i) > 8;
+    }
+
+    @Override
     protected void backdrop(Canvas c, int i) {
         gbox(c, -500, -400, 1100, 800, 0, 0xFFA8E07A, 0xFF6FB852);
         obox(c, GX - 8, GY - 8, GX + CO * S + 8, GY + RO * S + 8, 8, 0xFFB08050);

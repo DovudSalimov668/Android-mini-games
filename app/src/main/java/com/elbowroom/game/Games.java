@@ -9,8 +9,28 @@ public final class Games {
 
     /** Party games come first, the full-size games after them. */
     public static final int COUNT = 64, ALL = 75;
-    /** The learning games: maths from LEARN on, Russian from RUSSIAN on. */
-    public static final int LEARN = 75, RUSSIAN = 82, END = 90;
+    /** The learning games start at LEARN. RUSSIAN is the first one about Russian; see {@link #russian}. */
+    public static final int LEARN = 75, RUSSIAN = 82, END = 111;
+    /** What each learning game is about. */
+    public static final String[] TOPIC = {
+            "plus, minus, times", "number pairs", "bigger, smaller, equal", "money and change", "times table", "telling the time", "number rows",
+            "жи-ши, ча-ща, чу-щу", "weak vowels and endings", "stress", "spelling words", "parts of speech", "gender of nouns", "ь and ъ", "together or apart",
+            "area and perimeter", "division with a rest", "fractions", "order of operations", "written sums", "equations", "hundreds, tens, ones", "word problems", "symmetry", "times table, Roman numbers",
+            "root, prefix, suffix, ending", "cases", "silent consonants", "double consonants", "opposites and synonyms", "subject and verb", "tenses of verbs", "words with the same root", "proverbs", "alphabet", "capital letters"};
+    private static final int[][] PAGE = {
+            {75, 76, 77, 78, 79, 80, 81, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99},
+            {82, 83, 84, 85, 86, 87, 88, 89, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110},
+            {90, 91, 92, 93, 94, 95, 97, 96, 98, 99, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 88, 84, 109}};
+
+    /** The learning games on a page of the School: 0 maths, 1 Russian, 2 the third grade. */
+    static int[] page(int k) {
+        return PAGE[k];
+    }
+
+    /** A learning game about Russian. */
+    static boolean russian(int id) {
+        return id >= RUSSIAN && id < 90 || id >= 100;
+    }
 
     public static final String[] NAME = {
             "Bumper Blobs",
@@ -86,6 +106,8 @@ public final class Games {
             "Depths", "Deep Dig", "Goal Storm", "Sky Aces", "Tower Siege",
             "Rocket Sums", "Fish Friends", "Hungry Crocodile", "Goose Shop", "Mole Table", "Clockmaker", "Number Train",
             "Letter Road", "Word Bridge", "Stress Drums", "Letter Soup", "Word Balloons", "Three Houses", "Magic Signs", "Glue or Scissors",
+            "Garden Plot", "Fair Donuts", "Pizza Parts", "First Step", "Column Sums", "Safe Cracker", "Abacus", "Story Sums", "Mirror Picture", "Memory Pairs",
+            "Word Bricks", "Case Lift", "Ghost Letter", "Twin Letters", "Word Threads", "Main Words", "Time Gates", "Root Apples", "Proverb Puzzle", "Book Shelf", "Capital Hunt",
     };
 
     /** One sentence that is enough to start playing. */
@@ -180,13 +202,35 @@ public final class Games {
             "Russian grammar. Drag every word to its house: he, she or it.",
             "Russian spelling. Soft sign, hard sign, or none? Tap a bottle.",
             "Russian spelling. Glue it into one word, or cut it in two?",
+            "Drag a plot of the right area or perimeter on the field.",
+            "Share the donuts: how many for everybody, and how many are left over?",
+            "Tap as many slices as the fraction says, then the green button.",
+            "Tap the signs in the order in which the sum is worked out.",
+            "Written sums: type the digits from right to left.",
+            "Find x, type it in and open the safe.",
+            "Push up the beads: hundreds, tens and ones.",
+            "Read the story and choose the sum that fits.",
+            "Tap the cells that finish the mirror picture.",
+            "Turn over two cards: a sum and its answer belong together.",
+            "Russian words. Tap the prefix, the root, the suffix or the ending.",
+            "Russian grammar. Which case is the red word in? Tap the floor.",
+            "Russian spelling. Is there a letter that one cannot hear?",
+            "Russian spelling. Is the letter written once or twice?",
+            "Russian words. Join the pairs: opposites, words alike, sayings.",
+            "Russian grammar. Tap the subject, then the verb of the sentence.",
+            "Russian grammar. Past, present or future? Tap the gate.",
+            "Russian words. Move the basket and catch words with the same root.",
+            "Put the words of a Russian proverb in the right order.",
+            "Put the books on the shelf in the order of the Russian alphabet.",
+            "Russian spelling. Tap all words that need a capital letter.",
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
     public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
             0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1,
             4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -200,6 +244,8 @@ public final class Games {
             Sfx.CRYPT, Sfx.MINE_CART, Sfx.STADIUM, Sfx.SKY, Sfx.SIEGE,
             Sfx.STARS, Sfx.SURF, Sfx.SAMBA, Sfx.GOOSE, Sfx.MINE_CART, Sfx.LOUNGE, Sfx.WESTERN,
             Sfx.THEME, Sfx.SNOWDAY, Sfx.DISCO, Sfx.CANCAN, Sfx.SKY, Sfx.LOUNGE, Sfx.GHOST, Sfx.TURKISH,
+            Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.ARCADE, Sfx.LOUNGE, Sfx.MOUNTAIN, Sfx.GOOSE, Sfx.THEME, Sfx.SNOWDAY, Sfx.TURKISH,
+            Sfx.ARCADE, Sfx.LOUNGE, Sfx.GHOST, Sfx.DISCO, Sfx.SNOWDAY, Sfx.THEME, Sfx.STARS, Sfx.MINE_CART, Sfx.KOROBEINIKI, Sfx.LOUNGE, Sfx.GOOSE,
     };
 
     /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */
@@ -324,6 +370,27 @@ public final class Games {
             case 87: return new ThreeHouses();
             case 88: return new MagicSign();
             case 89: return new GlueScissors();
+            case 90: return new GardenPlot();
+            case 91: return new FairDonuts();
+            case 92: return new PizzaParts();
+            case 93: return new FirstStep();
+            case 94: return new ColumnSum();
+            case 95: return new SafeCracker();
+            case 96: return new Abacus();
+            case 97: return new WordTasks();
+            case 98: return new MirrorGrid();
+            case 99: return new MemoryPairs();
+            case 100: return new WordLego();
+            case 101: return new CaseLift();
+            case 102: return new GhostLetter();
+            case 103: return new TwinLetters();
+            case 104: return new WordThreads();
+            case 105: return new SentenceLines();
+            case 106: return new TimeGates();
+            case 107: return new RootApples();
+            case 108: return new ProverbPuzzle();
+            case 109: return new BookShelf();
+            case 110: return new CapitalHunt();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

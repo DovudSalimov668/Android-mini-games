@@ -90,6 +90,11 @@ public class FirstStep extends Quest {
         return MX - all / 2 + x;
     }
 
+    /** Would a tap at x hit the sign at place k? */
+    boolean near(int i, float x, int k) {
+        return Math.abs(x - at(i, k)) < 6;
+    }
+
     @Override
     void touch(int i, float x, float y) {
         int k = -1;
@@ -133,6 +138,11 @@ public class FirstStep extends Quest {
     @Override
     void life(float dt) {
         for (int i = 0; i < n; i++) pop0[i] = Math.max(0, pop0[i] - dt * 3);
+    }
+
+    @Override
+    protected int goal() {
+        return 9;
     }
 
     @Override

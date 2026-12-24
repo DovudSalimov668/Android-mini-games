@@ -27,7 +27,7 @@ public class FairDonuts extends Quest {
             q = l == 0 ? 1 + ri(4) : l == 1 ? 2 + ri(6) : 3 + ri(10);
             r = l == 0 && right[i] < 5 ? 0 : ri(by[i]);
             all[i] = q * by[i] + r;
-        } while (all[i] * 100 + by[i] == was || all[i] > (l == 2 ? 99 : 48));
+        } while (all[i] * 100 + by[i] == was || all[i] < 4 || all[i] > (l == 2 ? 99 : 48));
         dial[i][0] = dial[i][1] = 0;
     }
 
@@ -43,7 +43,7 @@ public class FairDonuts extends Quest {
             return;
         }
         for (int k = 0; k < 2; k++) if (Math.abs(x - dx(k)) < 58) {
-            dial[i][k] = (int) clamp(dial[i][k] + (y < 262 ? 1 : -1), 0, 99);
+            dial[i][k] = (int) clamp(dial[i][k] + (y < 272 ? 1 : -1), 0, 99);
             snd(Sfx.TICK);
         }
     }
@@ -67,6 +67,11 @@ public class FairDonuts extends Quest {
         }
         if (!knows(i)) dial[i][1]++;
         check(i);
+    }
+
+    @Override
+    protected int goal() {
+        return 7;
     }
 
     @Override
@@ -109,15 +114,15 @@ public class FairDonuts extends Quest {
         String[] name = {"FOR EVERYBODY", "LEFT OVER"};
         for (int k = 0; k < 2; k++) {
             float x = dx(k);
-            obox(c, x - 50, 208, x + 50, 324, 14, k == 0 ? 0xFF6F8FE8 : 0xFFE87F9A);
-            text(c, name[k], x, 205, fit(name[k], 14, 112), 0xFF5A2A1A);
-            poly(c, WHITE, x - 14, 232, x + 14, 232, x, 218);
-            poly(c, WHITE, x - 14, 302, x + 14, 302, x, 316);
-            box(c, x - 36, 240, x + 36, 294, 9, 0xFFFFFBF0);
-            text(c, String.valueOf(dial[i][k]), x, 268, 42, 0xFF3A2A5E);
+            obox(c, x - 50, 218, x + 50, 326, 14, k == 0 ? 0xFF6F8FE8 : 0xFFE87F9A);
+            text(c, name[k], x, 206, fit(name[k], 15, 112), 0xFF5A2A1A);
+            poly(c, WHITE, x - 13, 238, x + 13, 238, x, 226);
+            poly(c, WHITE, x - 13, 306, x + 13, 306, x, 318);
+            box(c, x - 36, 244, x + 36, 300, 9, 0xFFFFFBF0);
+            text(c, String.valueOf(dial[i][k]), x, 272, 42, 0xFF3A2A5E);
         }
-        text(c, Tr.f("# donuts", all[i]), 206, 240, fit(Tr.f("# donuts", all[i]), 26, 150), WHITE);
-        text(c, Tr.f("# plates", by[i]), 206, 276, fit(Tr.f("# plates", by[i]), 26, 150), WHITE);
-        okay(c, 546, 266, 80, 90);
+        text(c, Tr.f("# donuts", all[i]), 194, 244, fit(Tr.f("# donuts", all[i]), 25, 134), WHITE);
+        text(c, Tr.f("# plates", by[i]), 194, 280, fit(Tr.f("# plates", by[i]), 25, 134), WHITE);
+        okay(c, 546, 270, 80, 90);
     }
 }

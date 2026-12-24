@@ -72,6 +72,16 @@ public class PizzaParts extends Quest {
     }
 
     @Override
+    protected int goal() {
+        return 8;
+    }
+
+    @Override
+    protected boolean pretty(int i) {
+        return open(i) && count(i) > 1;
+    }
+
+    @Override
     protected void backdrop(Canvas c, int i) {
         for (int r = -8; r < 14; r++) for (int k = -9; k < 20; k++) if ((r + k) % 2 == 0) rect(c, k * 44, r * 44, k * 44 + 44, r * 44 + 44, 0x44E8604A);
         circ(c, X, Y + 6, R0 + 20, 0x33301008);
@@ -93,10 +103,10 @@ public class PizzaParts extends Quest {
         }
         sign(c, 498, 104, 170, 168);
         text(c, "TAKE", 498, 44, 22, 0xFF8A6AA8);
-        text(c, String.valueOf(top[i]), 498, 84, 52, 0xFFE8344F);
-        line(c, 470, 112, 526, 112, 6, 0xFF3A2A5E);
-        text(c, String.valueOf(low[i]), 498, 142, 52, 0xFF3A2A5E);
-        text(c, Tr.f("slices: #", cuts[i]), 498, 178, 16, 0xFF8A6AA8);
+        text(c, String.valueOf(top[i]), 498, 82, 48, 0xFFE8344F);
+        line(c, 470, 110, 526, 110, 6, 0xFF3A2A5E);
+        text(c, String.valueOf(low[i]), 498, 138, 48, 0xFF3A2A5E);
+        text(c, Tr.f("slices: #", cuts[i]), 498, 172, 15, 0xFF8A6AA8);
         text(c, String.valueOf(count(i)), 440, 256, 44, 0xFFB0402E);
         okay(c, 532, 262, 100, 84);
     }

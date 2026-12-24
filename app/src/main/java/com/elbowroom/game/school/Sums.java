@@ -9,6 +9,35 @@ final class Sums {
     String text;
     int value;
 
+    /** The value of an expression with brackets, or -1 when it does not come out even. */
+    static int work(String s) {
+        s = s.replace(" ", "");
+        while (s.indexOf('(') >= 0) {
+            int b = s.indexOf(')'), a = s.lastIndexOf('(', b), v = work(s.substring(a + 1, b));
+            if (v < 0) return -1;
+            s = s.substring(0, a) + v + s.substring(b + 1);
+        }
+        int sum = 0, sign = 1, k = 0;
+        while (k < s.length()) {
+            int part = 0;
+            char op = '*';
+            while (true) {
+                int from = k;
+                while (k < s.length() && Character.isDigit(s.charAt(k))) k++;
+                int v = Integer.parseInt(s.substring(from, k));
+                if (from > 0 && op == '/') {
+                    if (v == 0 || part % v != 0) return -1;
+                    part /= v;
+                } else part = op == '*' && part == 0 && (from == 0 || "+−".indexOf(s.charAt(from - 1)) >= 0) ? v : part * v;
+                if (k >= s.length() || "+−".indexOf(s.charAt(k)) >= 0) break;
+                op = ":÷".indexOf(s.charAt(k++)) >= 0 ? '/' : '*';
+            }
+            sum += sign * part;
+            if (k < s.length()) sign = s.charAt(k++) == '+' ? 1 : -1;
+        }
+        return sum;
+    }
+
     static String times() {
         return Tr.ru ? " · " : " × ";
     }

@@ -79,7 +79,8 @@ public final class MainActivity extends Activity implements Shell.Host {
     @Override
     public Bitmap preview(int id) {
         try {
-            InputStream in = getAssets().open("thumb/" + id + ".webp");
+            // The pictures of the School have words in them.
+            InputStream in = getAssets().open((Tr.ru && id >= Games.LEARN ? "thumb/ru/" : "thumb/") + id + ".webp");
             try {
                 BitmapFactory.Options o = new BitmapFactory.Options();
                 o.inPreferredConfig = Bitmap.Config.RGB_565;

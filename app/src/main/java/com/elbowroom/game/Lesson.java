@@ -79,6 +79,11 @@ public abstract class Lesson extends PadGame {
         bad(i, answer, why, -1);
     }
 
+    /** Is this a good moment for the preview picture? */
+    protected boolean pretty(int i) {
+        return yay[i] < -0.9f;
+    }
+
     /** Right answers that are worth three stars. */
     protected int goal() {
         return 12;
