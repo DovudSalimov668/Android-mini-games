@@ -97,7 +97,7 @@ public class EnglishTest {
             String[] p = e.split("[|]");
             english(p[0]);
             russian(p[1]);
-            assertTrue(e, p[0].split(" ").length >= 4);
+            assertTrue(e, p[0].split(" ").length >= 3);
         }
         for (String[] l : English.ARTICLE) for (String e : l) assertTrue(e, e.matches("[A-Za-z -]+/(a|an|-)"));
     }

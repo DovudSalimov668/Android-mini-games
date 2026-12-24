@@ -185,6 +185,7 @@ public class RussianTest {
             if (round == 0) s.down(0, 400, 360);
             for (int k = 0; k < 60 * 400 && s.screen == Shell.PLAY; k++) {
                 s.frame(1 / 60f);
+                DiaryTest.tapCard(s);
                 if (k % 200 == 0) s.draw(c);
             }
             for (int k = 0; k < 90; k++) s.frame(1 / 60f);

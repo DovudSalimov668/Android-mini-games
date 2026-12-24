@@ -26,8 +26,9 @@ public abstract class Lesson extends PadGame {
     private final int[] mark = new int[4];
     /** Seconds since the card was opened. */
     private final float[] shown = new float[4];
-    /** No rush: cards stay longer, and with one person at the table the clock waits while they read. */
+    /** No rush: the shell gives more time. */
     public boolean calm;
+    /** One person is reading a card: the clock and the robots wait. */
     private boolean still;
 
     /** One mistake, to be looked at after the game. */
@@ -94,7 +95,7 @@ public abstract class Lesson extends PadGame {
         head[i] = answer;
         rule[i] = why;
         mark[i] = accent;
-        card[i] = cardFor[i] = (2.6f + why.length() * 0.022f) * (calm ? 1.7f : 1);
+        card[i] = cardFor[i] = (2.6f + why.length() * 0.022f) ;
         shown[i] = 0;
         boolean seen = slips.get(i).size() >= 40;
         for (Slip e : slips.get(i)) seen |= e.answer.equals(answer) && e.why.equals(why);
@@ -164,12 +165,13 @@ public abstract class Lesson extends PadGame {
     protected final void update(float dt) {
         int people = 0;
         for (int i = 0; i < n; i++) if (human[i]) people++;
-        still = calm && people == 1 && card[0] > 0.02f;
+        still = people == 1 && human[0] && card[0] > 0.02f;
         for (int i = 0; i < n; i++) {
             yay[i] -= dt;
             ouch[i] -= dt;
             shown[i] += dt;
-            if (!still) card[i] -= dt;
+            // a person closes the card with a tap; robots read by the clock
+            if (!still && (!human[i] || card[i] <= 0.02f)) card[i] -= dt;
         }
         if (still) t -= dt;
         else tick(dt);
@@ -190,7 +192,7 @@ public abstract class Lesson extends PadGame {
         gbox(c, L + 6, y - 122, R - 6, y - 40, 20, 0xFFFFE9A8, 0xFFFFD97A);
         spell(c, head[i], MX, y - 80, 50, R - L - 50, 0xFF3A2A5E, 0xFFE8344F, mark[i], null);
         para(c, rule[i], MX, y - 12, 23, R - L - 56, 0xFF4A3F68);
-        if (still && i == 0) text(c, "tap to go on", MX, y + 105, 18, 0xFFB07A2E);
+        if (human[i]) text(c, "tap to go on", MX, y + 105, 18, 0xFFB07A2E);
         else box(c, L + 40, y + 104, L + 40 + (R - L - 80) * clamp(card[i] / cardFor[i], 0, 1), y + 110, 3, 0xFFFFB02E);
     }
 

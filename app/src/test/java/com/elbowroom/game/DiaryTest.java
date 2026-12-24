@@ -28,8 +28,18 @@ public class DiaryTest {
         for (int k = 0; k < seconds * 60; k++) s.frame(1 / 60f);
     }
 
+    /** Cards wait for a tap. */
+    static void tapCard(Shell s) {
+        if (!(s.game instanceof Lesson) || s.screen != Shell.PLAY || ((Lesson) s.game).card[0] <= 0.02f) return;
+        s.down(0, 60, 600);
+        s.up(0, 60, 600);
+    }
+
     private static void finish(Shell s) {
-        for (int k = 0; k < 60 * 400 && s.screen == Shell.PLAY; k++) s.frame(1 / 60f);
+        for (int k = 0; k < 60 * 400 && s.screen == Shell.PLAY; k++) {
+            s.frame(1 / 60f);
+            tapCard(s);
+        }
         assertEquals(Shell.RESULT, s.screen);
     }
 
@@ -101,6 +111,27 @@ public class DiaryTest {
         s.up(0, 400, 360);
         run(s, 2);
         assertTrue(g.t > t + 1);
+    }
+
+    @Test
+    public void theCardStaysUntilItsOwnerTaps() {
+        Shell s = shell(FakeHost.with(2, 1));
+        s.startSingle(82);
+        s.play();
+        run(s, 4);
+        Lesson g = (Lesson) s.game;
+        g.bad(0, "жираф", "ЖИ и ШИ пиши с И.");
+        g.bad(1, "шило", "ЖИ и ШИ пиши с И.");
+        g.bad(2, "шина", "ЖИ и ШИ пиши с И.");
+        float t = g.t;
+        run(s, 20);
+        assertTrue("the others play on", g.t > t + 19);
+        assertTrue(g.card[0] > 1 && g.card[1] > 1);
+        assertTrue("robots go on by themselves", g.right[2] + g.wrong[2] > 1);
+        s.down(0, 400, 600);
+        s.up(0, 400, 600);
+        run(s, 0.1f);
+        assertTrue(g.card[0] <= 0 && g.card[1] > 1);
     }
 
     @Test
