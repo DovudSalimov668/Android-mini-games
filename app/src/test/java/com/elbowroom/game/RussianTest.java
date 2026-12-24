@@ -46,7 +46,8 @@ public class RussianTest {
     private static void nothingMissing(String where) {
         TreeSet<String> left = new TreeSet<>();
         // Signs such as x2 and formats with numbers only are the same in both languages.
-        for (String s : Tr.missing) if (!s.matches("(x[0-9]+|[^A-Za-z]|#)*|[ELBOWRM ]")) left.add(s);
+        // So are equations with x and Roman numbers.
+        for (String s : Tr.missing) if (!s.matches("(x[0-9]+|[^A-Za-z]|#)*|[ELBOWRM ]") && !s.matches("[0-9x +−·:()=?]+|[IVXLC]+")) left.add(s);
         assertTrue(where + " still speaks English: " + left, left.isEmpty());
     }
 

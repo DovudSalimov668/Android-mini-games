@@ -23,7 +23,7 @@ works alone.
 - **27 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 18 MB, no libraries, no ads, no internet permission.
+- **Offline**: 19 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
