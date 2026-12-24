@@ -28,7 +28,7 @@ export class Pose{
     const acc=t.acc||[0,0,0];for(const[u,fa,ha,i,A,Vv]of[[B.UAL,B.FAL,B.HAL,0,'armL','vL'],[B.UAR,B.FAR,B.HAR,1,'armR','vR']]){const S=R(cq,cp,B.CHEST,u),l1=this.L.ua[i],l2=this.L.fa[i],sg=i?-1:1;
       // where the hand would like to be, seen from the shoulder, in his own frame
       let h=qrot(cq,sub(r[ha],r[u]));const own=(x,y,z)=>add(add(mul(cross(up,f),x),mul(up,y)),mul(f,z));
-      h=add(h,own(s.lean*(i?.05:.10)-.03*s.air,.05*Math.sin(T*1.7+i*2)*.4+s.air*(i?.20:.17)*(1-s.grab)-s.tuck*.16+Math.abs(s.lean)*(i?.13:.05)-s.crouch*.03,sg*(.05*s.air-.12*s.tuck-.03*s.brake)));
+      h=add(mul(h,.84),own(-.05+s.lean*(i?.05:.10)-.03*s.air,-.075+.05*Math.sin(T*1.7+i*2)*.4+s.air*(i?.19:.16)*(1-s.grab)-s.tuck*.10+Math.abs(s.lean)*(i?.08:.02)-s.crouch*.03,sg*(.05*s.air-.12*s.tuck-.03*s.brake)));
       const o=s[A],v=s[Vv];for(let q=0;q<3;q++){v[q]+=((-acc[q]*.014)-o[q])*95*dt-v[q]*9*dt;o[q]=clamp(o[q]+v[q]*dt,-.22,.22)}h=add(h,o);
       let H=add(S,h);if(s.grab>.01){const g=i===(t.hand||0)?add(bp,qrot(bq,t.spot||[-.135,.03,.02])):add(S,own(.10,.38,sg*.30));H=add(mul(H,1-s.grab),mul(g,s.grab))}
       const pole=add(add(mul(up,-.62),mul(cross(up,f),.45)),mul(f,sg*.25)),E=this.bend(S,H,l1,l2,pole);let D=sub(H,E);D=mul(nrm(D),l2);const W=add(E,D),q1=qmul(qarc(qrot(cq,nrm(sub(r[fa],r[u]))),nrm(sub(E,S))),cq),q2=qmul(qarc(qrot(q1,nrm(sub(r[ha],r[fa]))),nrm(D)),q1);this.set(u,q1,S);this.set(fa,q2,E);this.set(ha,q2,W)}

@@ -34,7 +34,7 @@ export class Game{
       // left to itself the board seeks the way it is going, and a little the way down
       if(sp>3&&!st){const a=Math.atan2(this.v[0],this.v[2])-this.th;this.th+=Math.atan2(Math.sin(a),Math.cos(a))*sat(1.8*dt)}
       let vf=dot(this.v,f),vs=dot(this.v,s);const grip=2.0+5.2*Math.abs(this.edge)+(brake?2:0),keep=Math.exp(-grip*dt),lost=Math.abs(vs)*(1-keep);vs*=keep;vf+=Math.sign(vf||1)*lost*.62;this.slip=ease(this.slip,Math.abs(vs)+(brake?sp*.55:0)+Math.abs(this.edge)*sp*.16,10,dt);
-      let ax=dot([0,-G,0],f),as=dot([0,-G,0],s);if(!this.run){ax=0;as=0;vf=0;vs=0}vf+=ax*dt;vs+=as*dt*.55;const drag=(.34+Math.abs(this.edge)*.35+(tuck?.0038:.0062)*(this.ski?.9:1)*sp*sp+(brake?(this.done?5.5:6.2)*sat(sp/2.5):0))*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),drag);
+      let ax=dot([0,-G,0],f),as=dot([0,-G,0],s);if(!this.run){ax=0;as=0;vf=0;vs=0}vf+=ax*dt;vs+=as*dt*.55;const drag=(.34+Math.abs(this.edge)*.35+(tuck?.0038:.0062)*(this.ski?.9:1)*(this.wax&&this.roam?.80:1)*sp*sp+(brake?(this.done?5.5:6.2)*sat(sp/2.5):0))*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),drag);
       this.v=add(mul(f,vf),mul(s,vs));
       if(I.jump&&!this.done){this.charge=Math.min(1,this.charge+dt*2.1)}else if(this.charge>0){const c=this.charge;this.charge=0;if(this.run){this.v=add(this.v,add(mul(n,1.3+2.7*c),[0,1.2+1.7*c,0]));this.lift(true);this.say('pop',{c})}}
       if(!this.air){const p=add(this.p,mul(this.v,dt)),y=W.h(p[0],p[2]);const m=W.n(p[0],p[2]);this.vy0=this.v[1];

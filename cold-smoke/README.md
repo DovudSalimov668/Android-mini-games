@@ -16,7 +16,7 @@ P or Esc pauses, R starts over, M mutes. There is code for a gamepad and for tou
 On the title screen you choose:
 
 - **Ride**: snowboard or skis.
-- **Mode**: normal, free roam, or can't fall, where every landing is a good one, stones give way and the mountain keeps you on the run.
+- **Mode**: normal, avalanche (a wall of snow hunts you down the whole run, C looks back), free roam, or can't fall, where every landing is a good one, stones give way and the mountain keeps you on the run.
   Its best results are kept apart from the normal ones.
 - **Sky**: clear, evening, night with northern lights, or snowfall.
 
@@ -25,6 +25,9 @@ On the title screen you choose:
 A small open world on the same mountain. A camp of log houses lies at the bottom, four huts stand higher up, and people live there.
 
 - Walk, run and jump; take a snowmobile and drive anywhere; strap in and ride from wherever you stand.
+- B puts on the snowboard, N the skis, anywhere outside.
+- The lodge can be entered: a fire, darts, soup, and a counter where money buys a tuned engine, race wax, a patrol scanner,
+  jackets, fireworks and a golden snowmobile.
 - Four jobs, marked by yellow light, pay money. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
 - Up the slope above the camp, by the blue light, a steel door leads into a bunker (blue dot on the map, or use the pause menu): break its code, repair the generator, watch the cameras, tune the
@@ -32,7 +35,7 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - Small things: sit by the fire, look through the telescope, switch the lights, knock on doors, talk, build and break snowmen,
   practise with snowballs, sleep until the sky has changed.
 
-W A S D moves and drives, the mouse looks round, Shift runs, E uses, B straps in, F or a click throws, H is the horn, R the radio.
+W A S D moves and drives, the mouse looks round, Shift runs, E uses, F or a click throws, H is the horn, R the radio, G a firework.
 
 ## How the picture is made
 
@@ -54,17 +57,23 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `world.js`, `things.js`, `tracks.js` | Heights and the line of the run, the stones, old tracks |
 | `rider.js`, `pose.js`, `pose-ski.js` | His cloth and gear, and how he holds himself on a board and on skis |
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
+| `avalanche.js` | The wall of snow |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and
 `aframe-enviropacks` (for the scans below).
+
+What cannot be seen is not drawn. Besides everything outside the view, the hills themselves cover ground, stones, houses and
+people (`horizon` in `draw.js`), and nobody out of sight moves his limbs. `test/hidden.js` draws eleven views with and without
+this and compares them: no pixel differs.
 
 ## Tests
 
 `test/ride.js` lets a pilot ride the run and takes pictures, or, with `clumsy`, somebody who leans on random keys, which is how
 the can't-fall mode is checked. `test/play.js` opens the real page and presses real keys.
 `test/roam.js` plays free
-roam: every job, a chase, an arrest, and everything in the bunker. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
+the body frame by frame, `test/cost.js` counts what a picture costs. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 
