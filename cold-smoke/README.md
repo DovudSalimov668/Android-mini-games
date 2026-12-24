@@ -27,7 +27,7 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - Walk, run and jump; take a snowmobile and drive anywhere; strap in and ride from wherever you stand.
 - Four jobs, marked by yellow light, pay money. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
-- Somewhere above the camp a steel door leads into a bunker: break its code, repair the generator, watch the cameras, tune the
+- Up the slope above the camp, by the blue light, a steel door leads into a bunker (blue dot on the map, or use the pause menu): break its code, repair the generator, watch the cameras, tune the
   radio, play the arcade machine.
 - Small things: sit by the fire, look through the telescope, switch the lights, knock on doors, talk, build and break snowmen,
   practise with snowballs, sleep until the sky has changed.
