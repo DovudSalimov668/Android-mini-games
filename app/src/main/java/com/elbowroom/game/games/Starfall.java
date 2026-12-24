@@ -52,12 +52,14 @@ public class Starfall extends BigGame {
     protected void init() {
         theme = -1;
         hard = new float[]{0.75f, 1, 1.3f}[level];
-        lives = 3 + n;
+        lives = stage == 2 ? 0 : 3 + n;
+        // Boss rush: straight to the chiefs, with better guns.
+        if (stage == 1) wave = 6;
         for (int i = 0; i < n; i++) {
             x[i] = 160 + i % 2 * 70;
             y[i] = H * (i + 1) / (n + 1);
             hp[i] = 3;
-            power[i] = 1;
+            power[i] = stage == 1 ? 3 : 1;
             bombs[i] = 2;
             safe[i] = 2.5f;
         }
@@ -174,6 +176,14 @@ public class Starfall extends BigGame {
     void nextWave() {
         wave++;
         int need = 6;
+        if (stage == 2 && wave > need) {
+            // Survival has no chiefs: the next sector simply begins.
+            depth++;
+            sector = depth % 5;
+            wave = 1;
+            banner = 2.4f;
+            for (int i = 0; i < n; i++) if (human[i]) deeds[Progress.SECTOR] = Math.max(deeds[Progress.SECTOR], depth + 1);
+        }
         if (wave > need) {
             if (!bossOut) {
                 bossOut = true;
@@ -279,6 +289,7 @@ public class Starfall extends BigGame {
         int e = ek[k];
         combo++;
         comboT = 2.4f;
+        if (i >= 0 && e != ROCK && e != MINE) deed(i, Progress.SHIPS, 1);
         if (i >= 0) pts[i] += WORTH[e] * (1 + Math.min(4, combo / 12));
         fx.burst(ex[k], ey[k], e == ROCK ? 0xFFB9A07A : 0xFFFFA22E, e == BOSS ? 70 : e == CARRIER ? 34 : 13, e == BOSS ? 900 : 400);
         fx.wave(ex[k], ey[k], SIZE[e] * 2.2f, HUE[sector]);
@@ -303,8 +314,12 @@ public class Starfall extends BigGame {
             for (int q = 0; q < 4; q++) gift(q == 0 ? 2 : q == 1 ? 3 : 1, ex[k] + rr(-90, 90), ey[k] + rr(-90, 90));
             depth++;
             sector = depth % 5;
-            wave = 0;
+            wave = stage == 1 ? 6 : 0;
             gap = 4.5f;
+            for (int q = 0; q < n; q++) {
+                deed(q, Progress.BOSSES, 1);
+                if (human[q]) deeds[Progress.SECTOR] = Math.max(deeds[Progress.SECTOR], depth + 1);
+            }
             banner = 3.6f;
             if (depth % 2 == 1) lives++;
             for (int i0 = 0; i0 < n; i0++) if (flying(i0)) hp[i0] = Math.min(4, hp[i0] + 1);

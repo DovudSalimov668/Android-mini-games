@@ -19,6 +19,7 @@ public class ZeroZone extends BigGame {
     final Look[] look = new Look[F];
     int left = F;
     float over = -1;
+    boolean won;
 
     /** Walls: left, top, right, bottom. */
     static final int WL = 90;
@@ -64,7 +65,7 @@ public class ZeroZone extends BigGame {
     protected void init() {
         for (int i = 0; i < F; i++) {
             look[i] = i < n ? Look.of[i] : Look.random(rnd, Look.HATS, Look.EXTRAS);
-            if (i >= n) look[i].color = (i * 3 + 2) % Look.PAINT.length;
+            if (i >= n) look[i].color = stage == 1 ? new int[]{2, 0, 1, 3}[squad(i)] : (i * 3 + 2) % Look.PAINT.length;
             foe[i] = killer[i] = -1;
             hp[i] = 100;
         }
@@ -88,7 +89,7 @@ public class ZeroZone extends BigGame {
         }
         float a0 = rr(0, 6.28f);
         for (int i = 0; i < F; i++) {
-            float g = a0 + i * 6.283f / F;
+            float g = a0 + (stage == 1 ? squad(i) * 1.5708f + i % 4 * 0.07f : i * 6.283f / F);
             x[i] = WS / 2 + cos(g) * 1330;
             y[i] = WS / 2 + sin(g) * 1330;
             aim[i] = g + 3.14f;
@@ -263,8 +264,28 @@ public class ZeroZone extends BigGame {
     }
 
     /** Can i see j? Bushes hide whoever stays quiet. */
+    boolean mates(int i, int j) {
+        return stage == 1 && squad(i) == squad(j);
+    }
+
+    /** Squads of four: people and the robots at the table are the first one. */
+    static int squad(int i) {
+        return i / 4;
+    }
+
+    static final int[] FLAG = {0xFF7CF29A, 0xFFFF6B5A, 0xFF5FB4FF, 0xFFFFD23F};
+
+    int squadsLeft() {
+        int q = 0;
+        for (int k = 0; k < 4; k++) for (int i = k * 4; i < k * 4 + 4; i++) if (!dead[i]) {
+            q++;
+            break;
+        }
+        return q;
+    }
+
     boolean visible(int i, int j) {
-        return bush[j] <= 0 || seen[j] > 0 || dist(x[i], y[i], x[j], y[j]) < 125;
+        return mates(i, j) || bush[j] <= 0 || seen[j] > 0 || dist(x[i], y[i], x[j], y[j]) < 125;
     }
 
     // ---------------------------------------------------------------- fight
@@ -365,7 +386,7 @@ public class ZeroZone extends BigGame {
     }
 
     void harm(int j, int who, float dmg) {
-        if (dead[j] || dash[j] > 0.05f && who >= 0 || overT >= 0) return;
+        if (dead[j] || dash[j] > 0.05f && who >= 0 || overT >= 0 || who >= 0 && who != j && mates(who, j)) return;
         boolean person = j < n && human[j];
         // The first seconds are friendly, robots are gentler with people.
         if (person && who >= n) dmg *= new float[]{0.42f, 0.62f, 0.85f}[level];
@@ -426,7 +447,7 @@ public class ZeroZone extends BigGame {
             int old = foe[i];
             foe[i] = -1;
             float best = Math.min(620, reach + 160);
-            for (int j = 0; j < F; j++) if (j != i && !dead[j] && visible(i, j)) {
+            for (int j = 0; j < F; j++) if (j != i && !dead[j] && !mates(i, j) && visible(i, j)) {
                 float d = dist(x[i], y[i], x[j], y[j]);
                 if (d < best && sees(x[i], y[i], x[j], y[j])) {
                     best = d;
@@ -451,6 +472,15 @@ public class ZeroZone extends BigGame {
                 gx[i] = clamp(tx + cos(g) * d, 80, WS - 80);
                 gy[i] = clamp(ty + sin(g) * d, 80, WS - 80);
                 stuck[i] = 0;
+            }
+            // Squads stay together.
+            if (stage == 1 && value < 0.004f) {
+                int lead = -1;
+                for (int j = squad(i) * 4; j < i; j++) if (!dead[j] && lead < 0) lead = j;
+                if (lead >= 0 && dist(x[i], y[i], x[lead], y[lead]) > 260) {
+                    gx[i] = clamp(x[lead] + cos(i * 1.9f) * 110, 80, WS - 80);
+                    gy[i] = clamp(y[lead] + sin(i * 1.9f) * 110, 80, WS - 80);
+                }
             }
             if (dist(x[i], y[i], zx, zy) > zr - 110) {
                 gx[i] = tx;
@@ -519,7 +549,7 @@ public class ZeroZone extends BigGame {
             int goal = -1;
             if (shoot[i]) {
                 float best = Guns.RANGE[gun[i]] + 70;
-                for (int j = 0; j < F; j++) if (j != i && !dead[j]) {
+                for (int j = 0; j < F; j++) if (j != i && !dead[j] && !mates(i, j)) {
                     float d = dist(x[i], y[i], x[j], y[j]);
                     if (d > best || !visible(i, j)) continue;
                     d *= 1 + (me ? 0.5f * Math.abs(adiff(ang(x[j] - x[i], y[j] - y[i]), want)) : j == foe[i] ? 0 : 0.5f);
@@ -565,7 +595,7 @@ public class ZeroZone extends BigGame {
                 int q = block(bx[k], by[k]);
                 boolean stop = q >= 0;
                 if (q >= 0 && q < 1000 && ok[q] == 3) smash(q);
-                for (int j = 0; j < F && !stop; j++) if (j != bo[k] && !dead[j] && Math.abs(bx[k] - x[j]) < 27 && dist(bx[k], by[k], x[j], y[j] - 4) < (bk[k] == Guns.FLAMER ? 36 : 27)) {
+                for (int j = 0; j < F && !stop; j++) if (j != bo[k] && !dead[j] && !mates(bo[k], j) && Math.abs(bx[k] - x[j]) < 27 && dist(bx[k], by[k], x[j], y[j] - 4) < (bk[k] == Guns.FLAMER ? 36 : 27)) {
                     if (bk[k] != Guns.ROCKET) harm(j, bo[k], Guns.DMG[bk[k]] * (bk[k] == Guns.FLAMER ? 0.8f : 1));
                     stop = true;
                 }
@@ -582,11 +612,23 @@ public class ZeroZone extends BigGame {
             ey[k] += evy[k] * dt;
         }
         for (int i = 0; i < n; i++) score[i] = dead[i] ? F - 1 - place[i] + kills[i] * 0.01f : F + kills[i];
+        boolean last = stage == 1 ? squadsLeft() <= 1 : left <= 1;
         boolean people = false;
         for (int i = 0; i < n; i++) people |= !dead[i] && (human[i] || !human[0]);
-        if (over < 0 && (left <= 1 || !people)) {
+        // A squad fights on while one of the four stands.
+        if (stage == 1) for (int j = 0; j < 4; j++) people |= !dead[j];
+        if (over < 0 && (last || !people)) {
             over = 0;
-            if (left <= 1 && people) snd(Sfx.APPLAUSE);
+            if (last && people) {
+                snd(Sfx.APPLAUSE);
+                for (int i = 0; i < n; i++) if (stage == 1 || !dead[i]) deed(i, Progress.ROYALES, 1);
+                if (stage == 1) for (int i = 0; i < n; i++) if (dead[i]) {
+                    // everybody in the squad has won
+                    place[i] = 0;
+                    won = true;
+                    score[i] = F;
+                }
+            }
         }
         if (over >= 0) {
             over += dt;
@@ -906,7 +948,8 @@ public class ZeroZone extends BigGame {
         float w = 25;
         box(c, x[j] - w - 2, y[j] - 58, x[j] + w + 2, y[j] - 49, 3, 0xAA140A20);
         box(c, x[j] - w, y[j] - 56, x[j] - w + w * 2 * clamp(hp[j] / 100, 0.03f, 1), y[j] - 51, 2, me ? 0xFF7CF29A : j < n ? COL[j] : 0xFFFF6B6B);
-        if (j < n && !me) otext(c, NAME[j], x[j], y[j] - 72, 17, COL[j]);
+        if (stage == 1) poly(c, FLAG[squad(j)], x[j] - 9, y[j] - 84, x[j] + 9, y[j] - 84, x[j], y[j] - 72);
+        else if (j < n && !me) otext(c, NAME[j], x[j], y[j] - 72, 17, COL[j]);
         if (ghost) text(c, "HIDDEN", x[j], y[j] + 44, 15, WHITE);
     }
 
@@ -947,16 +990,17 @@ public class ZeroZone extends BigGame {
         if (tr > 0) ring(c, mx0 + tx * k, my0 + ty * k, tr * k, 2, WHITE);
         if (airT > 0) star(c, mx0 + airX * k, my0 + airY * k, 9 * g, t * 3, GOLD);
         c.restore();
-        for (int j = 0; j < n; j++) if (!dead[j] && (j == i)) {
+        for (int j = 0; j < F; j++) if (!dead[j] && (j == i || mates(i, j))) {
             circ(c, mx0 + x[j] * k, my0 + y[j] * k, 5.5f * g, INK);
-            circ(c, mx0 + x[j] * k, my0 + y[j] * k, 4 * g, COL[j]);
+            circ(c, mx0 + x[j] * k, my0 + y[j] * k, 4 * g, j < n ? COL[j] : FLAG[0]);
         }
-        text(c, Tr.f("ALIVE: #", left), mx0 + ms / 2, my0 + ms + 18 * g, 17 * g, WHITE);
+        text(c, stage == 1 ? Tr.f("SQUADS: #", squadsLeft()) : Tr.f("ALIVE: #", left), mx0 + ms / 2, my0 + ms + 18 * g, 17 * g, WHITE);
         text(c, "\u2694 " + kills[i], mx0 + ms / 2, my0 + ms + 38 * g, 17 * g, GOLD);
         String zs = phase >= SIZE.length ? "" : closing ? Tr.t("THE ZONE IS CLOSING!") : Tr.f("ZONE CLOSES IN #", (int) Math.ceil(phaseT));
         text(c, zs, w / 2, (h > 500 ? 62 : 16) * (h > 500 ? 1 : g), 16 * Math.max(g, 0.8f), closing ? 0xFFFF8AE8 : 0xFFE8DEFF);
         if (feedT > 0) for (int q = 0; q < (h > 500 ? 3 : 2); q++) if (feed[q] != null) text(c, feed[q], w / 2, (h > 500 ? 86 : 34) + q * 18 * g, 14 * g, alpha(feedCol[q], Math.min(1, feedT) * (1 - q * 0.25f)));
-        if (dead[i]) {
+        if (won || !dead[i] && stage == 1 && squadsLeft() <= 1) otext(c, "VICTORY ROYALE!", w / 2, h * 0.34f, fit("VICTORY ROYALE!", 74 * g, w - 60), GOLD);
+        else if (dead[i]) {
             otext(c, Tr.f("PLACE #", place[i] + 1), w / 2, h * 0.36f, 46 * g, WHITE);
             text(c, killer[i] < 0 ? Tr.t("THE ZONE GOT YOU") : Tr.f("BEATEN BY #", name(killer[i])), w / 2, h * 0.36f + 40 * g, 20 * g, 0xFFFFB0B0);
         } else if (left <= 1) otext(c, "VICTORY ROYALE!", w / 2, h * 0.34f, fit("VICTORY ROYALE!", 74 * g, w - 60), GOLD);
@@ -966,7 +1010,7 @@ public class ZeroZone extends BigGame {
     public int result() {
         // Places turned round: 16 is a win.
         int b0 = 0;
-        for (int i = 0; i < n; i++) if (human[i] || !human[0]) b0 = Math.max(b0, dead[i] ? F - 1 - place[i] + (place[i] == 0 ? 1 : 0) : F);
+        for (int i = 0; i < n; i++) if (human[i] || !human[0]) b0 = Math.max(b0, dead[i] && !won ? F - 1 - place[i] + (place[i] == 0 ? 1 : 0) : F);
         return b0;
     }
 
@@ -974,12 +1018,13 @@ public class ZeroZone extends BigGame {
     public String summary() {
         int b0 = 0;
         for (int i = 1; i < n; i++) if (score[i] > score[b0]) b0 = i;
+        if (won || stage == 1 && squadsLeft() <= 1 && !dead[b0]) return Tr.t("YOUR SQUAD WINS THE ISLAND");
         return !dead[b0] && left <= 1 ? Tr.f("# WINS THE ISLAND", name(b0)) : Tr.f("BEST PLACE: #", dead[b0] ? place[b0] + 1 : 1);
     }
 
     @Override
     public String scoreText(int i) {
-        return Tr.f("PLACE #", dead[i] ? place[i] + 1 : 1);
+        return Tr.f("PLACE #", dead[i] && !won ? place[i] + 1 : 1);
     }
 
     @Override

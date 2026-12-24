@@ -11,16 +11,16 @@ import com.elbowroom.game.*;
 public class Nightfall extends BigGame {
     static final float WW = 2080, WH = 1200;
     /** The dark ones. */
-    static final int WALKER = 0, RUNNER = 1, SPITTER = 2, BURSTER = 3, BRUTE = 4, BAT = 5, BOSS = 6;
-    static final float[] E_HP = {30, 20, 34, 26, 170, 14, 1500}, E_SPEED = {74, 156, 66, 104, 58, 172, 80}, E_R = {23, 19, 23, 23, 41, 15, 82}, E_DMG = {10, 8, 9, 30, 24, 6, 30};
-    static final int[] E_COL = {0xFF3A3558, 0xFF54304E, 0xFF2F5548, 0xFF6A3A28, 0xFF2A3050, 0xFF3E2A5A, 0xFF281C40};
+    static final int WALKER = 0, RUNNER = 1, SPITTER = 2, BURSTER = 3, BRUTE = 4, BAT = 5, BOSS = 6, GHOST = 7, HOPPER = 8, SHIELD0 = 9;
+    static final float[] E_HP = {30, 20, 34, 26, 170, 14, 1500, 34, 40, 90}, E_SPEED = {74, 156, 66, 104, 58, 172, 80, 84, 60, 62}, E_R = {23, 19, 23, 23, 41, 15, 82, 23, 22, 27}, E_DMG = {10, 8, 9, 30, 24, 6, 30, 12, 16, 14};
+    static final int[] E_COL = {0xFF3A3558, 0xFF54304E, 0xFF2F5548, 0xFF6A3A28, 0xFF2A3050, 0xFF3E2A5A, 0xFF281C40, 0xFF6A7AB0, 0xFF3A5A3A, 0xFF4A4A60};
 
-    static final int U = 15, DAMAGE = 0, RAPID = 1, HEALTH = 2, SPEED = 3, PIERCE = 4, MULTI = 5, CRIT = 6, LEECH = 7, BLAST = 8, BLADES = 9, DRONE = 10, BOLT = 11, ARMOUR = 12, TORCH = 13, REGEN = 14;
-    static final String[] UP = {"HEAVY BULLETS", "QUICK TRIGGER", "BIG HEART", "FAST PAWS", "PIERCING SHOTS", "SPLIT SHOT", "LUCKY HITS", "VAMPIRE", "DASH BLAST", "SPINNING BLADES", "DRONE", "CHAIN LIGHTNING", "THICK HIDE", "STRONG TORCH", "SELF-HEALING"};
-    static final String[] UP_TEXT = {"+20% damage", "+15% fire rate", "+30 health, full heal", "+10% speed", "bullets go through one more", "one more bullet per shot", "12% chance of triple damage", "kills give health", "dashing hurts everything near", "one more blade around you", "one more drone that shoots", "hits jump to the next one", "-12% damage taken", "you see further, more ammo", "health comes back by itself"};
-    static final int[] UP_COL = {0xFFFF6B5A, 0xFFFFB02E, 0xFFFF5F8A, 0xFF5FD98A, 0xFF9FE8FF, 0xFFFFD23F, 0xFFFFE27A, 0xFFD8304A, 0xFFFF8A2E, 0xFFC9D2E6, 0xFF5FB4FF, 0xFFB98CFF, 0xFF8A93AE, 0xFFFFF0A0, 0xFF7CF29A};
+    static final int U = 21, CHILL = 15, SHRAPNEL = 16, SPIKES = 17, WIND = 18, FORTUNE = 19, TURRET = 20, DAMAGE = 0, RAPID = 1, HEALTH = 2, SPEED = 3, PIERCE = 4, MULTI = 5, CRIT = 6, LEECH = 7, BLAST = 8, BLADES = 9, DRONE = 10, BOLT = 11, ARMOUR = 12, TORCH = 13, REGEN = 14;
+    static final String[] UP = {"HEAVY BULLETS", "QUICK TRIGGER", "BIG HEART", "FAST PAWS", "PIERCING SHOTS", "SPLIT SHOT", "LUCKY HITS", "VAMPIRE", "DASH BLAST", "SPINNING BLADES", "DRONE", "CHAIN LIGHTNING", "THICK HIDE", "STRONG TORCH", "SELF-HEALING", "FROST BULLETS", "SHRAPNEL", "SPIKED COLLAR", "SECOND WIND", "FORTUNE", "SENTRY GUN"};
+    static final String[] UP_TEXT = {"+20% damage", "+15% fire rate", "+30 health, full heal", "+10% speed", "bullets go through one more", "one more bullet per shot", "12% chance of triple damage", "kills give health", "dashing hurts everything near", "one more blade around you", "one more drone that shoots", "hits jump to the next one", "-12% damage taken", "you see further, more ammo", "health comes back by itself", "some hits freeze", "some hits explode", "whoever bites you gets hurt", "gets you up again once a night", "the fallen leave more behind", "a little gun stands where you stood"};
+    static final int[] UP_COL = {0xFFFF6B5A, 0xFFFFB02E, 0xFFFF5F8A, 0xFF5FD98A, 0xFF9FE8FF, 0xFFFFD23F, 0xFFFFE27A, 0xFFD8304A, 0xFFFF8A2E, 0xFFC9D2E6, 0xFF5FB4FF, 0xFFB98CFF, 0xFF8A93AE, 0xFFFFF0A0, 0xFF7CF29A, 0xFF9FE8FF, 0xFFFF9A5A, 0xFFB9C04A, 0xFFFFC08A, 0xFF9BE86A, 0xFF8FA8D8};
     /** Every animal is born with one talent. */
-    static final int[] TALENT = {SPEED, CRIT, REGEN, TORCH, HEALTH, RAPID, DAMAGE, DRONE, BLADES, BLAST, ARMOUR, MULTI, REGEN, PIERCE, TORCH, BOLT};
+    static final int[] TALENT = {SPEED, CRIT, REGEN, TORCH, HEALTH, RAPID, DAMAGE, DRONE, BLADES, BLAST, ARMOUR, MULTI, REGEN, PIERCE, TORCH, BOLT, DAMAGE, REGEN, SPIKES, SHRAPNEL, BLADES, CHILL, HEALTH, FORTUNE};
 
     final float[] x = new float[4], y = new float[4], vx = new float[4], vy = new float[4], aim = new float[4], hp = new float[4], max = new float[4], cool = new float[4], dash = new float[4], dashCool = new float[4],
             safe = new float[4], down = new float[4], help = new float[4], flash = new float[4], droneCool = new float[4], botDx = new float[4], botDy = new float[4];
@@ -42,7 +42,7 @@ public class Nightfall extends BigGame {
     final int[] pk = new int[P];
 
     /** Round obstacles: position, radius, kind (0 pine, 1 rock, 2 car end, 3 lamp, 4 crate). */
-    static final int O = 38;
+    static final int O = 42;
     final float[] ox = new float[O], oy = new float[O], or = new float[O];
     final int[] ok = new int[O];
     int os;
@@ -58,6 +58,12 @@ public class Nightfall extends BigGame {
     final float[] moved = new float[4];
     float gone = -1;
     int shotsHeard;
+    final float[] ice = new float[E];
+    final boolean[] winded = new boolean[4];
+    /** Sentry guns: owner is the index / 3. */
+    final float[] gx0 = new float[12], gy0 = new float[12], gt = new float[12], ga = new float[12], gc = new float[12];
+    final float[] placeT = new float[4];
+    int bossKind;
 
     public Nightfall() {
         coop = true;
@@ -73,24 +79,41 @@ public class Nightfall extends BigGame {
             y[i] = WH / 2 + 30;
             max[i] = hp[i] = 100;
             aim[i] = -1.57f;
-            up[i][TALENT[Look.of[i].animal]] = 1;
+            up[i][TALENT[Look.of[i].animal % TALENT.length]] = 1;
             if (up[i][HEALTH] > 0) max[i] = hp[i] = 130;
         }
-        // two wrecked cars, lamps along the road, a wood around it
-        for (int k = 0; k < 3; k++) {
-            float x0 = 420 + k * 620 + rr(-60, 60), y0 = WH / 2 + (k % 2 == 0 ? -96 : 100), a0 = rr(-0.4f, 0.4f);
-            car[cars * 3] = x0;
-            car[cars * 3 + 1] = y0;
-            car[cars++ * 3 + 2] = a0;
-            for (int q = -1; q <= 1; q += 2) stand(x0 + cos(a0) * q * 34, y0 + sin(a0) * q * 34, 36, 2);
+        if (stage == 0) {
+            // three wrecked cars, lamps along the road, a wood around it
+            for (int k = 0; k < 3; k++) {
+                float x0 = 420 + k * 620 + rr(-60, 60), y0 = WH / 2 + (k % 2 == 0 ? -96 : 100), a0 = rr(-0.4f, 0.4f);
+                car[cars * 3] = x0;
+                car[cars * 3 + 1] = y0;
+                car[cars++ * 3 + 2] = a0;
+                for (int q = -1; q <= 1; q += 2) stand(x0 + cos(a0) * q * 34, y0 + sin(a0) * q * 34, 36, 2);
+            }
+            for (int k = 0; k < 4; k++) stand(240 + k * 530, WH / 2 + (k % 2 == 0 ? 165 : -165), 10, 3);
+        } else if (stage == 1) {
+            // rows of graves around a crypt
+            stand(WW / 2, 210, 84, 8);
+            for (int k = 0; k < 4; k++) stand(WW * (k % 2 == 0 ? 0.3f : 0.7f), WH * (k < 2 ? 0.34f : 0.72f), 10, 3);
+            for (int row = 0; row < 3; row++) for (int k = 0; k < 6; k++) if ((k + row) % 5 != 2) stand(230 + k * 320 + rr(-20, 20), 420 + row * 260 + rr(-20, 20), 21, 5);
+        } else {
+            // a square between four houses
+            float[][] h = {{520, 330}, {1560, 330}, {480, 940}, {1590, 930}};
+            for (float[] q : h) {
+                stand(q[0] - 48, q[1], 62, 7);
+                stand(q[0] + 48, q[1], 62, 9);
+            }
+            for (int k = 0; k < 4; k++) stand(WW * (k % 2 == 0 ? 0.37f : 0.63f), WH * (k < 2 ? 0.38f : 0.66f), 10, 3);
+            stand(WW / 2, WH * 0.27f, 30, 10);
+            stand(WW * 0.2f, WH * 0.5f, 26, 10);
         }
-        for (int k = 0; k < 4; k++) stand(240 + k * 530, WH / 2 + (k % 2 == 0 ? 165 : -165), 10, 3);
         for (int tries = 0; os < O && tries < 900; tries++) {
             float x0 = rr(70, WW - 70), y0 = rr(90, WH - 60), r0 = tries % 3 == 0 ? rr(26, 38) : 22;
-            if (Math.abs(y0 - WH / 2) < 150 || dist(x0, y0, WW / 2, WH / 2) < 260) continue;
+            if (stage == 0 && Math.abs(y0 - WH / 2) < 150 || dist(x0, y0, WW / 2, WH / 2) < 260) continue;
             boolean free = true;
             for (int q = 0; q < os; q++) free &= dist(x0, y0, ox[q], oy[q]) > or[q] + r0 + 74;
-            if (free) stand(x0, y0, r0, tries % 3 == 0 ? 1 : tries % 7 == 0 ? 4 : 0);
+            if (free) stand(x0, y0, r0, tries % 3 == 0 ? 1 : tries % 7 == 0 ? 4 : stage == 1 ? 6 : 0);
         }
         camX = WW / 2;
         camY = WH / 2;
@@ -173,7 +196,7 @@ public class Nightfall extends BigGame {
         for (int k = 0; k < B; k++) if (bl[k] <= 0) {
             bx[k] = x0;
             by[k] = y0;
-            float v = kind >= 20 ? 250 + kind : Guns.SPEED[kind];
+            float v = kind >= 20 ? kind == 21 ? 330 : 270 : Guns.SPEED[kind];
             bvx[k] = cos(a0) * v;
             bvy[k] = sin(a0) * v;
             bl[k] = kind >= 20 ? 3.4f : Guns.RANGE[kind] / v;
@@ -198,6 +221,15 @@ public class Nightfall extends BigGame {
         snd(Sfx.HIT);
         if (human[i] && !mute) Sfx.vibrate(30);
         if (hp[i] > 0) return;
+        if (up[i][WIND] > 0 && !winded[i]) {
+            winded[i] = true;
+            hp[i] = max[i] * (0.35f + 0.15f * up[i][WIND]);
+            safe[i] = 2;
+            fx.wave(x[i], y[i], 180, 0xFFFFC08A);
+            fx.say(x[i], y[i] - 60, "SECOND WIND!", 32, 0xFFFFC08A);
+            snd(Sfx.POWER);
+            return;
+        }
         hp[i] = 0;
         down[i] = 1;
         help[i] = 0;
@@ -293,11 +325,16 @@ public class Nightfall extends BigGame {
         spawnIn = 0.6f;
         snd(Sfx.GONG);
         if (wave % 5 == 0) {
+            bossKind = (wave / 5 - 1 + stage) % 3;
             spawn(BOSS);
             snd(Sfx.ROAR);
             toSpawn *= 0.55f;
         }
-        for (int i = 0; i < n; i++) a[i] = false;
+        for (int i = 0; i < n; i++) {
+            a[i] = false;
+            winded[i] = false;
+            if (human[i]) deeds[Progress.WAVE] = Math.max(deeds[Progress.WAVE], wave);
+        }
     }
 
     void deal() {
@@ -315,7 +352,7 @@ public class Nightfall extends BigGame {
                 boolean twin;
                 do {
                     card[i][k] = ri(U);
-                    twin = up[i][card[i][k]] >= 5 || card[i][k] == DRONE && up[i][DRONE] >= 3;
+                    twin = up[i][card[i][k]] >= 5 || (card[i][k] == DRONE || card[i][k] == TURRET || card[i][k] == WIND) && up[i][card[i][k]] >= 3;
                     for (int q = 0; q < k; q++) twin |= card[i][q] == card[i][k];
                 } while (twin);
             }
@@ -369,7 +406,7 @@ public class Nightfall extends BigGame {
                 if (d > 520) break;
             }
             ehp[k] = emax[k] = E_HP[kind] * (kind == BOSS ? hard * 0.75f * (float) Math.pow(1.1, wave - 1) : (0.8f + 0.2f * n) * (float) Math.pow(1.12, wave - 1));
-            hit[k] = stun[k] = pushX[k] = pushY[k] = 0;
+            hit[k] = stun[k] = pushX[k] = pushY[k] = ice[k] = 0;
             act[k] = rr(1, 3);
             charge[k] = -1;
             return;
@@ -382,6 +419,19 @@ public class Nightfall extends BigGame {
         if (!on[k]) return;
         boolean crit = i >= 0 && chance(0.12f * up[i][CRIT]);
         if (crit) dmg *= 3;
+        if (i >= 0) {
+            if (chance(0.12f * up[i][CHILL])) ice[k] = ek[k] == BOSS ? 0.5f : 1.6f;
+            // A shield only stops what comes from the front.
+            if (ek[k] == SHIELD0 && ice[k] <= 0 && Math.abs(adiff(ang(fromX - ex[k], fromY - ey[k]), face[k])) < 1) dmg *= 0.25f;
+            if (chance(0.07f * up[i][SHRAPNEL])) {
+                fx.wave(ex[k], ey[k], 80, 0xFFFF9A5A);
+                for (int e = 0; e < E; e++) if (e != k && on[e] && dist(ex[k], ey[k], ex[e], ey[e]) < 80 + E_R[ek[e]]) {
+                    ehp[e] -= dmg * 0.7f + 10;
+                    hit[e] = 0.12f;
+                    if (ehp[e] <= 0) ehp[e] = 0.1f;
+                }
+            }
+        }
         ehp[k] -= dmg;
         hit[k] = 0.12f;
         float l = Math.max(1, dist(fromX, fromY, ex[k], ey[k])), m = ek[k] == BOSS ? 0.04f : ek[k] == BRUTE ? 0.25f : 1;
@@ -401,13 +451,15 @@ public class Nightfall extends BigGame {
             fx.punch = 1;
             fx.flash = 1;
             fx.shake = 24;
+            for (int q = 0; q < n; q++) deed(q, Progress.BOSSES, 1);
             for (int q = 0; q < 3; q++) item(q == 0 ? 8 : 4 + ri(4), ex[k] + rr(-120, 120), ey[k] + rr(-80, 80));
         } else snd(Sfx.SPLASH);
         if (i >= 0) {
             kills[i]++;
+            deed(i, Progress.MONSTERS, 1);
             if (up[i][LEECH] > 0) hp[i] = Math.min(max[i], hp[i] + 2.5f * up[i][LEECH]);
         }
-        if (chance(t0 == BRUTE ? 0.3f : 0.028f)) item(chance(0.35f) ? 8 : chance(0.5f) ? 9 : pickGun(), ex[k], ey[k]);
+        if (chance((t0 == BRUTE ? 0.3f : 0.028f) * (i >= 0 ? 1 + 0.6f * up[i][FORTUNE] : 1))) item(chance(0.35f) ? 8 : chance(0.5f) ? 9 : pickGun(), ex[k], ey[k]);
     }
 
     void boom(int i, float x0, float y0, float r, float dmg, int col) {
@@ -473,7 +525,7 @@ public class Nightfall extends BigGame {
             spawnIn -= dt;
             if (toSpawn > 0 && spawnIn <= 0) {
                 spawnIn = Math.max(0.1f, 0.8f - wave * 0.045f) / (0.5f + hard * 0.5f) * rr(0.5f, 1.4f);
-                int k = wave > 1 && chance(0.28f) ? RUNNER : wave > 2 && chance(0.16f) ? SPITTER : wave > 3 && chance(0.14f) ? BURSTER : wave > 4 && chance(0.1f) ? BRUTE : wave > 5 && chance(0.22f) ? BAT : WALKER;
+                int k = wave > 1 && chance(0.28f) ? RUNNER : wave > 2 && chance(0.16f) ? SPITTER : wave > 3 && chance(0.14f) ? BURSTER : wave > 4 && chance(0.1f) ? BRUTE : wave > 5 && chance(0.2f) ? BAT : wave > (stage == 1 ? 1 : 6) && chance(stage == 1 ? 0.24f : 0.12f) ? GHOST : wave > 4 && chance(0.14f) ? HOPPER : wave > 7 && chance(0.13f) ? SHIELD0 : WALKER;
                 spawn(k);
                 toSpawn -= k == BRUTE ? 4 : 1;
                 if (chance(0.12f)) snd(Sfx.GROWL);
@@ -571,6 +623,31 @@ public class Nightfall extends BigGame {
                 aim[i] = turn(aim[i], to, dt * (e >= 0 ? 16 : 9));
                 if (a[i] && cool[i] <= 0 && (e < 0 || Math.abs(adiff(aim[i], to)) < 0.35f)) fire(i);
             }
+            if (up[i][TURRET] > 0 && !choosing && wave > 0) {
+                placeT[i] -= dt;
+                if (placeT[i] <= 0) {
+                    placeT[i] = 11;
+                    int slot = i * 3, oldest = slot;
+                    for (int q = 0; q < Math.min(3, up[i][TURRET]); q++) if (gt[slot + q] < gt[oldest]) oldest = slot + q;
+                    gx0[oldest] = x[i];
+                    gy0[oldest] = y[i] + 10;
+                    gt[oldest] = 32;
+                    fx.puff(x[i], y[i], WHITE);
+                    snd(Sfx.BUILD);
+                }
+            }
+            for (int q = i * 3; q < i * 3 + 3; q++) if (gt[q] > 0) {
+                gt[q] -= dt;
+                gc[q] -= dt;
+                int e = target(gx0[q], gy0[q], 0, 430, false);
+                if (e < 0) continue;
+                float to0 = ang(ex[e] - gx0[q], ey[e] - gy0[q]);
+                ga[q] = turn(ga[q], to0, dt * 9);
+                if (gc[q] <= 0 && Math.abs(adiff(ga[q], to0)) < 0.3f) {
+                    gc[q] = 0.3f;
+                    bullet(i, Guns.PISTOL, gx0[q] + cos(ga[q]) * 24, gy0[q] - 12 + sin(ga[q]) * 24, ga[q], 9 * (1 + 0.2f * up[i][DAMAGE]));
+                }
+            }
             // Drones float beside their owner and shoot by themselves.
             droneCool[i] -= dt;
             if (up[i][DRONE] > 0 && droneCool[i] <= 0) for (int q = 0; q < up[i][DRONE]; q++) {
@@ -624,7 +701,8 @@ public class Nightfall extends BigGame {
             }
             hit[k] -= dt;
             stun[k] -= dt;
-            act[k] -= dt;
+            ice[k] -= dt;
+            if (ice[k] <= 0) act[k] -= dt;
             float f = (float) Math.exp(-7 * dt);
             pushX[k] *= f;
             pushY[k] *= f;
@@ -634,7 +712,13 @@ public class Nightfall extends BigGame {
                 if (kind == BAT) a0 += sin(t * 5 + k) * 0.8f;
                 if (kind == RUNNER) a0 += sin(t * 2.2f + k * 2) * 0.45f;
                 if (kind == SPITTER && best < 330) a0 += best < 240 ? 3.14f : 1.571f;
-                face[k] = turn(face[k], a0, dt * 7);
+                face[k] = turn(face[k], a0, dt * (kind == SHIELD0 ? 2.4f : 7));
+                if (kind == HOPPER) {
+                    // crouches, then jumps a long way
+                    if (act[k] < 0) act[k] = 1.5f;
+                    sp = act[k] < 0.5f ? 430 : 0;
+                    if (act[k] > 0.5f) face[k] = a0;
+                }
                 mx = cos(face[k]) * sp;
                 my = sin(face[k]) * sp;
                 if (kind == SPITTER && act[k] < 0 && best < 620) {
@@ -646,7 +730,11 @@ public class Nightfall extends BigGame {
                     strike(k, 999, -1, ex[k], ey[k], 0);
                     continue;
                 }
-                if (kind == BOSS) {
+                if (kind == BOSS && bossKind == 1 && act[k] < 0 && charge[k] < 0) {
+                    spider(k, j);
+                } else if (kind == BOSS && bossKind == 2 && act[k] < 0 && charge[k] < 0) {
+                    reaper(k, j);
+                } else if (kind == BOSS) {
                     if (charge[k] >= 0) {
                         charge[k] += dt;
                         // 0.8 s of warning, then a rush in a straight line
@@ -687,12 +775,14 @@ public class Nightfall extends BigGame {
                     }
                 }
                 if (best < E_R[kind] + 24) {
+                    if (up[j][SPIKES] > 0 && safe[j] <= 0) strike(k, 22 * up[j][SPIKES], j, x[j], y[j], 200);
                     hurtPlayer(j, E_DMG[kind], ex[k], ey[k]);
+                    if (!on[k]) continue;
                     pushX[k] -= cos(a0) * 130;
                     pushY[k] -= sin(a0) * 130;
                 }
             }
-            if (stun[k] > 0) mx = my = 0;
+            if (stun[k] > 0 || ice[k] > 0) mx = my = 0;
             // They jostle, but do not stand inside each other.
             for (int e = k + 1; e < E; e++) if (on[e]) {
                 float dx = ex[k] - ex[e], dy = ey[k] - ey[e], m = (E_R[kind] + E_R[ek[e]]) * 0.85f;
@@ -706,7 +796,7 @@ public class Nightfall extends BigGame {
                 ey[e] -= dy / d * o * wb;
             }
             float nx = ex[k] + (mx + pushX[k]) * dt, ny = ey[k] + (my + pushY[k]) * dt;
-            if (kind == BAT || kind == BOSS) {
+            if (kind == BAT || kind == BOSS || kind == GHOST || kind == HOPPER) {
                 ex[k] = nx;
                 ey[k] = ny;
             } else {
@@ -722,6 +812,48 @@ public class Nightfall extends BigGame {
     }
 
     float stunA;
+
+    /** The spider: webs that spread in fans, and a brood. */
+    void spider(int k, int j) {
+        act[k] = Math.max(1.1f, 2.6f - wave * 0.05f);
+        float to = ang(x[j] - ex[k], y[j] - ey[k]);
+        int q = ri(3);
+        if (q == 0) for (int z = -4; z <= 4; z++) bullet(-1, 21, ex[k], ey[k], to + z * 0.16f, 12);
+        else if (q == 1) {
+            for (int z = 0; z < 4 + n; z++) spawnAt(RUNNER, ex[k] + rr(-120, 120), ey[k] + rr(-90, 90));
+            snd(Sfx.GROWL);
+        } else {
+            // a leap onto somebody's head
+            charge[k] = 0.35f;
+            stunA = to;
+        }
+        if (q != 1) snd(Sfx.WHOOSH);
+    }
+
+    /** The reaper: is suddenly somewhere else, and throws rings of cold fire. */
+    void reaper(int k, int j) {
+        act[k] = Math.max(1.2f, 2.8f - wave * 0.05f);
+        for (int q = 0; q < 6; q++) fx.smoke(ex[k] + rr(-50, 50), ey[k] + rr(-50, 50), 50, 0xCC2A1C44);
+        float a0 = rr(0, 6.28f), d = rr(230, 330);
+        ex[k] = clamp(x[j] + cos(a0) * d, 90, WW - 90);
+        ey[k] = clamp(y[j] + sin(a0) * d, 110, WH - 90);
+        for (int q = 0; q < 6; q++) fx.smoke(ex[k] + rr(-50, 50), ey[k] + rr(-50, 50), 50, 0xCC2A1C44);
+        flare(ex[k], ey[k], 300, 0.8f);
+        int m = 10 + wave / 2;
+        for (int z = 0; z < m; z++) bullet(-1, 20, ex[k], ey[k], z * 6.283f / m + a0, 13);
+        if (chance(0.4f)) for (int z = 0; z < 2 + n / 2; z++) spawnAt(GHOST, ex[k] + rr(-90, 90), ey[k] + rr(-90, 90));
+        snd(Sfx.MAGIC);
+    }
+
+    void spawnAt(int kind, float x0, float y0) {
+        for (int k = 0; k < E; k++) if (!on[k]) {
+            spawn(kind);
+            if (!on[k]) return;
+            ex[k] = clamp(x0, 40, WW - 40);
+            ey[k] = clamp(y0, 60, WH - 40);
+            return;
+        }
+    }
 
     void bullets(float dt) {
         for (int k = 0; k < B; k++) if (bl[k] > 0) {
@@ -893,32 +1025,85 @@ public class Nightfall extends BigGame {
         res = GS;
         c.scale(GS, GS);
         java.util.Random r = new java.util.Random(5);
-        gbox(c, 0, 0, WW, WH, 0, 0xFF4F7A55, 0xFF3F6650);
-        for (int k = 0; k < 70; k++) glow(c, r.nextFloat() * WW, r.nextFloat() * WH, 90 + r.nextFloat() * 180, k % 2 == 0 ? 0x336FA060 : 0x3320382E);
-        for (int k = 0; k < 900; k++) {
-            float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
-            for (int q = -1; q <= 1; q++) line(c, x0, y0, x0 + q * 5, y0 - 12, 3, k % 3 == 0 ? 0xFF7FB06A : 0xFF35593F);
+        if (stage == 0) {
+            gbox(c, 0, 0, WW, WH, 0, 0xFF4F7A55, 0xFF3F6650);
+            for (int k = 0; k < 70; k++) glow(c, r.nextFloat() * WW, r.nextFloat() * WH, 90 + r.nextFloat() * 180, k % 2 == 0 ? 0x336FA060 : 0x3320382E);
+            for (int k = 0; k < 900; k++) {
+                float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
+                for (int q = -1; q <= 1; q++) line(c, x0, y0, x0 + q * 5, y0 - 12, 3, k % 3 == 0 ? 0xFF7FB06A : 0xFF35593F);
+            }
+            // the road
+            gbox(c, 0, WH / 2 - 96, WW, WH / 2 + 96, 0, 0xFF565B70, 0xFF474B60);
+            for (int k = 0; k < 160; k++) circ(c, r.nextFloat() * WW, WH / 2 - 90 + r.nextFloat() * 180, 2 + r.nextFloat() * 4, 0x33202338);
+            for (float x0 = 0; x0 < WW; x0 += 110) box(c, x0, WH / 2 - 5, x0 + 62, WH / 2 + 5, 2, 0xFFD8C878);
+            for (int e = -1; e <= 1; e += 2) line(c, 0, WH / 2 + e * 96, WW, WH / 2 + e * 96, 8, 0xFF8A8FA8);
+            for (int k = 0; k < 14; k++) {
+                float x0 = r.nextFloat() * WW, y0 = WH / 2 + (r.nextFloat() - 0.5f) * 150;
+                for (int q = 0; q < 4; q++) line(c, x0 + q * 14, y0 + q % 2 * 10, x0 + q * 14 + 14, y0 + (q + 1) % 2 * 10, 3, 0x66202338);
+            }
+            for (int k = 0; k < 26; k++) Scene.flower(c, r.nextFloat() * WW, r.nextFloat() * WH, 1, 0xFFB9A8E8);
+        } else if (stage == 1) {
+            gbox(c, 0, 0, WW, WH, 0, 0xFF4A5A5E, 0xFF38484A);
+            for (int k = 0; k < 70; k++) glow(c, r.nextFloat() * WW, r.nextFloat() * WH, 90 + r.nextFloat() * 180, k % 2 == 0 ? 0x335F7A6A : 0x33202A30);
+            for (int k = 0; k < 700; k++) {
+                float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
+                for (int q = -1; q <= 1; q++) line(c, x0, y0, x0 + q * 5, y0 - 11, 3, k % 3 == 0 ? 0xFF6F8A74 : 0xFF33443E);
+            }
+            // gravel paths that cross in the middle
+            for (int pass = 0; pass < 2; pass++) {
+                int col = pass == 0 ? 0xFF6A6874 : 0xFF7E7B88;
+                line(c, 0, WH / 2, WW, WH / 2, pass == 0 ? 104 : 84, col);
+                line(c, WW / 2, 260, WW / 2, WH, pass == 0 ? 104 : 84, col);
+                circ(c, WW / 2, WH / 2, pass == 0 ? 176 : 164, col);
+            }
+            for (int k = 0; k < 420; k++) {
+                float x0 = r.nextFloat() * WW, y0 = WH / 2 - 40 + r.nextFloat() * 80;
+                oval(c, x0, y0, 4, 3, k % 2 == 0 ? 0x44FFFFFF : 0x33000000);
+            }
+            ring(c, WW / 2, WH / 2, 120, 7, 0x55201830);
+            for (int k = 0; k < 24; k++) circ(c, WW / 2 + cos(k * 0.262f) * 140, WH / 2 + sin(k * 0.262f) * 140, 9, 0x55201830);
+            for (int row = 0; row < 3; row++) for (int k = 0; k < 6; k++) if ((k + row) % 5 != 2) box(c, 200 + k * 320, 430 + row * 260, 262 + k * 320, 520 + row * 260, 10, 0xFF4A4038);
+        } else {
+            gbox(c, 0, 0, WW, WH, 0, 0xFFB8C8E4, 0xFF9FB2D4);
+            for (int k = 0; k < 80; k++) glow(c, r.nextFloat() * WW, r.nextFloat() * WH, 80 + r.nextFloat() * 170, k % 2 == 0 ? 0x66FFFFFF : 0x336A82B0);
+            for (int pass = 0; pass < 2; pass++) {
+                int col = pass == 0 ? 0xFF8A98B8 : 0xFF9CA9C6;
+                line(c, 0, WH / 2, WW, WH / 2, pass == 0 ? 130 : 110, col);
+                line(c, WW / 2, 0, WW / 2, WH, pass == 0 ? 130 : 110, col);
+            }
+            for (int k = 0; k < 60; k++) for (int q = 0; q < 6; q++) oval(c, k * 37 + 10, WH / 2 - 44 + q * 17, 13, 6, 0x33506080);
+            for (int k = 0; k < 220; k++) oval(c, r.nextFloat() * WW, r.nextFloat() * WH, 9, 4, 0x55FFFFFF);
+            for (int k = 0; k < 40; k++) {
+                float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
+                for (int q = 0; q < 5; q++) oval(c, x0 + q * 22, y0 + (q % 2) * 10, 5, 4, 0x55607098);
+            }
         }
-        // the road
-        gbox(c, 0, WH / 2 - 96, WW, WH / 2 + 96, 0, 0xFF565B70, 0xFF474B60);
-        for (int k = 0; k < 160; k++) circ(c, r.nextFloat() * WW, WH / 2 - 90 + r.nextFloat() * 180, 2 + r.nextFloat() * 4, 0x33202338);
-        for (float x0 = 0; x0 < WW; x0 += 110) box(c, x0, WH / 2 - 5, x0 + 62, WH / 2 + 5, 2, 0xFFD8C878);
-        for (int e = -1; e <= 1; e += 2) line(c, 0, WH / 2 + e * 96, WW, WH / 2 + e * 96, 8, 0xFF8A8FA8);
-        for (int k = 0; k < 14; k++) {
-            float x0 = r.nextFloat() * WW, y0 = WH / 2 + (r.nextFloat() - 0.5f) * 150;
-            for (int q = 0; q < 4; q++) line(c, x0 + q * 14, y0 + q % 2 * 10, x0 + q * 14 + 14, y0 + (q + 1) % 2 * 10, 3, 0x66202338);
-        }
-        for (int k = 0; k < 26; k++) Scene.flower(c, r.nextFloat() * WW, r.nextFloat() * WH, 1, 0xFFB9A8E8);
         for (float x0 = 0; x0 < WW; x0 += 60) {
             for (int e = 0; e < 2; e++) glow(c, x0, e * WH, 120, 0xAA101828);
         }
         res = keep;
     }
 
-    private static final Bitmap[] PROP = new Bitmap[5];
+    private static final Bitmap[] PROP = new Bitmap[12];
 
     /** Trees, rocks and cars as ready pictures. */
     private static void prop(Canvas c, int k, float x0, float y0, float r) {
+        if (k == 9) return;
+        if (k == 7) {
+            Scene.house(c, x0 + 48, y0 + 52, 1.75f, 0xFFD8B48A, 0xFF7A5A8A, true);
+            return;
+        }
+        if (k == 8) {
+            // the crypt
+            obox(c, x0 - 88, y0 - 96, x0 + 88, y0 + 62, 8, 0xFF7A8098);
+            float[] p = {x0 - 104, y0 - 92, x0, y0 - 160, x0 + 104, y0 - 92};
+            opoly(c, 0xFF8E94AE, 6, p, 3);
+            gbox(c, x0 - 32, y0 - 40, x0 + 32, y0 + 62, 22, 0xFF1A1428, 0xFF0A0814);
+            for (int e = -1; e <= 1; e += 2) obox(c, x0 + e * 58 - 12, y0 - 88, x0 + e * 58 + 12, y0 + 62, 4, 0xFFA4AAC2);
+            line(c, x0, y0 - 134, x0, y0 - 106, 7, 0xFF5A6078);
+            line(c, x0 - 10, y0 - 124, x0 + 10, y0 - 124, 7, 0xFF5A6078);
+            return;
+        }
         if (PROP[k] == null) {
             PROP[k] = Bitmap.createBitmap(200, 240, Bitmap.Config.ARGB_8888);
             Canvas m = new Canvas(PROP[k]);
@@ -931,6 +1116,30 @@ public class Nightfall extends BigGame {
                 obox(m, -6, -158, 44, -146, 4, 0xFF4A4F68);
                 obox(m, 22, -148, 50, -136, 5, 0xFFFFF0A0);
                 oval(m, 0, 14, 18, 7, 0xFF3A3E54);
+            } else if (k == 5) {
+                obox(m, -20, -56, 20, 10, 16, 0xFF9AA0B4);
+                line(m, 0, -44, 0, -18, 6, 0xFF6A7088);
+                line(m, -9, -35, 9, -35, 6, 0xFF6A7088);
+                oval(m, 0, 12, 30, 8, 0xFF4A5A4E);
+            } else if (k == 6) {
+                // a dead tree
+                for (int pass = 0; pass < 2; pass++) {
+                    int col = pass == 0 ? INK : 0xFF5A4A54;
+                    float w = pass == 0 ? 6 : 0;
+                    line(m, 0, 12, 0, -80, 17 + w, col);
+                    line(m, 0, -60, -44, -122, 10 + w, col);
+                    line(m, 0, -74, 40, -138, 10 + w, col);
+                    line(m, -26, -96, -58, -98, 6 + w, col);
+                    line(m, 24, -112, 58, -110, 6 + w, col);
+                    line(m, 0, -80, -4, -150, 8 + w, col);
+                }
+            } else if (k == 10) {
+                for (int q = 0; q < 3; q++) dot(m, 0, 2 - q * 34, 28 - q * 7, 0xFFF4F8FF);
+                poly(m, 0xFFFF8A2E, 0, -70, 22, -64, 0, -60);
+                circ(m, -6, -74, 2.6f, INK);
+                circ(m, 6, -74, 2.6f, INK);
+                obox(m, -13, -108, 13, -84, 3, 0xFF3A3658);
+                obox(m, -20, -88, 20, -82, 3, 0xFF3A3658);
             }
         }
         float s = k == 1 ? r / 36 : 1;
@@ -973,6 +1182,12 @@ public class Nightfall extends BigGame {
             }
         }
         for (int k = 0; k < cars; k++) wreck(c, k);
+        for (int k = 0; k < 12; k++) if (gt[k] > 0 && k / 3 < n) {
+            for (int e = -1; e <= 1; e++) line(c, gx0[k], gy0[k] - 8, gx0[k] + e * 17, gy0[k] + 13, 6, INK);
+            dot(c, gx0[k], gy0[k] - 12, 12, light(COL[k / 3], 0.1f));
+            line(c, gx0[k], gy0[k] - 12, gx0[k] + cos(ga[k]) * 24, gy0[k] - 12 + sin(ga[k]) * 24, 9, INK);
+            line(c, gx0[k], gy0[k] - 12, gx0[k] + cos(ga[k]) * 23, gy0[k] - 12 + sin(ga[k]) * 23, 5, 0xFFB9C3D6);
+        }
         // Everything that stands is drawn from back to front in bands.
         float top = camY - H / 2 / zoom - 120, bot = camY + H / 2 / zoom + 160, step = 46;
         for (float y0 = top; y0 < bot; y0 += step) {
@@ -995,7 +1210,7 @@ public class Nightfall extends BigGame {
         }
         if (banner > 0) {
             float z = Math.min(1, (2.6f - banner) * 4);
-            banner(c, wave % 5 == 0 ? "THE BEAST IS HERE" : Tr.f("WAVE #", wave), H / 2 - 150, 60 + 40 * z, wave % 5 == 0 ? 0xFFFF5F5F : WHITE);
+            banner(c, wave % 5 == 0 ? new String[]{"THE BEAST IS HERE", "THE SPIDER IS HERE", "THE REAPER IS HERE"}[bossKind] : Tr.f("WAVE #", wave), H / 2 - 150, 60 + 40 * z, wave % 5 == 0 ? 0xFFFF5F5F : WHITE);
         }
         for (int k = 0; k < E; k++) if (on[k] && ek[k] == BOSS) {
             obox(c, W / 2 - 300, 66, W / 2 + 300, 84, 8, 0xFF2A1430);
@@ -1049,7 +1264,36 @@ public class Nightfall extends BigGame {
             circ(c, x0, y0, r, col);
             return;
         }
-        if (kind == BOSS) {
+        if (kind == GHOST) {
+            float[] p = {x0 - r, y0 + 22, x0 - r, y0 - 8, x0 - r * 0.5f, y0 - 26, x0 + r * 0.5f, y0 - 26, x0 + r, y0 - 8, x0 + r, y0 + 22, x0 + r * 0.45f, y0 + 12 + sin(w) * 5, x0, y0 + 23, x0 - r * 0.45f, y0 + 12 - sin(w) * 5};
+            gpoly(c, hit[k] > 0 ? WHITE : 0xCCA8B8E8, 0x55606FB0, p, 9);
+            return;
+        }
+        if (kind == HOPPER) y0 -= act[k] < 0.5f ? sin(act[k] * 6.28f) * 46 : 0;
+        if (kind == BOSS && bossKind == 1) {
+            // eight legs and a round back
+            for (int e = -1; e <= 1; e += 2) for (int q = 0; q < 4; q++) {
+                float lift = sin(t * 9 + q * 1.6f + e) * 11, kx = x0 + e * (r * 0.9f + q * 6), ky = y0 - 50 + q * 20 - lift, fx1 = x0 + e * (r * 1.7f), fy1 = y0 - 30 + q * 38;
+                for (int pass = 0; pass < 2; pass++) {
+                    line(c, x0 + e * 30, y0 + q * 8 - 10, kx, ky, pass == 0 ? 19 : 11, pass == 0 ? INK : 0xFF4A3A5E);
+                    line(c, kx, ky, fx1, fy1, pass == 0 ? 16 : 9, pass == 0 ? INK : 0xFF5A4870);
+                }
+            }
+            circ(c, x0 - cos(face[k]) * 40, y0 - 14 - sin(face[k]) * 30, r * 0.95f + 4, INK);
+            circ(c, x0 - cos(face[k]) * 40, y0 - 14 - sin(face[k]) * 30, r * 0.95f, col);
+            for (int q = 0; q < 3; q++) circ(c, x0 - cos(face[k]) * 40 + (q - 1) * 24, y0 - 22 - sin(face[k]) * 30, 9, 0xFFB03A5A);
+        } else if (kind == BOSS && bossKind == 2) {
+            float[] p = {x0 - r * 0.95f, y0 + 84 + sin(w * 0.5f) * 5, x0 - r * 0.7f, y0 - 60, x0, y0 - 104, x0 + r * 0.7f, y0 - 60, x0 + r * 0.95f, y0 + 84 - sin(w * 0.5f) * 5, x0 + 26, y0 + 66, x0, y0 + 88, x0 - 26, y0 + 66};
+            opoly(c, col, 9, p, 8);
+            float sx1 = x0 + 78, sy1 = y0 - 118;
+            line(c, x0 + 58, y0 + 74, sx1, sy1, 14, INK);
+            line(c, x0 + 58, y0 + 74, sx1, sy1, 8, 0xFF8A6A4A);
+            arc(c, sx1 - 34, sy1 + 40, 54, 220, 105, 24, INK);
+            arc(c, sx1 - 34, sy1 + 40, 54, 222, 100, 15, 0xFFD5DEEA);
+            circ(c, x0, y0 - 40, 34, 0xFF0C0814);
+            return;
+        }
+        if (kind == BOSS && bossKind == 0) {
             if (charge[k] >= 0 && charge[k] < 0.8f) line(c, x0, y0, x0 + cos(stunA) * 700, y0 + sin(stunA) * 700, 130, alpha(0xFFFF3A3A, 0.16f + 0.2f * charge[k]));
             for (int q = 0; q < 8; q++) {
                 float a0 = q * 0.785f + t * 0.5f, m = r * (1.2f + 0.12f * sin(t * 6 + q));
@@ -1071,6 +1315,15 @@ public class Nightfall extends BigGame {
             line(c, x0 + e * r * 0.7f, y0 + r * 0.1f, x0 + e * r * 0.7f + cos(face[k]) * r * 0.9f, y0 + r * 0.1f + sin(face[k]) * r * 0.7f + s, r * 0.22f, col);
         }
         if (kind == BURSTER) glow(c, x0, y0, r * 1.5f, alpha(0xFFFF7A2E, 0.6f + 0.3f * sin(t * 12 + k)));
+        if (kind == HOPPER) for (int e = -1; e <= 1; e += 2) line(c, x0 + e * r * 0.5f, y0 - r * 0.7f, x0 + e * r * 0.7f, y0 - r * 1.5f, 8, 0xFF5A7A4A);
+        if (kind == SHIELD0) {
+            c.save();
+            c.translate(x0 + cos(face[k]) * 27, y0 + 4 + sin(face[k]) * 22);
+            c.rotate(face[k] * 57.3f);
+            obox(c, -6, -30, 8, 30, 6, 0xFF8A93B4);
+            circ(c, 1, 0, 7, 0xFFFF6B5A);
+            c.restore();
+        }
         if (kind == BRUTE) for (int q = -1; q <= 1; q++) poly(c, 0xFF9A90B8, x0 + q * 18 - 8, y0 - r * 0.8f, x0 + q * 18 + 8, y0 - r * 0.8f, x0 + q * 22, y0 - r * 1.25f);
     }
 
@@ -1084,6 +1337,7 @@ public class Nightfall extends BigGame {
                 glow(c, x0 + e * r * 0.34f, y0, s * 3.4f, alpha(col, 0.8f));
                 circ(c, x0 + e * r * 0.34f, y0, s, light(col, 0.4f));
             }
+            if (ice[k] > 0) circ(c, ex[k], ey[k], r * 1.15f, 0x887FD8FF);
             if (ehp[k] < emax[k] && kind != BOSS) {
                 rect(c, ex[k] - r, ey[k] - r - 14, ex[k] + r, ey[k] - r - 9, 0xAA140A20);
                 rect(c, ex[k] - r, ey[k] - r - 14, ex[k] - r + r * 2 * ehp[k] / emax[k], ey[k] - r - 9, 0xFFFF5F5F);
@@ -1092,7 +1346,10 @@ public class Nightfall extends BigGame {
         for (int k = 0; k < B; k++) if (bl[k] > 0) {
             int g = bk[k];
             float vx0 = bvx[k], vy0 = bvy[k], l = dist(0, 0, vx0, vy0), len = g == Guns.LASER ? 110 : g == Guns.RIFLE ? 60 : 26;
-            if (g == 20) {
+            if (g == 21) {
+                for (int q = 0; q < 3; q++) line(c, bx[k] + cos(q * 1.047f) * 13, by[k] + sin(q * 1.047f) * 13, bx[k] - cos(q * 1.047f) * 13, by[k] - sin(q * 1.047f) * 13, 3, 0xEEF0F4FF);
+                ring(c, bx[k], by[k], 9, 2.5f, 0xEEF0F4FF);
+            } else if (g == 20) {
                 glow(c, bx[k], by[k], 30, 0xAA7CFF8A);
                 circ(c, bx[k], by[k], 9, 0xFFD8FFB0);
             } else if (g == Guns.FLAMER) {
@@ -1197,6 +1454,12 @@ public class Nightfall extends BigGame {
             case LEECH: heart(c, x0, y0 - s * 0.2f, s * 0.8f, d); poly(c, WHITE, x0 - s * 0.5f, y0, x0 - s * 0.1f, y0, x0 - s * 0.3f, y0 + s * 0.8f); poly(c, WHITE, x0 + s * 0.1f, y0, x0 + s * 0.5f, y0, x0 + s * 0.3f, y0 + s * 0.8f); break;
             case BLAST: star(c, x0, y0, s * 1.3f, 0, d); star(c, x0, y0, s * 0.7f, 0.6f, GOLD); break;
             case RAPID: for (int k = 0; k < 3; k++) line(c, x0 - s + k * s * 0.8f, y0 + s * 0.7f, x0 - s * 0.4f + k * s * 0.8f, y0 - s * 0.7f, s * 0.35f, d); break;
+            case CHILL: for (int k = 0; k < 3; k++) line(c, x0 - cos(k * 1.047f) * s, y0 - sin(k * 1.047f) * s, x0 + cos(k * 1.047f) * s, y0 + sin(k * 1.047f) * s, s * 0.24f, d); break;
+            case SHRAPNEL: for (int k = 0; k < 8; k++) line(c, x0 + cos(k * 0.785f) * s * 0.4f, y0 + sin(k * 0.785f) * s * 0.4f, x0 + cos(k * 0.785f) * s * 1.1f, y0 + sin(k * 0.785f) * s * 1.1f, s * 0.25f, d); break;
+            case SPIKES: ring(c, x0, y0, s * 0.6f, s * 0.3f, d); for (int k = 0; k < 6; k++) circ(c, x0 + cos(k * 1.047f) * s, y0 + sin(k * 1.047f) * s, s * 0.2f, d); break;
+            case WIND: for (int k = -1; k <= 1; k++) line(c, x0 - s, y0 + k * s * 0.55f, x0 + s * (0.8f - Math.abs(k) * 0.3f), y0 + k * s * 0.55f, s * 0.26f, d); break;
+            case FORTUNE: for (int k = 0; k < 4; k++) circ(c, x0 + cos(k * 1.571f + 0.785f) * s * 0.5f, y0 + sin(k * 1.571f + 0.785f) * s * 0.5f, s * 0.45f, d); break;
+            case TURRET: circ(c, x0 - s * 0.2f, y0, s * 0.55f, d); line(c, x0, y0, x0 + s, y0 - s * 0.3f, s * 0.3f, d); for (int k = -1; k <= 1; k++) line(c, x0 - s * 0.2f, y0, x0 - s * 0.2f + k * s * 0.7f, y0 + s, s * 0.2f, d); break;
             default: circ(c, x0, y0, s * 0.8f, d); circ(c, x0, y0, s * 0.35f, GOLD);
         }
     }

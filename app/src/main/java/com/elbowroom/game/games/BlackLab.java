@@ -83,8 +83,56 @@ public class BlackLab extends BigGame {
             "D..D......DD...D..D7D..D",
             "D.....D..h..L..D..DDD..D",
             "DS.L..D........D...L..SD",
-            "DDDDDDDDDDDDDDDDDDDDDDDD"}};
-    static final int[] FLOOR_TINT = {0xFF6E7A9A, 0xFF8A7466, 0xFF5E8A74}, FOG = {0x0A0C18, 0x140806, 0x06120E};
+            "DDDDDDDDDDDDDDDDDDDDDDDD"}, {
+            "EEEEEEEEEEEEEEEEEEEEEEEE",
+            "ES...L.....EE.....L...SE",
+            "E..EE..E...h....E..EE..E",
+            "E..E...E.L.....LE...E..E",
+            "E....b.EE..EE..EE.b....E",
+            "EL..........3.........LE",
+            "E..EEE..E.......E..EEE.E",
+            "E....E..E..EEE..E..E...E",
+            "E.h..E.....EcE.....E.s.E",
+            "EE..EE..L..E.E..L..EE.EE",
+            "E..........E.E.........E",
+            "E..E..EE...q...b.EE..E.E",
+            "E..E..EE.........EE..E.E",
+            "E..........E.E.........E",
+            "EE..EE..L..E.E..L..EE.EE",
+            "E.s..E.....EcE.....E.h.E",
+            "E....E..E..EEE..E..E...E",
+            "E..EEE..E.......E..EEE.E",
+            "EL..........5.........LE",
+            "E....b.EE..EE..EE.b....E",
+            "E..E...E.L..6..LE...E..E",
+            "E..EE..E...s....E..EE..E",
+            "ES...L.4...EE...7.L...SE",
+            "EEEEEEEEEEEEEEEEEEEEEEEE"}, {
+            "FFFFFFFFFFFFFFFFFFFFFFFF",
+            "FS..F....L....L....F..SF",
+            "F...F..............F...F",
+            "F.L.F..F..F..F..F..F.L.F",
+            "F......b....1.....b....F",
+            "FFF.F..F..F..F..F..F.FFF",
+            "F......................F",
+            "F..F..FFF......FFF..F..F",
+            "F.h..cF...L..L...Fc..s.F",
+            "F..F..F..........F..F..F",
+            "F.........FFFF.........F",
+            "FL.3.....FF.qFF.....4.LF",
+            "FL........F..F........LF",
+            "F.........F..F.........F",
+            "F..F..F..........F..F..F",
+            "F.s..cF...L..L...Fc..h.F",
+            "F..F..FFF......FFF..F..F",
+            "F......................F",
+            "FFF.F..F..F..F..F..F.FFF",
+            "F......b...5.6....b....F",
+            "F.L.F..F..F..F..F..F.L.F",
+            "F...F.......7......F...F",
+            "FS..F....L....L....F..SF",
+            "FFFFFFFFFFFFFFFFFFFFFFFF"}};
+    static final int[] FLOOR_TINT = {0xFF6E7A9A, 0xFF8A7466, 0xFF5E8A74, 0xFF9CB8D8, 0xFFB89A62}, FOG = {0x0A0C18, 0x140806, 0x06120E, 0x101C30, 0x1C1206};
 
     final byte[] wall = new byte[G * G];
     final float[] x = new float[F], y = new float[F], vx = new float[F], vy = new float[F], a0 = new float[F], hp = new float[F], arm = new float[F], cool = new float[F], dead = new float[F], hurt = new float[F], kick = new float[F],
@@ -94,6 +142,29 @@ public class BlackLab extends BigGame {
     final Look[] look = new Look[F];
     final int[] team = new int[F];
     float clock = 300;
+    /** Gun game: how far everybody has come on the ladder of weapons. */
+    final int[] rung = new int[F];
+    static final int[] LADDER = {Guns.PISTOL, Guns.SMG, Guns.SHOTGUN, Guns.RIFLE, Guns.LASER, Guns.MINIGUN, Guns.FLAMER, Guns.ROCKET};
+    static final int[] SIDE = {0xFFFF5A4F, 0xFF3F9BFF};
+
+    boolean mates(int i, int j) {
+        return stage == 1 && i % 2 == j % 2;
+    }
+
+    int side(int k) {
+        int q = 0;
+        for (int i = 0; i < F; i++) if (i % 2 == k) q += frags[i];
+        return q;
+    }
+
+    int goal() {
+        return stage == 1 ? 30 : stage == 2 ? LADDER.length * 2 : GOAL;
+    }
+
+    /** What counts for player i: kills, those of the team, or steps on the ladder. */
+    int points(int i) {
+        return stage == 1 ? side(i % 2) : stage == 2 ? rung[i] : frags[i];
+    }
     float[] startX = new float[16], startY = new float[16];
     int starts;
 
@@ -128,7 +199,7 @@ public class BlackLab extends BigGame {
         for (int j = 0; j < G; j++) for (int i = 0; i < G; i++) {
             char c = m[j].charAt(i);
             float px = i + 0.5f, py = j + 0.5f;
-            wall[i + j * G] = (byte) (c == '#' ? 1 : c >= 'A' && c <= 'D' ? c - 'A' + 2 : 0);
+            wall[i + j * G] = (byte) (c == '#' ? 1 : c >= 'A' && c <= 'F' ? c - 'A' + 2 : 0);
             if (c == 'S') {
                 startX[starts] = px;
                 startY[starts++] = py;
@@ -154,7 +225,7 @@ public class BlackLab extends BigGame {
         }
         for (int i = 0; i < F; i++) {
             look[i] = i < n ? Look.of[i] : Look.random(rnd, Look.HATS, Look.EXTRAS);
-            if (i >= n) look[i].color = (i * 3 + 1) % Look.PAINT.length;
+            if (i >= n) look[i].color = stage == 1 ? i % 2 : (i * 3 + 1) % Look.PAINT.length;
             x[i] = y[i] = -9;
         }
         for (int i = 0; i < F; i++) born(i);
@@ -193,7 +264,14 @@ public class BlackLab extends BigGame {
         quad[i] = 0;
         gun[i] = 0;
         for (int k = 0; k < Guns.COUNT; k++) ammo[i][k] = 0;
+        if (stage == 2) arm(i);
         path[i] = -1;
+    }
+
+    /** Gun game: hands over the weapon of the step. */
+    void arm(int i) {
+        gun[i] = LADDER[Math.min(LADDER.length - 1, rung[i] / 2)];
+        ammo[i][gun[i]] = 999;
     }
 
     // ---------------------------------------------------------------- geometry
@@ -259,7 +337,7 @@ public class BlackLab extends BigGame {
     int aimAt(int i, float cone) {
         int b0 = -1;
         float best = cone;
-        for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0) {
+        for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0 && !mates(i, j)) {
             float d = dist(x[i], y[i], x[j], y[j]), off = Math.abs(adiff(ang(x[j] - x[i], y[j] - y[i]), a0[i]));
             if (off > best || !sees(x[i], y[i], x[j], y[j])) continue;
             best = off;
@@ -282,7 +360,7 @@ public class BlackLab extends BigGame {
             float h = a0[i] + rr(-1, 1) * Guns.SPREAD[g] * 0.6f, dx = cos(h), dy = sin(h), wd = ray(x[i], y[i], dx, dy);
             int goal = -1;
             float gd = wd;
-            for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0) {
+            for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0 && !mates(i, j)) {
                 float rx = x[j] - x[i], ry = y[j] - y[i], along = rx * dx + ry * dy;
                 if (along <= 0 || Math.abs(rx * dy - ry * dx) > 0.36f) continue;
                 if (g == Guns.LASER && along < wd) harm(j, i, dmg * 1.6f, x[i], y[i]);
@@ -362,7 +440,7 @@ public class BlackLab extends BigGame {
     }
 
     void harm(int j, int who, float dmg, float px, float py) {
-        if (safe[j] > 0 || dead[j] > 0 || overT >= 0) return;
+        if (safe[j] > 0 || dead[j] > 0 || overT >= 0 || who != j && mates(who, j)) return;
         // Robots hit people a little softer.
         if (j < n && human[j] && !(who < n && human[who])) dmg *= 0.62f;
         float soak = Math.min(arm[j], dmg * 0.6f);
@@ -382,10 +460,19 @@ public class BlackLab extends BigGame {
         if (who == j) frags[j] = Math.max(0, frags[j] - 1);
         else {
             frags[who]++;
+            deed(who, Progress.FRAGS, 1);
+            if (stage == 2) {
+                rung[who]++;
+                if (rung[who] % 2 == 0 && rung[who] < goal()) {
+                    ammo[who][gun[who]] = 0;
+                    arm(who);
+                    if (who < n && human[who]) snd(Sfx.POWER);
+                }
+            }
             if (who < n && human[who]) snd(Sfx.COIN);
         }
         // the fallen one leaves their gun
-        if (gun[j] > 0) for (int q = 0; q < items; q++) if (ik[q] == 'x') {
+        if (gun[j] > 0 && stage != 2) for (int q = 0; q < items; q++) if (ik[q] == 'x') {
             left[q] = true;
             ik[q] = (char) ('0' + gun[j]);
             ix[q] = x[j];
@@ -401,8 +488,8 @@ public class BlackLab extends BigGame {
         feedCol[0] = who < n ? COL[who] : 0xFFD8D0FF;
         feedT = 4;
         if (j < n) snd(Sfx.VOICE + j);
-        for (int i = 0; i < n; i++) score[i] = frags[i];
-        if (frags[who] >= GOAL) end();
+        for (int i = 0; i < n; i++) score[i] = points(i);
+        if (points(who) >= goal()) end();
     }
 
     String name(int i) {
@@ -457,7 +544,7 @@ public class BlackLab extends BigGame {
             int old = foe[i];
             foe[i] = -1;
             float best = 1e9f;
-            for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0) {
+            for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0 && !mates(i, j)) {
                 float d = dist(x[i], y[i], x[j], y[j]);
                 if (d < best && d < 15 && (Math.abs(adiff(ang(x[j] - x[i], y[j] - y[i]), a0[i])) < 1.2f || d < 3 || hurt[i] > 0.2f && by[i] == j) && sees(x[i], y[i], x[j], y[j])) {
                     best = d;
@@ -473,7 +560,7 @@ public class BlackLab extends BigGame {
             for (int q = 0; q < items; q++) {
                 char k = ik[q];
                 if (gone[q] > 0 || k == 'b' || k == 'x') continue;
-                float w = k == 'h' ? (100 - hp[i]) / 40 : k == 's' ? (60 - arm[i]) / 50 : k == 'q' ? 2.4f : ammo[i][k - '0'] > 0 ? 0.2f : gun[i] == 0 ? 2.5f : 1;
+                float w = k == 'h' ? (100 - hp[i]) / 40 : k == 's' ? (60 - arm[i]) / 50 : k == 'q' ? 2.4f : stage == 2 ? 0 : ammo[i][k - '0'] > 0 ? 0.2f : gun[i] == 0 ? 2.5f : 1;
                 w /= 3 + dist(x[i], y[i], ix[q], iy[q]) * 0.6f;
                 if (w > value) {
                     value = w;
@@ -482,7 +569,7 @@ public class BlackLab extends BigGame {
             }
             if (goal < 0 || value < 0.14f && gun[i] > 0) {
                 float bd = 1e9f;
-                for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0 && dist(x[i], y[i], x[j], y[j]) < bd) {
+                for (int j = 0; j < F; j++) if (j != i && dead[j] <= 0 && !mates(i, j) && dist(x[i], y[i], x[j], y[j]) < bd) {
                     bd = dist(x[i], y[i], x[j], y[j]);
                     goal = (int) x[j] + (int) y[j] * G;
                 }
@@ -629,7 +716,8 @@ public class BlackLab extends BigGame {
             quad[i] = 12;
             gone[q] = 60;
             snd(Sfx.POWER);
-        } else {
+        } else if (stage == 2) return;
+        else {
             int g = k - '0';
             if (ammo[i][g] >= Guns.AMMO[g] * 1.5f) return;
             ammo[i][g] += Guns.AMMO[g];
@@ -654,12 +742,12 @@ public class BlackLab extends BigGame {
     private void paint() {
         if (texOf == level && tex != null) return;
         texOf = level;
-        if (tex == null) tex = new int[9][];
+        if (tex == null) tex = new int[11][];
         Bitmap b = Bitmap.createBitmap(TX, TX, Bitmap.Config.ARGB_8888);
         java.util.Random r = new java.util.Random(4);
         float keep = res;
         res = 1;
-        for (int k = 0; k < 9; k++) {
+        for (int k = 0; k < 11; k++) {
             Canvas c = new Canvas(b);
             b.eraseColor(0xFF000000);
             switch (k) {
@@ -710,20 +798,37 @@ public class BlackLab extends BigGame {
                     for (int e = 0; e < 5; e++) box(c, 4 + e * 13, 0, 9 + e * 13, 10 + r.nextInt(30), 3, 0xCC6FD04A);
                     break;
                 case 6:
+                    // blocks of ice
+                    rect(c, 0, 0, 64, 64, 0xFF7FA8D8);
+                    for (int f = 0; f < 4; f++) for (int e = -1; e < 3; e++) {
+                        gbox(c, e * 32 + f % 2 * 16 + 1, f * 16 + 1, e * 32 + f % 2 * 16 + 31, f * 16 + 15, 3, 0xFFE4F4FF, 0xFFA4C8EC);
+                        line(c, e * 32 + f % 2 * 16 + 6, f * 16 + 11, e * 32 + f % 2 * 16 + 14, f * 16 + 4, 1.6f, WHITE);
+                    }
+                    for (int e = 0; e < 7; e++) poly(c, 0xFFF4FBFF, e * 10 - 2, 0, e * 10 + 7, 0, e * 10 + 2, 7 + r.nextInt(12));
+                    break;
+                case 7:
+                    // golden blocks with a sun
+                    rect(c, 0, 0, 64, 64, 0xFF6A4A20);
+                    for (int f = 0; f < 3; f++) for (int e = -1; e < 2; e++) gbox(c, e * 43 + f % 2 * 21 + 1, f * 21.3f + 1, e * 43 + f % 2 * 21 + 41, f * 21.3f + 20, 2, 0xFFF0CC74, 0xFFB88A3C);
+                    circ(c, 32, 31, 12, 0xFF8A5A20);
+                    circ(c, 32, 31, 9.5f, 0xFFFFD85A);
+                    for (int e = 0; e < 8; e++) line(c, 32 + cos(e * 0.785f) * 12, 31 + sin(e * 0.785f) * 12, 32 + cos(e * 0.785f) * 17, 31 + sin(e * 0.785f) * 17, 2.4f, 0xFFFFD85A);
+                    break;
+                case 8:
                     // floor
                     rect(c, 0, 0, 64, 64, FLOOR_TINT[level]);
                     for (int f = 0; f < 2; f++) for (int e = 0; e < 2; e++) gbox(c, e * 32 + 1, f * 32 + 1, e * 32 + 31, f * 32 + 31, 2, light(FLOOR_TINT[level], 0.1f + 0.08f * ((e + f) % 2)), shade(FLOOR_TINT[level], 0.12f));
                     for (int e = 0; e < 14; e++) circ(c, r.nextInt(64), r.nextInt(64), 1 + r.nextInt(3), 0x22000000);
                     break;
-                case 7:
-                    rect(c, 0, 0, 64, 64, level == 0 ? 0xFF4A5470 : level == 1 ? 0xFF4A3834 : 0xFF33463E);
+                case 9:
+                    rect(c, 0, 0, 64, 64, new int[]{0xFF4A5470, 0xFF4A3834, 0xFF33463E, 0xFF5A7098, 0xFF5A4426}[level]);
                     for (int e = 0; e < 4; e++) {
                         rect(c, 0, e * 16, 64, e * 16 + 1.5f, 0x66000000);
                         rect(c, e * 16, 0, e * 16 + 1.5f, 64, 0x66000000);
                     }
                     box(c, 0, 26, 64, 38, 0, 0xFF2A3044);
                     break;
-                case 8:
+                case 10:
                     rect(c, 0, 0, 64, 64, 0xFF20263A);
                     box(c, 8, 8, 56, 56, 4, 0xFFFFFFFF);
                     break;
@@ -734,7 +839,7 @@ public class BlackLab extends BigGame {
             // Pixels that shine by themselves lose their top bit.
             for (int q = 0; q < TX * TX; q++) {
                 int u = q & 63, v = q >> 6, s = tex[k][q], g = s >> 8 & 255, r0 = s >> 16 & 255;
-                if (k == 1 && v >= 29 && v < 34 || k == 2 && Math.max(g, r0) > 170 && v < 54 || k == 3 && u >= 22 && u < 42 && v >= 26 && v < 50 && r0 > 150 || k == 5 && g > r0 + 60) tex[k][q] = s & 0x7FFFFFFF;
+                if (k == 1 && v >= 29 && v < 34 || k == 2 && Math.max(g, r0) > 170 && v < 54 || k == 3 && u >= 22 && u < 42 && v >= 26 && v < 50 && r0 > 150 || k == 5 && g > r0 + 60 || k == 7 && r0 > 250 && u > 18 && u < 46 && v > 17 && v < 46) tex[k][q] = s & 0x7FFFFFFF;
             }
         }
         res = keep;
@@ -743,7 +848,7 @@ public class BlackLab extends BigGame {
 
     private void bake() {
         int m = G * LM;
-        float[][] warm = {{1, 1, 1.12f}, {0.45f, 1.1f, 1.5f}}, tint = level == 1 ? new float[][]{{1.3f, 0.86f, 0.6f}, {1.6f, 0.42f, 0.24f}} : level == 2 ? new float[][]{{1, 1.12f, 0.8f}, {0.5f, 1.5f, 0.6f}} : warm;
+        float[][] warm = {{1, 1, 1.12f}, {0.45f, 1.1f, 1.5f}}, tint = level == 1 ? new float[][]{{1.3f, 0.86f, 0.6f}, {1.6f, 0.42f, 0.24f}} : level == 2 ? new float[][]{{1, 1.12f, 0.8f}, {0.5f, 1.5f, 0.6f}} : level == 3 ? new float[][]{{0.86f, 1, 1.25f}, {0.5f, 0.8f, 1.7f}} : level == 4 ? new float[][]{{1.25f, 1.05f, 0.7f}, {1.6f, 0.9f, 0.3f}} : warm;
         float[] red = new float[m * m], green = new float[m * m], blue = new float[m * m];
         for (int k = 0; k < lamps; k++) {
             float r = lampC[k] == 0 ? 7.5f : 5.5f;
@@ -878,7 +983,7 @@ public class BlackLab extends BigGame {
         cast(p, bw, bh, hz, px, py, ca, sa, foc, eye, boost);
         int m = 0;
         for (int k = 0; k < F; k++) if (k != i && dead[k] <= 0) m = add(m, k, x[k], y[k], px, py, ca, sa);
-        for (int k = 0; k < items; k++) if (gone[k] <= 0 && ik[k] != 'x') m = add(m, 100 + k, ix[k], iy[k], px, py, ca, sa);
+        for (int k = 0; k < items; k++) if (gone[k] <= 0 && ik[k] != 'x' && (stage != 2 || ik[k] > '9' || ik[k] < '0')) m = add(m, 100 + k, ix[k], iy[k], px, py, ca, sa);
         for (int k = 0; k < B && m < 70; k++) if (bl[k] > 0) m = add(m, 200 + k, bx[k], by0[k], px, py, ca, sa);
         for (int k = 0; k < X && m < 78; k++) if (et[k] > 0) m = add(m, 300 + k, ex[k], ey[k], px, py, ca, sa);
         for (int k = 1; k < m; k++) {
@@ -938,7 +1043,7 @@ public class BlackLab extends BigGame {
     /** Floor, ceiling and walls into the pixel buffer. */
     private void cast(int[] p, int bw, int bh, int hz, float px, float py, float ca, float sa, float foc, float eye, int boost) {
         int m = G * LM, fog = FOG[level], fr = fog >> 16 & 255, fg = fog >> 8 & 255, fb = fog & 255;
-        int[] fl = tex[6], ce = tex[7], lampT = tex[8];
+        int[] fl = tex[8], ce = tex[9], lampT = tex[10];
         for (int j = 0; j < bh; j++) {
             boolean down = j >= hz;
             float yy = down ? j - hz + 0.5f : hz - j - 0.5f, d = (down ? eye : 1 - eye) * foc / yy;
@@ -1134,7 +1239,7 @@ public class BlackLab extends BigGame {
             float dx = x[k] - x[i], dy = y[k] - y[i], d = dx * cos(a0[i]) + dy * sin(a0[i]), sd = dy * cos(a0[i]) - dx * sin(a0[i]);
             if (d < 1 || Math.abs(sd) > d * 0.8f || !sees(x[i], y[i], x[k], y[k])) continue;
             float sc = w * 0.62f / d;
-            otext(c, NAME[k], w / 2 + sd * sc, h / 2 - sc * 0.44f, clamp(sc * 0.1f, 11, 22) * Math.max(0.8f, g), COL[k]);
+            otext(c, NAME[k], w / 2 + sd * sc, h / 2 - sc * 0.44f, clamp(sc * 0.1f, 11, 22) * Math.max(0.8f, g), mates(i, k) ? 0xFF7CF29A : COL[k]);
         }
     }
 
@@ -1151,10 +1256,11 @@ public class BlackLab extends BigGame {
         text(c, s, x0 + 122 * g, y0 + 28 * g, fit(s, 15 * g, 138 * g), Guns.TINT[gun[i]]);
         {
             int lead = 0;
-            for (int k = 0; k < F; k++) if (frags[k] > frags[lead]) lead = k;
-            otext(c, frags[i] + " / " + GOAL, w - 58 * g, 24 * g, 28 * g, frags[i] == frags[lead] ? GOLD : WHITE);
+            for (int k = 0; k < F; k++) if (points(k) > points(lead)) lead = k;
+            otext(c, points(i) + " / " + goal(), w - 58 * g, 24 * g, 28 * g, points(i) == points(lead) ? GOLD : WHITE);
             text(c, (int) Math.max(0, clock) / 60 + ":" + (Math.max(0, clock) % 60 < 10 ? "0" : "") + (int) Math.max(0, clock) % 60, w - 58 * g, 52 * g, 18 * g, 0xFFD8D0FF);
-            if (lead != i) text(c, name(lead) + " " + frags[lead], w - 58 * g, 74 * g, fit(name(lead) + " " + frags[lead], 14 * g, 110 * g), lead < n ? COL[lead] : 0xFFCDBDF0);
+            String rival = stage == 1 ? Tr.t(i % 2 == 0 ? "BLUE TEAM" : "RED TEAM") + " " + side(1 - i % 2) : name(lead) + " " + points(lead);
+            if (stage == 1 || lead != i) text(c, rival, w - 58 * g, 74 * g, fit(rival, 14 * g, 110 * g), stage == 1 ? SIDE[1 - i % 2] : lead < n ? COL[lead] : 0xFFCDBDF0);
         }
         if (feedT > 0) for (int k = 0; k < (h > 500 ? 4 : 2); k++) if (feed[k] != null) text(c, feed[k], w / 2, (h > 500 ? 66 : 18) + k * 20 * g, 15 * g, alpha(feedCol[k], Math.min(1, feedT) * (1 - k * 0.22f)));
         if (quad[i] > 0) otext(c, "x3  " + (int) Math.ceil(quad[i]), w / 2, h * 0.24f, 30 * g, 0xFFD88CFF);
@@ -1163,7 +1269,7 @@ public class BlackLab extends BigGame {
     @Override
     public int result() {
         int b0 = 0;
-        for (int i = 0; i < n; i++) if (human[i] || !human[0]) b0 = Math.max(b0, frags[i]);
+        for (int i = 0; i < n; i++) if (human[i] || !human[0]) b0 = Math.max(b0, points(i));
         return b0;
     }
 

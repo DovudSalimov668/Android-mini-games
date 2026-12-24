@@ -19,9 +19,13 @@ public class NeonGp extends BigGame {
             {900, 700, 1700, 560, 2500, 640, 3300, 900, 3420, 1650, 2700, 1900, 2250, 2350, 2900, 2750, 3450, 3200, 2700, 3560, 1750, 3440, 1500, 2700, 1150, 2150, 640, 1550},
             {700, 1000, 1400, 620, 2050, 1080, 2700, 640, 3400, 1100, 3350, 1900, 2700, 2200, 3300, 2800, 2900, 3500, 2050, 3250, 1650, 2550, 1150, 3150, 640, 2600, 900, 1800},
             {820, 820, 1650, 700, 2150, 1250, 1700, 1800, 2300, 2150, 3000, 1650, 3050, 900, 3560, 1300, 3500, 2300, 2950, 2850, 3200, 3450, 2300, 3560, 1500, 3100, 750, 3350, 600, 2300, 1050, 1600},
-            {1000, 1000, 2048, 640, 3100, 1000, 3460, 2048, 3100, 3100, 2300, 3000, 2048, 2350, 1500, 2100, 1300, 2700, 1650, 3420, 800, 3300, 600, 2048}};
-    static final int[] FOG = {0xFF2A1458, 0xFFCFE6FA, 0xFF5A1F1A, 0xFF8FD0FF}, SKY = {0xFF0C0626, 0xFF5FA8EA, 0xFF1A0A18, 0xFF2F7FE0};
-    static final int NITRO = 0, ROCKET = 1, OIL = 2, GUARD = 3, PULSE = 4, TRIPLE = 5;
+            {1000, 1000, 2048, 640, 3100, 1000, 3460, 2048, 3100, 3100, 2300, 3000, 2048, 2350, 1500, 2100, 1300, 2700, 1650, 3420, 800, 3300, 600, 2048},
+            {760, 900, 1500, 700, 2200, 900, 2500, 1500, 3100, 1200, 3500, 700, 3560, 1700, 3100, 2300, 3500, 3000, 2900, 3520, 2100, 3300, 1900, 2600, 1300, 2400, 1000, 3100, 560, 2500, 900, 1700},
+            {620, 1400, 1200, 700, 2100, 640, 3000, 700, 3540, 1300, 3400, 2100, 2600, 1900, 2000, 1500, 1500, 2000, 2100, 2600, 3000, 2700, 3400, 3300, 2500, 3560, 1500, 3450, 700, 2900, 560, 2100},
+            {1100, 700, 1800, 950, 2300, 560, 3100, 700, 3540, 1400, 3050, 1900, 3500, 2500, 3300, 3300, 2500, 3500, 2200, 2900, 1700, 2500, 1500, 3200, 900, 3500, 540, 2800, 950, 2200, 560, 1400},
+            {900, 1100, 1700, 640, 2700, 800, 3500, 700, 3480, 1700, 2700, 2048, 3480, 2500, 3300, 3480, 2300, 3300, 1700, 3560, 900, 3300, 640, 2500, 1300, 1900}};
+    static final int[] FOG = {0xFF2A1458, 0xFFCFE6FA, 0xFF5A1F1A, 0xFF8FD0FF, 0xFFB8E0B0, 0xFFF0C890, 0xFFFFC8E4, 0xFF2A2C4A}, SKY = {0xFF0C0626, 0xFF5FA8EA, 0xFF1A0A18, 0xFF2F7FE0, 0xFF4FA0B8, 0xFFD88A4A, 0xFFB87AE8, 0xFF05060F};
+    static final int NITRO = 0, ROCKET = 1, OIL = 2, GUARD = 3, PULSE = 4, TRIPLE = 5, STAR = 6, GOOSE = 7;
     static final String[] ITEM = {"NITRO", "ROCKET", "OIL", "SHIELD", "PULSE", "TRIPLE NITRO"};
     static final int[] PRIZE = {10, 8, 6, 5, 4, 3, 2, 1};
 
@@ -62,8 +66,18 @@ public class NeonGp extends BigGame {
             look[i] = i < n ? Look.of[i] : Look.random(rnd, Look.HATS, Look.EXTRAS);
             if (i >= n) look[i].color = (i * 2 + 3) % Look.PAINT.length;
         }
-        track = level > 3 ? 0 : level;
+        track = cup() ? level == 4 ? 0 : 4 : level > 4 ? level - 1 : level;
         start();
+    }
+
+    /** Four tracks in a row, points for every race. */
+    boolean cup() {
+        return level == 4 || level == 9;
+    }
+
+    /** The three speeds of the menu. */
+    float haste() {
+        return stage == 0 ? 1 : stage == 1 ? 1.13f : 1.28f;
     }
 
     void start() {
@@ -149,7 +163,7 @@ public class NeonGp extends BigGame {
         res = s;
         c.scale(s, s);
         java.util.Random r = new java.util.Random(k + 3);
-        int[] base = {0xFF150A34, 0xFFEAF3FC, 0xFF3A1A1E, 0xFFBFE4FF};
+        int[] base = {0xFF150A34, 0xFFEAF3FC, 0xFF3A1A1E, 0xFFBFE4FF, 0xFF4F9A48, 0xFFE8B870, 0xFFFFD0E6, 0xFF8A8EA4};
         rect(c, 0, 0, WORLD, WORLD, base[k]);
         if (k == 0) {
             for (int q = 0; q <= 32; q++) {
@@ -165,8 +179,31 @@ public class NeonGp extends BigGame {
                 oval(c, x0, y0, z0, z0 * 0.8f, 0xFFFF7A1E);
                 oval(c, x0 - z0 * 0.2f, y0, z0 * 0.5f, z0 * 0.36f, 0xFFFFD23F);
             }
-        } else for (int q = 0; q < 200; q++) glow(c, r.nextFloat() * WORLD, r.nextFloat() * WORLD, 90 + r.nextFloat() * 240, 0xAAFFFFFF);
-        int[] rim = {0xFF2AF0FF, 0xFFE8344F, 0xFFFFB02E, 0xFFFFFFFF}, rim2 = {0xFFFF3FC0, 0xFFFFFFFF, 0xFF4A1A14, 0xFF7A5CFF}, road = {0xFF2C2450, 0xFFA9BCD6, 0xFF6A5458, 0xFFD8A8F0}, road2 = {0xFF342B5E, 0xFFB4C6DE, 0xFF745E62, 0xFFE2B8F6};
+        } else if (k == 3) for (int q = 0; q < 200; q++) glow(c, r.nextFloat() * WORLD, r.nextFloat() * WORLD, 90 + r.nextFloat() * 240, 0xAAFFFFFF);
+        else if (k == 4) {
+            for (int q = 0; q < 900; q++) circ(c, r.nextFloat() * WORLD, r.nextFloat() * WORLD, 12 + r.nextFloat() * 34, q % 3 == 0 ? 0xFF3F8A40 : q % 3 == 1 ? 0xFF62B054 : 0xFF459048);
+            // a river winds through the jungle
+            for (int pass = 0; pass < 2; pass++) for (int q = 0; q < 60; q++) line(c, q * WORLD / 60, 2048 + sin(q * 0.42f) * 330, (q + 1) * WORLD / 60, 2048 + sin((q + 1) * 0.42f) * 330, pass == 0 ? 330 : 270, pass == 0 ? 0xFFD8C88A : 0xFF3FA8D8);
+        } else if (k == 5) {
+            for (int q = 0; q < 260; q++) {
+                float x0 = r.nextFloat() * WORLD, y0 = r.nextFloat() * WORLD;
+                for (int e = 0; e < 4; e++) line(c, x0, y0 + e * 26, x0 + 150, y0 + e * 26 + 18, 9, 0x55B07838);
+            }
+            for (int q = 0; q < 60; q++) glow(c, r.nextFloat() * WORLD, r.nextFloat() * WORLD, 200, 0x55FFE0A0);
+        } else if (k == 6) {
+            for (int q = 0; q < 700; q++) {
+                int[] sweet = {0xFFFF8AC0, 0xFFFFE27A, 0xFF8FE8D8, 0xFFB98CFF, WHITE};
+                float x0 = r.nextFloat() * WORLD, y0 = r.nextFloat() * WORLD, g = r.nextFloat() * 6;
+                line(c, x0, y0, x0 + cos(g) * 40, y0 + sin(g) * 40, 13, sweet[q % 5]);
+            }
+        } else for (int q = 0; q < 220; q++) {
+            float x0 = r.nextFloat() * WORLD, y0 = r.nextFloat() * WORLD, z0 = 20 + r.nextFloat() * 110;
+            circ(c, x0, y0, z0, 0xFF7A7E94);
+            circ(c, x0 + z0 * 0.1f, y0 + z0 * 0.1f, z0 * 0.8f, 0xFF6A6E84);
+            arc(c, x0, y0, z0, 190, 130, 8, 0xFFB0B4C8);
+        }
+        int[] rim = {0xFF2AF0FF, 0xFFE8344F, 0xFFFFB02E, 0xFFFFFFFF, 0xFFF0E0A8, 0xFFD8483A, 0xFFFF4F9A, 0xFF5FE0FF}, rim2 = {0xFFFF3FC0, 0xFFFFFFFF, 0xFF4A1A14, 0xFF7A5CFF, 0xFF8A5A34, 0xFFFFF4E0, 0xFFFFFFFF, 0xFF3A4068},
+                road = {0xFF2C2450, 0xFFA9BCD6, 0xFF6A5458, 0xFFD8A8F0, 0xFF9A7A52, 0xFF7A6A64, 0xFF8A5A48, 0xFF4A5070}, road2 = {0xFF342B5E, 0xFFB4C6DE, 0xFF745E62, 0xFFE2B8F6, 0xFFA4845A, 0xFF84746C, 0xFF966452, 0xFF545A7C};
         stripe(c, HALF * 2 + 74, alpha(0xFF100820, 0.5f), 0, 1);
         for (int q = 0; q < S; q += 4) for (int z0 = 0; z0 < 4; z0++) line(c, tx[q + z0], ty[q + z0], tx[q + z0 + 1], ty[q + z0 + 1], HALF * 2 + 42, q / 4 % 2 == 0 ? rim[k] : rim2[k]);
         stripe(c, HALF * 2, road[k], 0, 1);
@@ -216,7 +253,7 @@ public class NeonGp extends BigGame {
     }
 
     protected void icon(Canvas c, int i, int k, float x0, float y0, float s, int col) {
-        if (k == 0) prize(c, itemSpin[i] > 0 ? (int) (t * 14) % 6 : item[i], x0, y0, s * 1.15f);
+        if (k == 0) prize(c, itemSpin[i] > 0 ? (int) (t * 14) % 8 : item[i], x0, y0, s * 1.15f);
         else {
             arc(c, x0 - s * 0.2f, y0 + s * 0.5f, s * 1.1f, 250, 100, s * 0.28f, col);
             arrow(c, x0 + s * 0.85f, y0 - s * 0.05f, s * 0.42f, 0.7f, col);
@@ -247,6 +284,8 @@ public class NeonGp extends BigGame {
                 circ(c, x, y, s * 0.75f, 0x885FD4FF);
                 ring(c, x, y, s * 0.75f, s * 0.14f, 0xFF9FF0FF);
                 break;
+            case STAR: star(c, x, y, s * 0.95f, sin(time * 3) * 0.3f, GOLD); break;
+            case GOOSE: goose(c, x - s * 0.1f, y + s * 0.3f, s * 0.6f, 1, true); break;
             case PULSE:
                 for (int q = 0; q < 3; q++) ring(c, x, y, s * (0.25f + q * 0.26f), s * 0.12f, q % 2 == 0 ? 0xFFFFD23F : 0xFFFF7BF0);
                 break;
@@ -277,9 +316,18 @@ public class NeonGp extends BigGame {
                 guard[i] = 7;
                 if (me) snd(Sfx.BUBBLE);
                 break;
+            case STAR:
+                shine[i] = 5;
+                if (me) snd(Sfx.POWER);
+                break;
+            case GOOSE:
+                // it flies to whoever is in front
+                put(3, x[i] + cos(a0[i]) * 70, y[i] + sin(a0[i]) * 70, a0[i], i, 14);
+                snd(Sfx.HONK);
+                break;
             default:
                 snd(Sfx.EMP);
-                for (int j = 0; j < K; j++) if (place[j] < place[i] && !home[j]) {
+                for (int j = 0; j < K; j++) if (place[j] < place[i] && !home[j] && shine[j] <= 0) {
                     if (guard[j] > 0) guard[j] = 0;
                     else {
                         slow[j] = 2.6f;
@@ -318,7 +366,7 @@ public class NeonGp extends BigGame {
     /** Steers racer i like a robot would. */
     void drive(int i, float dt) {
         float skill = i < n ? sk[i] : 0.45f + i * 0.055f;
-        int look0 = 5 + (int) (v[i] / 85), p = (at[i] + look0) % S;
+        int look0 = 5 + (int) (v[i] / 82), p = (at[i] + look0) % S;
         float side = line0[i] * 0.55f;
         // Keep clear of oil, go for boxes.
         for (int k = 0; k < M; k++) if (mk[k] == 2 && dist(mx[k], my[k], x[i], y[i]) < 420) side = side > 0 ? -0.6f : 0.6f;
@@ -352,6 +400,7 @@ public class NeonGp extends BigGame {
     }
 
     void crash(int i) {
+        if (shine[i] > 0) return;
         if (guard[i] > 0) {
             guard[i] = 0;
             if (i < n) snd(Sfx.METAL);
@@ -370,7 +419,7 @@ public class NeonGp extends BigGame {
         }
     }
 
-    final float[] shake = new float[4];
+    final float[] shake = new float[4], shine = new float[K];
 
     protected void update(float dt) {
         clocks(dt);
@@ -378,7 +427,7 @@ public class NeonGp extends BigGame {
             table0 += dt;
             if (table0 > 5.5f) {
                 table0 = -1;
-                track = ++race;
+                track = ++race + (level == 9 ? 4 : 0);
                 start();
                 snd(Sfx.GONG);
             }
@@ -407,8 +456,8 @@ public class NeonGp extends BigGame {
             x[j] -= ex * o;
             y[j] -= ey * o;
             // A shielded or boosting kart shoves the other one away.
-            if (guard[i] > 0 && guard[j] <= 0) crash(j);
-            else if (guard[j] > 0 && guard[i] <= 0) crash(i);
+            if ((guard[i] > 0 || shine[i] > 0) && guard[j] <= 0 && shine[j] <= 0) crash(j);
+            else if ((guard[j] > 0 || shine[j] > 0) && guard[i] <= 0 && shine[i] <= 0) crash(i);
             else if ((i < n || j < n) && chance(0.2f)) snd(Sfx.METAL);
         }
         things(dt);
@@ -422,9 +471,14 @@ public class NeonGp extends BigGame {
             ending += dt;
             if (ending > 3) {
                 for (int i = 0; i < K; i++) pts[i] += PRIZE[place[i]];
-                for (int i = 0; i < n; i++) score[i] = level > 3 ? pts[i] : K - place[i];
-                if (level > 3 && race < 3) table0 = 0;
-                else finish();
+                for (int i = 0; i < n; i++) score[i] = cup() ? pts[i] : K - place[i];
+                if (cup() && race < 3) table0 = 0;
+                else {
+                    int first = 0;
+                    for (int i = 1; i < K; i++) if (pts[i] > pts[first]) first = i;
+                    if (cup()) deed(first, Progress.CUPS, 1);
+                    finish();
+                }
             }
         }
     }
@@ -433,6 +487,7 @@ public class NeonGp extends BigGame {
         boost[i] -= dt;
         guard[i] -= dt;
         slow[i] -= dt;
+        shine[i] -= dt;
         spin[i] -= dt;
         itemSpin[i] -= dt;
         if (fallen[i] > 0) {
@@ -465,6 +520,7 @@ public class NeonGp extends BigGame {
                 home[i] = true;
                 when[i] = raceT;
                 homeCount++;
+                if (homeCount == 1) deed(i, Progress.RACES, 1);
                 if (i < n) {
                     snd(homeCount == 1 ? Sfx.APPLAUSE : Sfx.WIN);
                     snd(Sfx.VOICE + i);
@@ -487,17 +543,18 @@ public class NeonGp extends BigGame {
             float me = progress(i), him = progress(0);
             lead = clamp((him - me) / 260, -0.13f, 0.1f);
         }
-        float skill = i < n ? human[i] ? 1 : 0.93f + sk[i] * 0.06f : 0.915f + i * 0.008f, top = 640 * skill * (1 + lead);
+        float skill = i < n ? human[i] ? 1 : 0.93f + sk[i] * 0.06f : 0.915f + i * 0.008f, top = 640 * haste() * skill * (1 + lead);
         if (!(i < n && human[i])) top *= easy[i];
         if (boost[i] > 0) top *= 1.42f;
         if (slow[i] > 0) top *= 0.55f;
-        if (off) top *= boost[i] > 0 ? 0.8f : track == 2 ? 0.34f : 0.46f;
+        if (shine[i] > 0) top *= 1.2f;
+        if (off && shine[i] <= 0) top *= boost[i] > 0 ? 0.8f : track == 2 ? 0.34f : track == 5 ? 0.4f : 0.46f;
         if (home[i]) top *= 0.62f;
         boolean brake = i < n && human[i] && !home[i] && sy[i] > 0.75f;
         if (brake) top = 60;
         if (spin[i] > 0) top = 40;
         v[i] += clamp(top - v[i], -dt * (brake || off ? 900 : 420), dt * (boost[i] > 0 ? 1500 : 330));
-        float turn = 2.05f * steer[i] * clamp(v[i] / 260, 0, 1) * (v[i] > 700 ? 0.86f : 1);
+        float turn = 2.05f * steer[i] * clamp(v[i] / 260, 0, 1) * (0.8f + 0.2f * haste()) * (v[i] > 700 ? 0.86f : 1);
         if (drift[i] != 0) {
             // Inside a drift the stick only opens or closes the arc.
             turn = drift[i] * (1.3f + 0.95f * steer[i] * drift[i]);
@@ -511,7 +568,7 @@ public class NeonGp extends BigGame {
         x[i] += cos(va[i]) * v[i] * dt;
         y[i] += sin(va[i]) * v[i] * dt;
         if (z[i] > 0 || vz[i] > 0) {
-            vz[i] -= 900 * dt;
+            vz[i] -= (track == 7 ? 420 : 900) * dt;
             z[i] += vz[i] * dt;
             if (z[i] <= 0) {
                 z[i] = 0;
@@ -549,7 +606,7 @@ public class NeonGp extends BigGame {
             boxGone[k] = 5;
             // Those behind get the stronger things.
             float q = rnd.nextFloat() * (0.55f + place[i] * 0.09f);
-            item[i] = q < 0.2f ? OIL : q < 0.36f ? GUARD : q < 0.62f ? NITRO : q < 0.86f ? ROCKET : q < 1 ? TRIPLE : PULSE;
+            item[i] = q < 0.2f ? OIL : q < 0.36f ? GUARD : q < 0.6f ? NITRO : q < 0.8f ? ROCKET : q < 0.92f ? TRIPLE : q < 1.03f ? STAR : q < 1.12f ? GOOSE : PULSE;
             many[i] = 3;
             itemSpin[i] = 0.8f;
             use[i] = rr(1.2f, 4);
@@ -575,6 +632,34 @@ public class NeonGp extends BigGame {
             ml[k] -= dt;
             if (ml[k] <= 0) {
                 mk[k] = 0;
+                continue;
+            }
+            if (mk[k] == 3) {
+                int j = -1;
+                for (int q = 0; q < K; q++) if (!home[q] && (j < 0 || place[q] < place[j])) j = q;
+                if (j < 0) {
+                    mk[k] = 0;
+                    continue;
+                }
+                for (int q = 0; q < 20; q++) {
+                    int p = (mt[k] + 1) % S;
+                    if (dist(mx[k], my[k], tx[p], ty[p]) < dist(mx[k], my[k], tx[mt[k]], ty[mt[k]])) mt[k] = p;
+                }
+                int p = (mt[k] + 8) % S;
+                boolean close = dist(x[j], y[j], mx[k], my[k]) < 700;
+                float to = close ? ang(x[j] - mx[k], y[j] - my[k]) : ang(tx[p] - mx[k], ty[p] - my[k]);
+                ma[k] = turn(ma[k], to, dt * 7);
+                mx[k] += cos(ma[k]) * 1350 * dt;
+                my[k] += sin(ma[k]) * 1350 * dt;
+                if (dist(x[j], y[j], mx[k], my[k]) < 60) {
+                    guard[j] = 0;
+                    crash(j);
+                    if (j < n || mo[k] < n) {
+                        snd(Sfx.HONK);
+                        snd(Sfx.BOOM);
+                    }
+                    mk[k] = 0;
+                }
                 continue;
             }
             if (mk[k] == 1) {
@@ -616,7 +701,7 @@ public class NeonGp extends BigGame {
     private final float[] camA = new float[4], camX = new float[4], camY = new float[4];
     private static Bitmap skyline;
     private static int skylineOf = -1;
-    private static final Bitmap[] DECO = new Bitmap[12];
+    private static final Bitmap[] DECO = new Bitmap[24];
     private final float[] depth = new float[160];
     private final int[] what = new int[160];
 
@@ -635,7 +720,25 @@ public class NeonGp extends BigGame {
             for (float yy = 134 - h; yy < 124; yy += 8) for (float xx = x0 + 4; xx < x0 + w - 7; xx += 8) if (r.nextInt(3) > 0) rect(c, xx, yy, xx + 4, yy + 4, r.nextInt(4) == 0 ? 0xFFFF5FD0 : r.nextInt(3) == 0 ? 0xFF5FE8FF : 0xFFFFD27A);
             x0 += w;
         }
-        else if (track == 3) for (int k = 0; k < 26; k++) Scene.cloud(c, k * 42, 96 + r.nextInt(30), 0.5f + r.nextFloat() * 0.5f, 0xFFF4FAFF);
+        else if (track == 4) {
+            Scene.hills(c, 1024, 96, 40, 0xFF6FB880, 4);
+            for (int k = 0; k < 34; k++) Scene.palm(c, k * 31 + r.nextInt(14), 132, 0.42f + r.nextFloat() * 0.3f);
+        } else if (track == 5) {
+            for (int k = 0; k < 6; k++) {
+                float x0 = 60 + k * 180 + r.nextInt(50), h = 50 + r.nextInt(50);
+                poly(c, 0xFFD89A54, x0 - h * 1.1f, 128, x0, 128 - h, x0 + h * 1.1f, 128);
+                poly(c, 0xFFB87A3C, x0, 128 - h, x0 + h * 1.1f, 128, x0 + h * 0.2f, 128);
+            }
+        } else if (track == 6) for (int k = 0; k < 18; k++) {
+            float x0 = k * 58 + r.nextInt(20), h = 40 + r.nextInt(46);
+            circ(c, x0, 128 - h * 0.3f, h * 0.62f, k % 3 == 0 ? 0xFFFF9BD0 : k % 3 == 1 ? 0xFFFFE8A0 : 0xFFA8F0E0);
+            if (k % 2 == 0) dot(c, x0, 128 - h * 0.95f, 9, 0xFFFF4F6D);
+        }
+        else if (track == 7) {
+            dot(c, 300, 52, 34, 0xFF4F9BE8);
+            for (int k = 0; k < 5; k++) oval(c, 288 + k * 9, 44 + k * 7 % 20, 9, 4, 0xAA76D08A);
+            Scene.peaks(c, 1024, 128, 46, 0xFF5A5E78, false, 8);
+        } else if (track == 3) for (int k = 0; k < 26; k++) Scene.cloud(c, k * 42, 96 + r.nextInt(30), 0.5f + r.nextFloat() * 0.5f, 0xFFF4FAFF);
         else {
             Scene.peaks(c, 1024, 128, 92, track == 1 ? 0xFF8FB4E0 : 0xFF3A1622, track == 1, 5);
             if (track == 2) for (int k = 0; k < 5; k++) glow(c, 100 + k * 210, 40 + k * 13 % 30, 50, 0xCCFF6A1E);
@@ -697,6 +800,53 @@ public class NeonGp extends BigGame {
                 obox(c, -8, -200, 8, 0, 4, WHITE);
                 for (int e = 0; e < 3; e++) dot(c, 0, -210 - e * 1, 46 - e * 14, e % 2 == 0 ? 0xFFFF6FBE : WHITE);
                 break;
+            case 12: Scene.palm(c, -14, -6, 1.7f); break;
+            case 13: Scene.tree(c, 0, -10, 1.7f, 0xFF3F9A4A); break;
+            case 14:
+                // a stone head of long ago
+                obox(c, -46, -150, 46, 0, 16, 0xFF8A9080);
+                for (int e = -1; e <= 1; e += 2) obox(c, e * 20 - 11, -112, e * 20 + 11, -92, 4, 0xFF4A5048);
+                obox(c, -9, -96, 9, -56, 4, 0xFFA0A694);
+                obox(c, -24, -42, 24, -28, 4, 0xFF4A5048);
+                for (int e = 0; e < 4; e++) circ(c, -40 + e * 26, -146, 11, 0xFF5FAF54);
+                break;
+            case 15: Scene.cactus(c, 0, -10, 2); break;
+            case 16: Scene.rock(c, 0, -14, 1.9f, 0xFFD89A5A); break;
+            case 17:
+                for (int e = -1; e <= 1; e += 2) obox(c, e * 50 - 13, -170, e * 50 + 13, 0, 4, 0xFFE8C48A);
+                obox(c, -80, -200, 80, -166, 5, 0xFFD8A860);
+                circ(c, 0, -183, 10, 0xFFD8483A);
+                break;
+            case 18:
+                obox(c, -7, -150, 7, 0, 3, WHITE);
+                for (int e = 0; e < 5; e++) line(c, -7, -140 + e * 30, 7, -128 + e * 30, 6, 0xFFFF4F6D);
+                for (int e = 0; e < 4; e++) circ(c, 0, -196, 52 - e * 13, e % 2 == 0 ? 0xFFFF6FBE : 0xFFFFE8F4);
+                break;
+            case 19:
+                // a cake with a cherry
+                obox(c, -56, -70, 56, 0, 12, 0xFFC98A5A);
+                obox(c, -56, -86, 56, -56, 14, 0xFFFFB8DC);
+                for (int e = 0; e < 5; e++) circ(c, -44 + e * 22, -56, 9, 0xFFFFB8DC);
+                dot(c, 0, -100, 17, 0xFFFF3F5A);
+                break;
+            case 20:
+                for (int e = 0; e < 3; e++) dot(c, (e - 1) * 46, -30 - e % 2 * 26, 32, e == 0 ? 0xFF8FE8D8 : e == 1 ? 0xFFFFE27A : 0xFFB98CFF);
+                break;
+            case 21: Scene.rock(c, 0, -14, 1.8f, 0xFF9CA0B8); break;
+            case 22:
+                // a rocket ready to leave
+                float[] hull = {0, -270, 28, -190, 28, -60, -28, -60, -28, -190};
+                opoly(c, 0xFFF0F3FA, 7, hull, 5);
+                poly(c, 0xFFFF5F5F, 0, -270, 21, -210, -21, -210);
+                circ(c, 0, -160, 13, 0xFF5FC8FF);
+                for (int e = -1; e <= 1; e += 2) poly(c, 0xFFFF5F5F, e * 28, -110, e * 58, -30, e * 28, -60);
+                break;
+            case 23:
+                pie(c, 0, -10, 66, 180, 180, 0x665FD8FF);
+                arc(c, 0, -10, 66, 180, 180, 7, 0xFFD8ECFF);
+                obox(c, -72, -18, 72, 0, 4, 0xFF6A7090);
+                Scene.tree(c, 0, -20, 0.36f, 0xFF5FBF5A);
+                break;
             default: {
                 for (int e = 0; e < 3; e++) star(c, (e - 1) * 46, -120 - e % 2 * 60, 40, e, 0xFFFFD23F);
             }
@@ -718,7 +868,7 @@ public class NeonGp extends BigGame {
         camX[q] = x[i] - ca * BACK;
         camY[q] = y[i] - sa * BACK;
         gbox(c, 0, 0, w, hz + 2, 0, SKY[track], fog);
-        if (track == 0) for (int k = 0; k < 26; k++) circ(c, ((k * 137.5f - camA[q] * 400) % w + w) % w, k * 53 % (int) (hz * 0.7f), 1.6f, 0xCCFFFFFF);
+        if (track == 0 || track == 7) for (int k = 0; k < 26; k++) circ(c, ((k * 137.5f - camA[q] * 400) % w + w) % w, k * 53 % (int) (hz * 0.7f), 1.6f, 0xCCFFFFFF);
         float sh = h * 0.2f, sw = sh * 8, sx1 = -((camA[q] / 6.2832f % 1 + 1) % 1) * sw * 1.2f;
         for (float x0 = sx1 % sw - sw; x0 < w; x0 += sw) if (x0 + sw > 0) image(c, skyline, x0, hz - sh, x0 + sw, hz + 1);
         ground(c, q, w, h, hz, f, ca, sa, eye, fog);
@@ -829,9 +979,12 @@ public class NeonGp extends BigGame {
         if (id < 400) {
             int k = id - 300;
             float sx0 = w / 2 + ((my[k] - camY[q]) * ca - (mx[k] - camX[q]) * sa) * s, by = hz + eye * s;
+            if (s < 0.05f) return;
             if (mk[k] == 2) {
                 oval(c, sx0, by, 46 * s, 14 * s, 0xFF120E1E);
                 oval(c, sx0 - 10 * s, by - 3 * s, 18 * s, 4 * s, 0x99B98CFF);
+            } else if (mk[k] == 3) {
+                goose(c, sx0, by - (70 + sin(t * 9) * 9) * s, 24 * s, cos(ma[k] - camA[q]) >= 0 ? 1 : -1, (int) (t * 5) % 2 == 0);
             } else {
                 glow(c, sx0, by - 26 * s, 60 * s, 0xDDFF9A2E);
                 prize(c, ROCKET, sx0, by - 28 * s, 26 * s);
@@ -896,6 +1049,7 @@ public class NeonGp extends BigGame {
             int sp = charge[i] > 1.5f ? 0xFFFF9A2E : charge[i] > 0.65f ? 0xFF5FD4FF : 0xFFFFF6C0;
             for (int e = 0; e < 5; e++) circ(c, x0 + (e % 2 == 0 ? -1 : 1) * 34 * s + rr(-9, 9) * s, y0 - rr(0, 14) * s, rr(2, 6) * s, sp);
         }
+        if (shine[i] > 0) for (int e = 0; e < 5; e++) star(c, x0 + cos(t * 7 + e * 1.257f) * 44 * s, y0 - 36 * s + sin(t * 7 + e * 1.257f) * 34 * s, 9 * s, t * 9, Look.PAINT[(int) (t * 14 + e) % 8]);
         if (guard[i] > 0) {
             circ(c, x0, y0 - 38 * s, 56 * s, 0x445FD4FF);
             ring(c, x0, y0 - 38 * s, 56 * s, 4 * s, 0xDD9FF0FF);
@@ -960,19 +1114,19 @@ public class NeonGp extends BigGame {
         // Records are times, turned round so that higher is better.
         float best = 0;
         for (int i = 0; i < n; i++) if (home[i] && (human[i] || !human[0])) best = Math.max(best, 10000 - when[i] * 10);
-        return level > 3 ? 0 : (int) best;
+        return cup() ? 0 : (int) best;
     }
 
     @Override
     public String summary() {
         int i = 0;
         for (int k = 1; k < n; k++) if (place[k] < place[i]) i = k;
-        return level > 3 ? Tr.f("# POINTS IN THE CUP", Math.round(score[i])) : Tr.f("BEST TIME #", clock(when[i]));
+        return cup() ? Tr.f("# POINTS IN THE CUP", Math.round(score[i])) : Tr.f("BEST TIME #", clock(when[i]));
     }
 
     @Override
     public String scoreText(int i) {
-        return level > 3 ? String.valueOf(pts[i]) : Tr.t(TH[place[i]]);
+        return cup() ? String.valueOf(pts[i]) : Tr.t(TH[place[i]]);
     }
 
     @Override
