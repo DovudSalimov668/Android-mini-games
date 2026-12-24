@@ -44,4 +44,7 @@ if 'tex' in what:
         m=np.asarray(op(n).convert('RGB').resize((size,size),Image.LANCZOS)).astype('f4'); m[...,2]=np.asarray(op(ao).convert('L').resize((size,size),Image.LANCZOS)); Image.fromarray(m.astype('u1')).save(f'{D}/{out}-n.webp',quality=92,method=6); print(out,os.path.getsize(f'{D}/{out}-c.webp'),os.path.getsize(f'{D}/{out}-n.webp'))
     rock('rock_05_2k_jpg/rock_05_diff_2k.jpg','rock_05_2k_jpg/rock_05_nor_2k.jpg','rock_05_2k_jpg/rock_05_ao_2k.jpg','rock-a',1024,.55)
     rock('sandstone_cracks_2k_jpg/sandstone_cracks_diff_2k.jpg','sandstone_cracks_2k_jpg/sandstone_cracks_nor_2k.jpg','sandstone_cracks_2k_jpg/sandstone_cracks_AO_2k.jpg','rock-b',1024,.75)
-json.dump(meta,open(f'{D}/world.json','w'))
+if 'wood' in what:
+    A=os.environ['PACKS']+'/b/package/asset/Wood027_2K-JPG/Wood027_2K_'; c=np.asarray(Image.open(A+'Color.jpg').convert('L').resize((1024,1024),Image.LANCZOS)).astype('f4'); n=np.asarray(Image.open(A+'Normal.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS)).astype('f4'); print('wood mean',c.mean(),c.std())
+    n[...,2]=np.clip((c-c.mean())/max(c.std(),1)*42+128,0,255); Image.fromarray(n.astype('u1')).save(f'{D}/wood.webp',quality=88,method=5); print('wood',os.path.getsize(f'{D}/wood.webp'))   # slopes in r g, tone in b
+if what-{'none'}: json.dump(meta,open(f'{D}/world.json','w'))

@@ -53,7 +53,7 @@ static float cx(float z){return courseX(z);}
 static vector<Place> choose(const Grid&H){vector<Place>L;Rng R(2024);auto put=[&](int k,float z,float d,float s,float yaw,float sink,float tilt=.05f){float q=courseDX(z),l=sqrtf(1+q*q),x=cx(z)+d*l;float y=H.smooth(x,z);
       // stand on the lowest ground under it
       float r=KIND[k].half.x*.55f*s;for(int i=0;i<8;i++)y=min(y,H.smooth(x+r*cosf(i*.785f),z+r*sinf(i*.785f))+r*.18f);L.push_back({k,{x,y-sink*s,z},s,yaw,R.f(-tilt,tilt),R.f(-tilt,tilt)});};
-  auto clear=[&](float z,float d,float r){float q=courseDX(z),x=cx(z)+d*sqrtf(1+q*q);for(auto&p:L)if(hypotf(p.p.x-x,p.p.z-z)<r+KIND[p.k].half.x*p.s*.8f)return false;return true;};
+  auto clear=[&](float z,float d,float r){float q=courseDX(z),x=cx(z)+d*sqrtf(1+q*q);for(int k=0;k<NSITE;k++){V c=siteAt(k);if(hypotf(c.x-x,c.z-z)<SITES[k].r+r+6)return false;}for(auto&p:L)if(hypotf(p.p.x-x,p.p.z-z)<r+KIND[p.k].half.x*p.s*.8f)return false;return true;};
   // the ones that make the places what they are
   put(4,1392,2,1.12f,.08f,-2.6f,.01f);
   put(5,1190,-30,1.05f,.4f,2);put(0,1236,38,1.15f,1.9f,2);put(5,1285,-46,1.3f,2.2f,3);put(0,1322,33,.8f,.2f,2);put(5,1452,30,.85f,3.1f,2);put(0,1500,-36,1.25f,4.f,3);put(5,1548,-12,.7f,5.f,2);put(0,1600,40,1.0f,2.6f,2);put(5,1640,-44,1.15f,1.f,3);
@@ -76,6 +76,11 @@ int main(int c,char**v){string m=v[1],o=v[2];
           float up=min(1.7f,.35f*K.half.x*P.s*.4f)*expf(-max(d,0.f)/(1.6f+.10f*K.half.x*P.s));s.at(i,j)+=up*(P.k==4?.4f:1);
           // how high it stands here
           float top=0;for(float y=K.half.y*2*P.s;y>0;y-=S[P.k].c*P.s*1.5f){V a=qr(q,V{x,P.p.y+y,z}-P.p)*(1/P.s);if(S[P.k].in(a)&&S[P.k].s(a)<0){top=P.p.y+y;break;}}if(top>0&&P.k!=4)R.at(i,j)=max(R.at(i,j),top-(h.at(i,j)+s.at(i,j)));}}
+    // houses throw their shadow too, and the page is told where they are
+    {FILE*f=fopen((o+"/town.json").c_str(),"w");fprintf(f,"{\"sites\":[");for(int k=0;k<NSITE;k++){V c=siteAt(k);fprintf(f,"%s[%.2f,%.2f,%.1f]",k?",":"",c.x,c.z,SITES[k].r);}fprintf(f,"],\"houses\":[");
+     for(int k=0;k<NHOUSE;k++){V p=houseAt(k);float a=houseYaw(k),y=1e9;V b=HALF[HOUSES[k].kind];for(int e=0;e<9;e++)y=min(y,h.smooth(p.x+(e%3-1)*b.x,p.z+(e/3-1)*b.z)+s.smooth(p.x+(e%3-1)*b.x,p.z+(e/3-1)*b.z));fprintf(f,"%s[%d,%.2f,%.2f,%.2f,%.4f,%d]",k?",":"",HOUSES[k].kind,p.x,y-.05f,p.z,a,HOUSES[k].site);
+      for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){float x=NX0+i*NC-p.x,z=NZ0+j*NC-p.z;if(fabsf(x)>9||fabsf(z)>9)continue;float u=cosf(a)*x-sinf(a)*z,w=sinf(a)*x+cosf(a)*z;if(fabsf(u)<b.x&&fabsf(w)<b.z)R.at(i,j)=max(R.at(i,j),b.y*(1-.45f*fabsf(w)/b.z));}}
+     {V b=siteAt(5);fprintf(f,"],\"bunker\":[%.2f,%.2f,%.2f,%.4f]}\n",b.x,h.smooth(b.x,b.z)+s.smooth(b.x,b.z),b.z,-PI/2);}fclose(f);}
     s.save(o+"/near_s.f32");R.save(o+"/rocks.f32");FILE*f=fopen((o+"/places.txt").c_str(),"w");for(auto&P:L){Q4 q=turn(P);fprintf(f,"%d %.3f %.3f %.3f %.3f %.5f %.5f %.5f %.5f\n",P.k,P.p.x,P.p.y,P.p.z,P.s,q.x,q.y,q.z,q.w);}fclose(f);printf("%zu stones\n",L.size());return 0;}
   // light
   s.load(o+"/near_s.f32");for(size_t i=0;i<h.a.size();i++)h.a[i]+=s.a[i];Grid F(FN,FC,FX0,FZ0),G=F;F.load(o+"/far_h.f32");G.load(o+"/far_s.f32");for(size_t i=0;i<F.a.size();i++)F.a[i]+=G.a[i];

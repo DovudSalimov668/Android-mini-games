@@ -1,8 +1,8 @@
 # Cold Smoke
 
 A run down one long mountain above a sea of clouds, on a snowboard or on skis, with near-photographic snow, rock and light.
-Plain JavaScript modules and WebGL 2, no libraries, no build step. Everything the page needs is in `page/` (21 MB, of which
-one run loads about 17).
+Plain JavaScript modules and WebGL 2, no libraries, no build step. Everything the page needs is in `page/` (25 MB, of which
+one visit loads about 20).
 
 ## Play it here
 
@@ -16,9 +16,23 @@ P or Esc pauses, R starts over, M mutes. There is code for a gamepad and for tou
 On the title screen you choose:
 
 - **Ride**: snowboard or skis.
-- **Mode**: normal, or can't fall, where every landing is a good one, stones give way and the mountain keeps you on the run.
+- **Mode**: normal, free roam, or can't fall, where every landing is a good one, stones give way and the mountain keeps you on the run.
   Its best results are kept apart from the normal ones.
 - **Sky**: clear, evening, night with northern lights, or snowfall.
+
+## Free roam
+
+A small open world on the same mountain. A camp of log houses lies at the bottom, four huts stand higher up, and people live there.
+
+- Walk, run and jump; take a snowmobile and drive anywhere; strap in and ride from wherever you stand.
+- Four jobs, marked by yellow light, pay money. The patrol comes when you take what is not yours or knock people over: get far
+  away from it, or hide underground, until the stars go out.
+- Somewhere above the camp a steel door leads into a bunker: break its code, repair the generator, watch the cameras, tune the
+  radio, play the arcade machine.
+- Small things: sit by the fire, look through the telescope, switch the lights, knock on doors, talk, build and break snowmen,
+  practise with snowballs, sleep until the sky has changed.
+
+W A S D moves and drives, the mouse looks round, Shift runs, E uses, B straps in, F or a click throws, H is the horn, R the radio.
 
 ## How the picture is made
 
@@ -31,6 +45,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `light.cpp` | Sun and open sky for every point of the ground |
 | `sky.cpp` | The sky, high cloud, the cloud sea and the far ranges, as one picture for each of the four skies. The sun, or the moon, always stands in the same place, so the baked shadows fit them all |
 | `rider.cpp`, `thin-rider.mjs` | The rider: every garment with its own folds, tied to seventeen bones. Built with `-DSKI` he stands on skis |
+| `props.cpp`, `thin-props.mjs` | Log houses, the snowmobile, the bunker inside and out, and small things |
 | `pack.py` | Packs all of it into `page/data` |
 
 | Page module | What is in it |
@@ -38,6 +53,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `shaders.js`, `draw.js`, `gl.js` | Snow, stone, haze, shadows, tracks, glow and film tone |
 | `world.js`, `things.js`, `tracks.js` | Heights and the line of the run, the stones, old tracks |
 | `rider.js`, `pose.js`, `pose-ski.js` | His cloth and gear, and how he holds himself on a board and on skis |
+| `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and
@@ -47,9 +63,11 @@ Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and
 
 `test/ride.js` lets a pilot ride the run and takes pictures, or, with `clumsy`, somebody who leans on random keys, which is how
 the can't-fall mode is checked. `test/play.js` opens the real page and presses real keys.
-Both need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+`test/roam.js` plays free
+roam: every job, a chase, an arrest, and everything in the bunker. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 
-Snow and rock surface scans, all CC0: Snow003 and Snow004 from ambientCG, rock_05 and sandstone_cracks from Poly Haven.
+Snow, rock and wood surface scans, all CC0: Snow003, Snow004 and Wood027 from ambientCG, rock_05 and sandstone_cracks from
+Poly Haven.
 Everything else, the mountain, the sky, the stones, the rider and the sounds, is made by the code in this folder.

@@ -69,3 +69,11 @@ struct Lip{float z,d,h,w;};
 static const Lip LIPS[]={{235,-8,2.2,13},{430,10,3.0,15},{735,-3,2.0,10},{930,4,2.4,10},{1235,-14,3.4,16},{1235,20,2.2,12},{1480,8,3.8,18},{1600,-22,2.6,13},{1905,0,3.2,16},{2120,-7,2.8,14},{2470,3,2.6,11},{2650,-3,3.0,11},{2910,12,4.2,20},{3110,-16,3.4,18},{3230,14,3.6,18}};
 struct Course{vector<float>y;float z0=-300;int n=0;Course(){n=4400;y.resize(n);float h=3300+0;int o=300;y[o]=h;for(int i=o+1;i<n;i++)y[i]=y[i-1]-keyAt(z0+i-.5f).s;for(int i=o-1;i>=0;i--)y[i]=y[i+1]+keyAt(z0+i+.5f).s;}
   float at(float z)const{float u=clampf(z-z0,0,n-1.001f);int i=u;return mixf(y[i],y[i+1],u-i);}};
+// ---- places where people live: levelled ground, and the houses on it
+struct Site{float z,d,r,blend;};static const Site SITES[]={{3505,4,46,40},{6,31,9,12},{1122,29,8,12},{1806,-25,8,12},{2932,-37,9,14},{3296,63,7,9}};static const int NSITE=6;   // the last one is where the bunker is
+struct House{int site,kind;float dx,dz;};static const House HOUSES[]={{0,0,-24,17},{0,0,27,5},{0,1,-33,-17},{0,1,14,-31},{0,1,29,31},{0,1,-6,40},{1,1,0,0},{2,1,0,0},{3,1,0,0},{4,1,0,0}};static const int NHOUSE=10;
+static const V HALF[2]={{5.6f,5.6f,3.9f},{3.0f,4.2f,2.5f}};
+static inline V siteAt(int i){const Site&s=SITES[i];float q=courseDX(s.z);return{courseX(s.z)+s.d*sqrtf(1+q*q),0,s.z};}
+static inline V houseAt(int i){V p=siteAt(HOUSES[i].site);p.x+=HOUSES[i].dx;p.z+=HOUSES[i].dz;return p;}
+// every door looks at the middle of its place; the lonely huts look down the mountain
+static inline float houseYaw(int i){const House&h=HOUSES[i];return h.dx==0&&h.dz==0?(SITES[h.site].d>0?-1.1f:1.1f):atan2f(-h.dx,-h.dz);}

@@ -13,6 +13,9 @@ vec3 around(vec3 n){return max(vec3(0),uSH[0]*.282095+uSH[1]*(.488603*n.y)+uSH[2
 vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);v/=d;vec3 ex=exp(-(vec3(5.8,13.56,33.1)*1e-6*.80+.9e-6)*d*1.15*uAir.y);vec3 air=dome(normalize(vec3(v.x,max(v.y,.015),v.z)));c=c*ex+air*(1.-ex);if(uAir.x>0.)c=mix(dome(normalize(vec3(v.x,max(v.y,0.)+.05,v.z))),c,exp(-uAir.x*d));
   float H=46.,top=1935.+38.*sin(p.x*.0021+1.)*sin(p.z*.0017)+22.*sin(p.x*.0063-p.z*.0051),a=exp(clamp((top-uCam.y)/H,-30.,6.)),b=exp(clamp((top-p.y)/H,-30.,6.)),dy=p.y-uCam.y,k=abs(dy)>.5?H*(a-b)/dy:b;float f=1.-exp(-.0042*max(k,0.)*d);
   return mix(c,skyAt(vec3(v.x,min(v.y,-.03),v.z)/length(vec3(v.x,min(v.y,-.03),v.z)),2.5),sat(f));}
+// lamps: place and reach, way and width, colour
+uniform vec4 uLp[4],uLd[4];uniform vec3 uLc[4];uniform int uLn;
+vec3 lamps(vec3 p,vec3 n){vec3 r=vec3(0);if(uLn>0)for(int i=0;i<4;i++){vec3 v=uLp[i].xyz-p;float d=length(v)+.001;v/=d;float f=sat(1.-pow(d/uLp[i].w,4.));r+=uLc[i]*(f*f/(1.+d*d*.35)*smoothstep(uLd[i].w,min(uLd[i].w+.30,1.),dot(-v,uLd[i].xyz))*sat(dot(n,v)*.88+.12));}return r;}
 // the picture is kept squeezed, so that edges against the bright sky stay smooth
 vec4 keep(vec3 c){c*=uExpo;return vec4(c/(1.+max(c.r,max(c.g,c.b))),1.);}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -52,6 +55,7 @@ vec3 snowLight(vec3 n,vec3 g,vec3 v,vec3 p,float sun,float sky,float cave,float 
   float nl=dot(n,uSun),wrap=sat((nl+.10)/1.10);wrap*=mix(1.,wrap,.35);vec3 alb=vec3(.900,.930,.965);
   float vis=sky*mix(.72,1.,cave);vec3 amb=around(n)*vis+(uSunC*.20+around(vec3(0,1,0))*.9)*(1.-vis)*.62*vec3(.86,.94,1.05);
   vec3 c=alb/PI*(uSunC*wrap*sun*mix(.90,1.,cave)+amb);
+  if(uLn>0)c+=alb/PI*lamps(p,n);
   // light that has gone in and comes out again nearby: warm edges to the shade, blue in the hollows
   c+=uSunC*vec3(.020,.030,.040)*sun*sat(.4-nl)*sat(nl+.6)*1.2;c=mix(c,c*vec3(.93,.98,1.045),(1.-cave)*.55);
   // the crust shines towards a low sun
@@ -85,7 +89,7 @@ void main(){vec3 px=dFdx(vP),py=dFdy(vP);vec2 u=(vP.xz-N0)/4096.+.5/2048.;vec2 e
   // snow or bare rock
   float ny=g.y,brk=texture(tRa,vP.xz/9.).r+texture(tRb,vec2(vP.x+vP.z,vP.y*1.6)/23.).r-1.;float dep=L.b+brk*.55*smoothstep(.95,.6,ny);float m=smoothstep(.16,.36,dep);vec3 c=vec3(0);
   float cave=sat(.35+s.h*.9+cut*5.);
-  if(m<.999){vec3 n=g;float ao;vec3 p=vP;vec3 a=stone(p,px,py,n,ao);float led=smoothstep(.70,.86,n.y+brk*.12);float nl=sat(dot(n,uSun));vec3 R=a/PI*(uSunC*nl*sun+(around(n)*sky+(uSunC*.10+around(-n)*.3)*(1.-.5*sky))*ao)+uSunC*sun*ggx(n,V,uSun,.62,.04)*.7*ao;
+  if(m<.999){vec3 n=g;float ao;vec3 p=vP;vec3 a=stone(p,px,py,n,ao);float led=smoothstep(.70,.86,n.y+brk*.12);float nl=sat(dot(n,uSun));vec3 R=a/PI*(lamps(vP,n)*ao+uSunC*nl*sun+(around(n)*sky+(uSunC*.10+around(-n)*.3)*(1.-.5*sky))*ao)+uSunC*sun*ggx(n,V,uSun,.62,.04)*.7*ao;
     vec3 W=led>0.?snowLight(normalize(mix(n,g,.5)),g,V,vP,sun,sky,.8,1e3):vec3(0);c=mix(R,W,led*.92);}
   if(m>.001)c=mix(c,snowLight(s.n,g,V,vP,sun,sky,cave,d),m);
   o=keep(haze(c,vP));}`;
@@ -107,7 +111,7 @@ export const STONE_FS=HEAD+SHADOW+ROCK+SNOW+`
 in vec3 vP,vN;in vec3 vA;out vec4 o;uniform float uCap;
 void main(){vec3 V=uCam-vP;float d=length(V);V/=d;vec3 g=normalize(vN),n=g;float ao;vec3 a=stone(vP,dFdx(vP),dFdy(vP),n,ao);vec2 nh=near(vP,g);float sun=min(vA.y,1.);sun=mix(sun,min(nh.x,mix(1.,sun,.0)+0.)*smoothstep(-.02,.10,dot(g,uSun)),nh.y);float sky=vA.z*mix(1.,vA.x,.6);
   float brk=texture(tRa,vP.xz/7.).r+texture(tRb,vP.zx/2.9).r-1.;float lie=smoothstep(.62,.80,g.y*.62+n.y*.38+brk*.22+uCap);float nl=sat(dot(n,uSun));
-  vec3 c=a/PI*(uSunC*nl*sun+(around(n)*sky+(uSunC*.13+around(-n)*.25)*(1.-.6*sky))*ao*mix(.55,1.,vA.x))+uSunC*sun*ggx(n,V,uSun,.60,.04)*.6*ao;
+  vec3 c=a/PI*(lamps(vP,n)*ao+uSunC*nl*sun+(around(n)*sky+(uSunC*.13+around(-n)*.25)*(1.-.6*sky))*ao*mix(.55,1.,vA.x))+uSunC*sun*ggx(n,V,uSun,.60,.04)*.6*ao;
   Snow s=snowy(vP.xz+vP.y*.7,vec2(-g.x,-g.z)/max(g.y,.35),.8);if(lie>0.){c=mix(c,snowLight(normalize(mix(s.n,n,.25)),g,V,vP,sun,sky,.85,d),lie);}
   o=keep(haze(c,vP));}`;
 export const DEPTH_FS='void main(){}';

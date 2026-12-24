@@ -114,13 +114,18 @@ static void tube(Out&m,V a,V b,float r0,float r1,int mat,int bone){int B=m.p.siz
 static void board(Out&m){const int L=90,W=8;const float T0=-.80f,T1=.98f;auto half=[&](float z){float w=z>0?mixf(.050f,.066f,powf(min(1.f,z/.74f),2.f)):mixf(.050f,.061f,powf(min(1.f,-z/.70f),2.f));if(z>.74f)w*=powf(max(0.f,1-powf((z-.74f)/(T1-.74f),2.2f)),.5f);if(z<-.72f)w*=powf(max(0.f,1-powf((-z-.72f)/(-T0-.72f),3.f)),.5f);return w;};auto rise=[&](float z){return z>.52f?.40f*powf(z-.52f,1.6f):z<-.62f?.22f*powf(-z-.62f,1.5f):0.f;};
   for(int f=0;f<2;f++){int base=m.p.size();float X0=f?AR.x:AL.x;std::array<float,NBONE>w0;w0.fill(0);w0[f?FTR:FTL]=1;for(int s=0;s<2;s++)for(int j=0;j<=L;j++){float z=T0+(T1-T0)*j/L;for(int i=0;i<=W;i++){float u=-1+2.f*i/W,w=half(z),e=.01f;float y=rise(z)+(s?0:.017f*(1-.55f*sst(.3f,.95f,fabsf(z))))+.016f;V N=nrm({s?0:.35f*powf(fabsf(u),5.f)*(u<0?-1:1),1,-(rise(z+e)-rise(z-e))/(2*e)});m.p.push_back({X0+u*w,y,z});m.n.push_back(s?N*-1.f:N);m.ao.push_back(1);m.mat.push_back(s?12:9);m.w.push_back(w0);}}
     auto id=[&](int s,int j,int i){return base+(s*(L+1)+j)*(W+1)+i;};auto q=[&](int a,int b,int c,int d){int k[6]={a,b,c,a,c,d};m.t.insert(m.t.end(),k,k+6);};for(int j=0;j<L;j++)for(int i=0;i<W;i++){q(id(0,j,i),id(0,j+1,i),id(0,j+1,i+1),id(0,j,i+1));q(id(1,j,i),id(1,j,i+1),id(1,j+1,i+1),id(1,j+1,i));}for(int j=0;j<L;j++){q(id(0,j,0),id(1,j,0),id(1,j+1,0),id(0,j+1,0));q(id(0,j,W),id(0,j+1,W),id(1,j+1,W),id(1,j,W));}
-    V H=f?WR:WL,E=f?ER:EL,g=H+nrm(H-E)*.082f+V{0,-.022f,0},d=nrm(V{(f?-1:1)*.10f,-.70f,-.62f});tube(m,g-d*.105f,g+d*.075f,.0165f,.0145f,8,f?HAR:HAL);tube(m,g+d*.07f,g+d*1.02f,.0085f,.0058f,5,f?HAR:HAL);tube(m,g+d*.935f,g+d*.955f,.030f,.046f,8,f?HAR:HAL);}}
+    V H=f?WR:WL,E=f?ER:EL,g=H+nrm(H-E)*.082f+V{0,-.022f,0},d=nrm(V{(f?-1:1)*.10f,-.70f,-.62f});tube(m,g-d*.105f,g+d*.075f,.0165f,.0145f,13,f?HAR:HAL);tube(m,g+d*.07f,g+d*1.02f,.0085f,.0058f,14,f?HAR:HAL);tube(m,g+d*.935f,g+d*.955f,.030f,.046f,13,f?HAR:HAL);}}
 #else
 static void board(Out&m){int base=m.p.size();const int L=120,W=14;const float H=.78f;auto half=[&](float z){float a=fabsf(z);float w=.126f+.017f*powf(min(1.f,a/.60f),2.f);if(a>.60f){float u=(a-.60f)/(H-.60f);w*=powf(max(0.f,1-powf(u,2.3f)),.5f);}return w;};auto rise=[&](float z){float a=fabsf(z);return .004f*(1-min(1.f,a/.5f))+(a>.56f?.42f*powf(a-.56f,1.55f):0.f);};
   for(int s=0;s<2;s++)for(int j=0;j<=L;j++){float z=-H+2*H*j/L;z=copysignf(H*(1-powf(1-fabsf(z)/H,1.35f)),z);if(j==0)z=-H;if(j==L)z=H;for(int i=0;i<=W;i++){float u=-1+2.f*i/W;float w=half(z);float x=u*w,y=rise(z)+(s?0:.0135f)-(s?0:.004f*powf(fabsf(u),6.f))+.014f;float e=.01f;V N=nrm({s?0:.25f*powf(fabsf(u),5.f)*(u<0?-1:1),1,-(rise(z+e)-rise(z-e))/(2*e)});m.p.push_back({x,y,z});m.n.push_back(s?N*-1.f:N);m.ao.push_back(1);m.mat.push_back(s?12:9);std::array<float,NBONE>w0;w0.fill(0);w0[BOARD]=1;m.w.push_back(w0);}}
   auto id=[&](int s,int j,int i){return base+(s*(L+1)+j)*(W+1)+i;};auto q=[&](int a,int b,int c,int d){int k[6]={a,b,c,a,c,d};m.t.insert(m.t.end(),k,k+6);};for(int j=0;j<L;j++)for(int i=0;i<W;i++){q(id(0,j,i),id(0,j+1,i),id(0,j+1,i+1),id(0,j,i+1));q(id(1,j,i),id(1,j,i+1),id(1,j+1,i+1),id(1,j+1,i));}for(int j=0;j<L;j++){q(id(0,j,0),id(1,j,0),id(1,j+1,0),id(0,j+1,0));q(id(0,j,W),id(0,j+1,W),id(1,j+1,W),id(1,j,W));}
   #pragma omp parallel for
   for(int i=base;i<(int)m.p.size();i++){if(m.n[i].y<0)continue;Rng R(i);float o=0;for(int q=0;q<48;q++){float g=R.f()*2*PI,z=1-2*R.f(),r=sqrtf(max(0.f,1-z*z));V d=nrm(V{r*cosf(g),z,r*sinf(g)}+V{0,1.02f,0});float t=.03f,v=1;while(t<.5f){float h=allOf(m.p[i]+d*t);if(h<-.001f){v=0;break;}t+=max(.009f,h*.8f);}o+=v;}m.ao[i]=o/48;}}
+#endif
+#ifdef SKI
+static const int GEAR=13;
+#else
+static const int GEAR=8;
 #endif
 int main(int c,char**v){string o=v[1];bones();UG.resize((size_t)UX*UY*UZ);
   #pragma omp parallel for schedule(dynamic,1)
@@ -134,7 +139,7 @@ int main(int c,char**v){string o=v[1];bones();UG.resize((size_t)UX*UY*UZ);
   Out m;float C=c>2?atof(v[2]):.0052f;
   sew(m,jacket,JA,JB,C,0,{PELVIS,SPINE,CHEST,UAL,FAL,UAR,FAR_},.012f);
   sew(m,pants,PA,PB,C,1,{PELVIS,THL,SHL,THR,SHR},.012f);
-  for(int s=0;s<2;s++){int F=s?FTR:FTL,S=s?SHR:SHL;V A=s?AR:AL;(void)S;sew(m,[s](V p){return bootS(p,s);},A+V{-.30f,-.14f,-.22f},A+V{.18f,.34f,.30f},C,2,{F},.01f);sew(m,[s](V p){return bindS(p,s);},A+V{-.30f,-.14f,-.27f},A+V{.18f,.34f,.30f},C*.62f,8,{F},.01f);
+  for(int s=0;s<2;s++){int F=s?FTR:FTL,S=s?SHR:SHL;V A=s?AR:AL;(void)S;sew(m,[s](V p){return bootS(p,s);},A+V{-.30f,-.14f,-.22f},A+V{.18f,.34f,.30f},C,2,{F},.01f);sew(m,[s](V p){return bindS(p,s);},A+V{-.30f,-.14f,-.27f},A+V{.18f,.34f,.30f},C*.62f,GEAR,{F},.01f);
     V W=s?WR:WL;sew(m,[s](V p){return glove(p,s);},W-V{.17f,.17f,.19f},W+V{.17f,.17f,.19f},C*.72f,3,{s?HAR:HAL},.01f);}
   V a=HD-V{.21f,.21f,.21f},b=HD+V{.21f,.21f,.21f};sew(m,helmet,a,b,C*.8f,4,{HEAD},.01f);sew(m,strapH,a,b,C*.55f,5,{HEAD},.01f);sew(m,[](V p){return gogS(p,false);},a,b,C*.55f,5,{HEAD},.01f);sew(m,[](V p){return gogS(p,true);},a,b,C*.6f,6,{HEAD},.01f);sew(m,mask,a,b,C*.9f,10,{HEAD,CHEST},.01f);
   sew(m,pack,KA,KB,C,7,{CHEST},.01f);sew(m,straps,KA,KB,C*.62f,8,{CHEST},.01f);board(m);

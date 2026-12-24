@@ -95,6 +95,10 @@ static void nearMap(string out){Grid b(1024,20,FX0,FZ0);b.load(out+"/big.f32");G
   #pragma omp parallel for
   for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){size_t q=(size_t)j*NN+i;float x=NX0+i*NC,z=NZ0+j*NC,d=side(x,z),on=sat(s.a[q]/2);
     float X=x*.82f+z*.57f,Z=-x*.57f+z*.82f,w=fbm2(x*.012f,z*.012f,2,110)*2;s.a[q]+=on*(.85f*fbm2(x*.022f+z*.006f,z*.034f,3,101)+.42f*(ridge2(X*.030f+w,Z*.085f,3,104)-.8f)+.20f*noise2(X*.11f,Z*.22f,106))+lips(x,z,d);if(on>.9f)s.a[q]=max(s.a[q],.6f);}
+  // levelled places
+  for(int k=0;k<NSITE;k++){const Site&S=SITES[k];V c=siteAt(k);float y=C.at(S.z)+profile(S.d,keyAt(S.z))+.6f;
+    #pragma omp parallel for
+    for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){float x=NX0+i*NC,z=NZ0+j*NC,e=hypotf(x-c.x,z-c.z),t=1-sst(S.r,S.r+S.blend,e);if(t<=0)continue;size_t q=(size_t)j*NN+i;float now=h.a[q]+s.a[q],want=mixf(now,y+.10f*noise2(x*.12f,z*.12f,120),t);s.a[q]=max(.9f,s.a[q]);h.a[q]=want-s.a[q];}}
   // towards its edges the near map turns into the far one
   Grid H(FN,FC,FX0,FZ0),S(FN,FC,FX0,FZ0);H.load(out+"/far_h.f32");S.load(out+"/far_s.f32");
   #pragma omp parallel for

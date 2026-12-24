@@ -3,7 +3,7 @@ import {GL,FULL,Files,clamp,mix,sat,add,sub,mul,dot,cross,nrm,len,m4mul,persp,or
 import * as S from './shaders.js';
 const DEF=52,OLD=230,MARKS=9000;
 // how each sky is photographed: exposure, air (thickness of falling snow, haze, disc, glow), white balance, colour, the glare in the glass, what the picture fades to
-export const SKIES={clear:{expo:13.5,air:[0,1,1,1],wb:[.942,1.006,1.09],sat:1.13,glare:[1,.80,.56],veil:[.93,.955,.985]},evening:{expo:13.5,air:[0,1.7,.9,1.5],wb:[.95,.985,1.13],sat:1.08,glare:[1,.55,.25],veil:[.96,.86,.80]},night:{expo:9.5,air:[0,1,.03,.05],wb:[.90,.99,1.12],sat:1.12,glare:[.02,.025,.035],veil:[.10,.14,.24]},snowfall:{expo:6.6,air:[.0026,1,0,0],wb:[1,1,1.015],sat:1.05,glare:[0,0,0],veil:[.86,.88,.91]}};
+export const SKIES={clear:{lamp:.10,expo:13.5,air:[0,1,1,1],wb:[.942,1.006,1.09],sat:1.13,glare:[1,.80,.56],veil:[.93,.955,.985]},evening:{lamp:.55,expo:13.5,air:[0,1.7,.9,1.5],wb:[.95,.985,1.13],sat:1.08,glare:[1,.55,.25],veil:[.96,.86,.80]},night:{lamp:1,expo:9.5,air:[0,1,.03,.05],wb:[.90,.99,1.12],sat:1.12,glare:[.02,.025,.035],veil:[.10,.14,.24]},snowfall:{lamp:.6,expo:6.6,air:[.0026,1,0,0],wb:[1,1,1.015],sat:1.05,glare:[0,0,0],veil:[.86,.88,.91]}};
 export class Draw{
   constructor(cv,quality){this.gl=new GL(cv);this.g=this.gl.g;this.cv=cv;this.q=quality;this.scale=1;this.things=[];this.t=0;
     const L=this.gl,P=this.P={};const Q=quality.low?'#define LOW\n':'';
@@ -30,7 +30,9 @@ export class Draw{
     if(this.W===W&&this.H===H&&!force)return;this.W=W;this.H=H;const L=this.gl;if(this.col){for(const t of[this.col.t,this.dep.t,...this.bl.map(b=>b.col.t)])g.deleteTexture(t);for(const f of[this.main.f,this.res.f,...this.bl.map(b=>b.f)])g.deleteFramebuffer(f);if(this.main.c){g.deleteRenderbuffer(this.main.c);g.deleteRenderbuffer(this.main.d)}}
     this.col=L.tex(W,H,'rgba16f');this.dep=L.tex(W,H,'d24',{near:true});this.res=L.fbo(this.col,this.dep);const most=g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES);this.msn=Math.min(this.q.msaa,most.length?most[0]:0);this.main=this.msn>1?L.ms(W,H,this.msn,g.RGBA16F):this.res;
     this.bl=[];let bw=W,bh=H;for(let i=0;i<6;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);this.bl.push(L.fbo(L.tex(bw,bh,'r11')))}}
-  lightUniforms(){const l=this.li;return{uCam:this.cam.e,uSun:l.dir,uSunC:l.sun,uSH:this._sh||(this._sh=new Float32Array(l.sh.flat())),uExpo:this.expo,uAir:this.look.air,uK:l.k,uElev:[l.E0,l.E1],uTime:this.t,tDome:this.T.tDome,tSky:this.T.tSky,tSh0:this.sh[0].t,tSh1:this.sh[1].t,uSh0:this.sh[0].m,uSh1:this.sh[1].m}}
+  lightUniforms(){const l=this.li,In=this.indoor;return{uCam:this.cam.e,uSun:l.dir,uSunC:l.sun,uSH:this._sh||(this._sh=new Float32Array(l.sh.flat())),uExpo:this.expo,uAir:this.look.air,...this.lampUniforms(),uK:l.k,uElev:[l.E0,l.E1],uTime:this.t,tDome:this.T.tDome,tSky:this.T.tSky,...In?{uSunC:[0,0,0],uSH:new Float32Array([In.amb[0]*3.5,In.amb[1]*3.5,In.amb[2]*3.5,...Array(24).fill(0)]),uK:.0015,uAir:[0,0,0,0],uExpo:9}:null,tSh0:this.sh[0].t,tSh1:this.sh[1].t,uSh0:this.sh[0].m,uSh1:this.sh[1].m}}
+  // up to four lamps: {p, reach, dir, width (cosine, -1 all round), c}
+  lampUniforms(){const L=this.lamps||[],P=this._lp||(this._lp=[new Float32Array(16),new Float32Array(16),new Float32Array(12)]);P[2].fill(0);L.slice(0,4).forEach((l,i)=>{P[0].set([...l.p,l.reach],i*4);P[1].set([...(l.dir||[0,-1,0]),l.width??-2],i*4);P[2].set(l.c,i*3)});for(let i=L.length;i<4;i++)P[0].set([0,-1e4,0,1],i*4);return{uLp:P[0],uLd:P[1],uLc:P[2],uLn:Math.min(4,L.length)}}
   stoneUniforms(){const T=this.T;return{tRa:T.tRa,tRan:T.tRan,tRb:T.tRb,tRbn:T.tRbn,tSa:T.tSa,tSb:T.tSb}}
   seen(c,r){for(const p of this.fr)if(p[0]*c[0]+p[1]*c[1]+p[2]*c[2]+p[3]<-r)return false;return true}
   // cam: {e: eye, at, up, fov}; focus: what the near shadow follows; marks: strips of fresh track
@@ -40,23 +42,24 @@ export class Draw{
     // shadows
     g.enable(g.DEPTH_TEST);g.depthMask(true);g.disable(g.BLEND);const sun=this.li.dir;
     const shade=(i,c,r,deep)=>{const s=this.sh[i],V=look(add(c,mul(sun,deep)),c,[0,1,0]);const px=2*r/2048;V[12]=Math.round(V[12]/px)*px;V[13]=Math.round(V[13]/px)*px;s.m=m4mul(ortho(-r,r,-r,r,1,deep*2),V);L.to(s);g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.6,3);for(const t of this.things)t.shadow&&t.shadow(this,s.m,i,c,r);g.disable(g.POLYGON_OFFSET_FILL)};
-    shade(0,focus,11,120);const s1=this.sh[1],ahead=add(focus,mul(nrm(sub(cam.at,cam.e)),70));if(!s1.c||len(sub(s1.c,ahead))>14||this.fresh){s1.c=ahead;shade(1,ahead,135,420);this.fresh=false}
+    if(!this.indoor)shade(0,focus,11,120);const s1=this.sh[1],ahead=add(focus,mul(nrm(sub(cam.at,cam.e)),70));if(!this.indoor&&(!s1.c||len(sub(s1.c,ahead))>14||this.fresh)){s1.c=ahead;shade(1,ahead,135,420);this.fresh=false}
     // marks
     g.disable(g.DEPTH_TEST);if(marks.length){const d=this.def,px=DEF/2048;d.x=Math.round(focus[0]/px)*px;d.z=Math.round((focus[2]-6)/px)*px;const a=[];for(const l of marks)this.strip(l,a,.15);const n=Math.min(a.length/6,MARKS);g.bindBuffer(g.ARRAY_BUFFER,this.mb);g.bufferSubData(g.ARRAY_BUFFER,0,new Float32Array(a.length/6>MARKS?a.slice(-MARKS*6):a));L.to(d);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);L.use(P.mark,{uWin:[d.x,d.z,DEF,0]});g.bindVertexArray(this.mv);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);g.drawArrays(g.TRIANGLE_STRIP,0,n);g.disable(g.BLEND);d.on=1}else this.def.on=0;
-    if(this.oldN){const d=this.old,c=add(cam.e,mul(nrm(sub(cam.at,cam.e)),85));if(Math.hypot(d.x-c[0],d.z-c[2])>12){const px=OLD/2048;d.x=Math.round(c[0]/px)*px;d.z=Math.round(c[2]/px)*px;L.to(d);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);L.use(P.mark,{uWin:[d.x,d.z,OLD,0]});g.bindVertexArray(this.ov);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.drawArrays(g.TRIANGLE_STRIP,0,this.oldN);g.disable(g.BLEND);d.on=1}}
+    if(this.oldN&&!this.indoor){const d=this.old,c=add(cam.e,mul(nrm(sub(cam.at,cam.e)),85));if(Math.hypot(d.x-c[0],d.z-c[2])>12){const px=OLD/2048;d.x=Math.round(c[0]/px)*px;d.z=Math.round(c[2]/px)*px;L.to(d);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);L.use(P.mark,{uWin:[d.x,d.z,OLD,0]});g.bindVertexArray(this.ov);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.drawArrays(g.TRIANGLE_STRIP,0,this.oldN);g.disable(g.BLEND);d.on=1}}
     // the picture
     L.to(this.main);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.clear(g.DEPTH_BUFFER_BIT);const U=this.U={...this.lightUniforms(),...this.stoneUniforms(),uVP:VP,uDef:[this.def.x,this.def.z,DEF,this.def.on||0],uOld:[this.old.x,this.old.z,OLD,this.old.on||0],tDef:this.def.t,tOld:this.old.t,uFoot:foot};
+    if(this.indoor){g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT)}
     g.enable(g.CULL_FACE);g.cullFace(g.BACK);for(const t of this.things)t.draw&&t.draw(this);
-    L.use(P.land,{...U,tH:T.tH,tF:T.tF,tN:T.tN,tFN:T.tFN,tL:T.tL,tFL:T.tFL,uEye:cam.e,uHalf:this.half,uDetail:1});g.bindVertexArray(this.block.v);const s=this.block.s,W=this.world;let c=.25*(this.q.low?2:1);this.tris=0;
-    for(let l=0;l<10;l++,c*=2){const cx=Math.round(cam.e[0]/(2*c))*2*c,cz=Math.round(cam.e[2]/(2*c))*2*c;for(let j=0;j<4;j++)for(let i=0;i<4;i++){if(l&&i>0&&i<3&&j>0&&j<3)continue;const x=cx+(i-2)*s*c,z=cz+(j-2)*s*c,mx=x+s*c/2,mz=z+s*c/2;const y=W.h(mx,mz),r=s*c*.72*(1+Math.min(1.1,s*c/160));if(!this.seen([mx,y,mz],r))continue;g.uniform4f(this.gl.cur.u.uRing.l,x,z,c,l);g.drawElements(g.TRIANGLES,this.block.n,g.UNSIGNED_SHORT,0);this.tris+=this.block.n/3}}
+    if(!this.indoor){L.use(P.land,{...U,tH:T.tH,tF:T.tF,tN:T.tN,tFN:T.tFN,tL:T.tL,tFL:T.tFL,uEye:cam.e,uHalf:this.half,uDetail:1});g.bindVertexArray(this.block.v);const s=this.block.s,W=this.world;let c=.25*(this.q.low?2:1);this.tris=0;
+    for(let l=0;l<10;l++,c*=2){const cx=Math.round(cam.e[0]/(2*c))*2*c,cz=Math.round(cam.e[2]/(2*c))*2*c;for(let j=0;j<4;j++)for(let i=0;i<4;i++){if(l&&i>0&&i<3&&j>0&&j<3)continue;const x=cx+(i-2)*s*c,z=cz+(j-2)*s*c,mx=x+s*c/2,mz=z+s*c/2;const y=W.h(mx,mz),r=s*c*.72*(1+Math.min(1.1,s*c/160));if(!this.seen([mx,y,mz],r))continue;g.uniform4f(this.gl.cur.u.uRing.l,x,z,c,l);g.drawElements(g.TRIANGLES,this.block.n,g.UNSIGNED_SHORT,0);this.tris+=this.block.n/3}}}
     g.disable(g.CULL_FACE);for(const t of this.things)t.late&&t.late(this);
-    g.depthMask(false);L.use(P.sky,{...U,uIVP:this.IVR});L.tri();
+    g.depthMask(false);if(!this.indoor){L.use(P.sky,{...U,uIVP:this.IVR});L.tri()}
     const both=(mask)=>{if(this.main!==this.res){g.bindFramebuffer(g.READ_FRAMEBUFFER,this.main.f);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.res.f);g.blitFramebuffer(0,0,this.W,this.H,0,0,this.W,this.H,mask,g.NEAREST)}};
     both(g.DEPTH_BUFFER_BIT);
     L.to(this.main);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);for(const t of this.things)t.mist&&t.mist(this);g.disable(g.BLEND);g.depthMask(true);both(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);
     // glow
     let src=this.col;for(let i=0;i<6;i++){const b=this.bl[i];L.to(b);L.use(P.down,{tA:src,uPx:[1/src.w,1/src.h],uFirst:i?0:1});L.tri();src=b.col}g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);for(let i=5;i>0;i--){const a=this.bl[i],b=this.bl[i-1];L.to(b);L.use(P.up,{tA:a.col,uPx:[1/a.w,1/a.h],uW:.95});L.tri()}g.disable(g.BLEND);
     const sp=m4mul(VP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,cam.e[0]+sun[0]*2e4,cam.e[1]+sun[1]*2e4,cam.e[2]+sun[2]*2e4,1])),w=sp[15],sx=sp[12]/w*.5+.5,sy=sp[13]/w*.5+.5;
-    const off=Math.max(Math.abs(sx-.5),Math.abs(sy-.5)),sv=w>0?1-sat((off-.42)/.45):0;
-    L.to(null);L.use(P.post,{tA:this.col,tB:this.bl[0].col,tD:this.dep,uIVP:IVP,uPrev:still||!this.pv?VP:this.pv,uKeep:keep,uCam:cam.e,uRes:[this.W,this.H],uSunS:[sx,sy],uBlur:this.q.blur?clamp(.0083/Math.max(dt,.004),.2,.6):0,uTime:this.t,uFade:fade,uSunV:sv,uWB:this.look.wb,uSat:this.look.sat,uGlare:this.look.glare,uVeil:this.look.veil,uAsp:asp,uSharp:.22});L.tri();this.pv=VP}
+    const off=this.indoor?9:Math.max(Math.abs(sx-.5),Math.abs(sy-.5)),sv=w>0?1-sat((off-.42)/.45):0;
+    L.to(null);L.use(P.post,{tA:this.col,tB:this.bl[0].col,tD:this.dep,uIVP:IVP,uPrev:still||!this.pv?VP:this.pv,uKeep:keep,uCam:cam.e,uRes:[this.W,this.H],uSunS:[sx,sy],uBlur:this.q.blur?clamp(.0083/Math.max(dt,.004),.2,.6):0,uTime:this.t,uFade:fade,uSunV:sv,uWB:this.indoor?[1,1,1]:this.look.wb,uSat:this.look.sat,uGlare:this.look.glare,uVeil:this.look.veil,uAsp:asp,uSharp:.22});L.tri();this.pv=VP}
 }

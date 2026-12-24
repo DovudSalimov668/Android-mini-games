@@ -1,0 +1,58 @@
+// Houses, snowmobiles and small things, columns of light over places that matter, and bodies that share one shape.
+import {Files,len,sub,m4of,qaxis} from './gl.js';
+import {HEAD,SHADOW,SNOW,DEPTH_FS} from './shaders.js';
+export const KIND={LODGE:0,HUT:1,SLED:2,BARREL:3,CRATE:4,LAMP:5,FENCE:6,SNOWMAN:7,PORTAL:8,BUNKER:9,PIT:10,TARGET:11,SCOPE:12};
+const VS=`layout(location=0)in uvec4 aP;layout(location=1)in vec4 aN;uniform mat4 uVP,uG[5];uniform vec3 uLo,uHi;uniform float uHide;out vec3 vP,vN,vR,vO;out float vAo;flat out int vM,vX;
+void main(){vec3 r=mix(uLo,uHi,vec3(aP.xyz)/65535.),n=normalize(aN.xyz*2.-1.);int m=int(aP.w&31u),g=int((aP.w>>5)&7u);vX=int((aP.w>>8)&3u);vM=m;mat4 G=uG[g];vP=(G*vec4(r,1.)).xyz;vN=mat3(G)*n;vO=n;vR=r;vAo=aN.w;gl_Position=uVP*vec4(vP,1.);if(g==4&&uHide>.5)gl_Position=vec4(2.,2.,2.,1.);}`;
+const FS=HEAD+SHADOW+SNOW+`in vec3 vP,vN,vR,vO;in float vAo;flat in int vM,vX;out vec4 o;uniform sampler2D tWo;uniform vec3 uPaint;uniform vec4 uGlow;uniform float uSunG,uSkyG,uRun,uDust;   // uGlow: windows, headlamp, tail, flash (-1..1)
+void main(){vec3 V=uCam-vP;float d=length(V);V/=d;vec3 g=normalize(vN);if(!gl_FrontFacing)g=-g;vec3 n=g,r=vR;float ao=vAo;vec3 a=vec3(.5),em=vec3(0);float ro=.75,f0=.04;
+  vec2 wu=vX==0?vec2(r.x,r.y*1.0+r.z*.83):vX==1?vec2(r.y,r.x+r.z*.83):vec2(r.z,r.y+r.x*.83);wu=vec2(wu.y*.55+float(vX)*.31,wu.x*.23);vec3 w=texture(tWo,wu).rgb,w2=texture(tWo,wu*3.1+.4).rgb;float tone=(w.b-.5)*1.2+(w2.b-.5)*.5;
+  bool wood=vM==0||vM==1;if(wood){a=vM==0?vec3(.245,.145,.078):vec3(.135,.083,.052);float own=hash(floor(vec2(dot(r,vec3(3.7,3.7,3.1)),0.)+.5));a*=(.92+.75*tone)*(.86+.28*own);a=mix(a,vec3(dot(a,vec3(.34)))*vec3(1.05,1.,.93),.32);n=normalize(n+vec3((w.r-.5)*.5,(w.g-.5)*.5,(w2.r-.5)*.4));ro=.72;}
+  else if(vM==3){a=mix(vec3(.17,.165,.16),vec3(.30,.285,.265),vn(floor(r.xz*3.6+r.y*4.4)*1.7))*(.75+.5*vn(r.xy*23.+r.z*19.));ro=.85;}
+  else if(vM==4){a=vec3(.62,.75,.86);ro=.12;f0=.05;}
+  else if(vM==5){a=vec3(.012);ro=.05;f0=.08;float cur=smoothstep(.10,.30,abs(fract(r.x*.9+r.z*.9)-.5));em=vec3(1.,.56,.22)*uGlow.x*(.55+.45*cur)*(.75+.5*vn(r.xy*2.3+r.z));}
+  else if(vM==6){a=vec3(.8,.7,.5);em=vec3(1.,.60,.26)*uGlow.x*3.2;}
+  else if(vM==7){a=uPaint*(.90+.2*vn(r.xz*5.));ro=.26;f0=.05;}
+  else if(vM==8){a=vec3(.022,.023,.026);ro=.45;}
+  else if(vM==9){a=vec3(.030,.029,.031);ro=.55;}
+  else if(vM==10){a=vec3(.020);ro=.7;float s=r.z+(abs(r.y-.215)>.1?0.:0.);a*=.6+.8*step(.5,fract((s*sign(r.y-.215)+uRun)*11.8));}
+  else if(vM==11){a=vec3(.55);ro=.08;f0=.08;em=vec3(1.,.93,.80)*uGlow.y;}
+  else if(vM==12){a=vec3(.30,.012,.010);ro=.2;em=vec3(1.,.04,.02)*uGlow.z;}
+  else if(vM==13){a=vec3(.30,.012,.010);ro=.2;em=vec3(1.,.05,.03)*max(0.,uGlow.w)*2.6;}
+  else if(vM==14){a=vec3(.010,.03,.30);ro=.2;em=vec3(.06,.22,1.)*max(0.,-uGlow.w)*3.2;}
+  else if(vM==15){a=vec3(.02,.022,.025);ro=.06;f0=.10;}
+  else if(vM==16){a=vec3(.30,.31,.33);ro=.38;f0=.35;}
+  else if(vM==17){a=vec3(.27,.275,.27)*(.80+.30*vn(vP.xz*2.1+vP.y*1.7)+.12*vn(vP.xy*17.+vP.z*13.));vec2 q=abs(fract(vec2(r.x+r.z,r.y)/vec2(1.25,.95))-.5);a*=1.-.40*smoothstep(.488,.497,max(q.x,q.y));a*=mix(.62,1.,smoothstep(.0,.55,r.y));ro=.85;}
+  else if(vM==18){a=vec3(.01);ro=.10;f0=.06;vec2 q=vec2(abs(vO.x)>.5?r.z:r.x,r.y);float id=floor(q.x*.71+7.)+floor(r.z*.5)*3.,k=mod(id,3.),T=floor(uTime*2.+id);vec3 h=k<1.?vec3(.25,1.,.45):k<2.?vec3(.35,.75,1.):vec3(1.,.68,.22);vec2 u=q*vec2(46.,34.);float row=floor(u.y),on=0.;if(k<1.5){on=step(.42,hash(vec2(floor(u.x),row+T)))*step(hash(vec2(row+T,3.)),.75)*step(.25,fract(u.y));}else on=smoothstep(.10,.0,abs(fract(q.y*3.)-.5-.28*sin(q.x*31.+uTime*5.)*sin(q.x*7.+uTime)));on+=.10+.05*sin(q.y*900.);em=h*on*uGlow.y*.55;}
+  else if(vM==19){a=vec3(.8);em=vec3(.86,.96,1.)*uGlow.x*2.2;}
+  else if(vM==20){a=vec3(.35,.02,.015);ro=.2;em=vec3(1.,.05,.03)*uGlow.z*(.35+.65*step(0.,sin(uTime*5.)))*1.8;}
+  else if(vM==21){vec2 c=floor(vec2(r.x+r.z,r.y)*vec2(38.,30.));float b=hash(c),t=step(.45,hash(c+floor(uTime*(1.+4.*b))));em=(b<.6?vec3(.1,1.,.3):b<.85?vec3(.2,.5,1.):vec3(1.,.45,.05))*t*uGlow.y*.9;a=vec3(.02);}
+  else if(vM==22){a=vec3(.1);float b=fract((r.x+r.y*.6)*4.-uTime*.35);em=(b<.33?vec3(1.,.12,.30):b<.66?vec3(1.,.75,.12):vec3(.12,.65,1.))*uGlow.y*.8;}
+  else if(vM==23){a=mix(vec3(.025),vec3(.62,.40,.02),step(.5,fract((r.x+r.y+r.z)*3.6)))*(.75+.4*vn(vP.xy*9.));ro=.5;}
+  else if(vM==24){a=vec3(.115,.125,.125)*(.75+.45*vn(r.xz*1.3)+.12*vn(r.xz*11.));vec2 q=abs(fract(r.xz/.8)-.5);a*=1.-.35*smoothstep(.490,.497,max(q.x,q.y));ro=.34+.25*vn(r.xz*3.1);f0=.05;}
+  vec2 sh=near(vP,g);float sun=uSunG*sh.x*smoothstep(-.04,.10,dot(g,uSun)),sky=ao*uSkyG;Snow s=snowy(vP.xz+vP.y*.6,vec2(-g.x,-g.z)/max(g.y,.4),.55);vec3 c;
+  // snow lies on everything that faces up and is left alone
+  float lie=vM==2?1.:(vM==5||vM==6||vM>=11&&vM<=14||vM>=18)?0.:smoothstep(.66,.84,g.y+(s.h-.5)*.55)*uDust*(wood?.95:.8);
+  if(lie<.99){float nl=sat(dot(n,uSun));c=a/PI*(uSunC*nl*sun+(around(n)*sky+uSunC*.12*(1.-.5*sky)*uSunG)+lamps(vP,n)*ao)+uSunC*min(sun*ggx(n,V,uSun,ro,f0),6.);if(ro<.6){vec3 R=reflect(-V,n);float fr=f0+(1.-f0)*pow(1.-sat(dot(n,V)),5.)*(1.-ro);vec3 e=skyAt(R,ro*9.);if(R.y<0.)e=mix(e,uSunC*.11*uSunG+around(vec3(0,1,0))*.22,smoothstep(.02,-.15,R.y));c+=e*fr*mix(sky,1.,.35);}c+=em;}
+  if(lie>.01)c=mix(c,snowLight(normalize(mix(s.n,g,.25)),g,V,vP,sun,sky,.85,d),lie);o=keep(haze(c,vP));}`;
+const I4=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+export class Props{
+  static async load(d){const[J,B,wood]=await Promise.all([Files.json('props.json'),Files.raw('props.png'),Files.pic('wood.webp')]),s=new Props(),L=d.gl,g=d.g,un=(o,n,w)=>{const r=new Uint8Array(n*w);for(let k=0;k<w;k++)for(let i=0;i<n;i++)r[i*w+k]=B[o+k*n+i];return r};
+    s.kinds=J.map(k=>{const I=[],ix=k.i.map(l=>{const z=new Int32Array(un(l.o,l.n,4).buffer),o=I.length;let v=0;for(const x of z){v+=(x>>>1)^-(x&1);I.push(v)}return{o:o*4,n:l.n}});const v=g.createVertexArray();g.bindVertexArray(v);const p=L.buf(new Uint16Array(un(k.p,k.n,8).buffer)),q=L.buf(un(k.q,k.n,4));g.bindBuffer(g.ARRAY_BUFFER,p);g.enableVertexAttribArray(0);g.vertexAttribIPointer(0,4,g.UNSIGNED_SHORT,8,0);g.bindBuffer(g.ARRAY_BUFFER,q);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,4,g.UNSIGNED_BYTE,true,4,0);g.bindVertexArray(null);const ib=L.buf(new Uint32Array(I),g.ELEMENT_ARRAY_BUFFER);g.bindVertexArray(v);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bindVertexArray(null);return{v,ix,lo:k.lo,hi:k.hi,r:Math.hypot(...k.hi.map((h,i)=>Math.max(h,-k.lo[i])))}});
+    s.wood=L.tex(0,0,'rgba8',{data:wood,wrap:true,mip:true,aniso:8});s.P=L.prog('prop',VS,FS);s.D=L.prog('propD',VS,DEPTH_FS);s.list=[];s.on=true;return s}
+  // one thing: kind, place, turn, paint
+  add(kind,p,q,o={}){const t={kind,K:this.kinds[kind],G:new Float32Array(80),paint:[.32,.05,.04],glow:[1,0,0,0],hide:1,run:0,dust:1,sun:1,sky:1,show:true,s:1,...o};this.place(t,p,q);this.list.push(t);return t}
+  place(t,p,q){t.p=p;t.q=q;const m=m4of(q,p,t.s);for(let i=0;i<5;i++)t.G.set(m,i*16)}
+  shadow(d,m,i,c,r){if(!this.on)return;d.g.disable(d.g.CULL_FACE);d.gl.use(this.D,{uVP:m});for(const t of this.list){if(!t.show||t.inside||Math.hypot(t.p[0]-c[0],t.p[2]-c[2])>r*1.5+t.K.r)continue;d.gl.set({uG:t.G,uLo:t.K.lo,uHi:t.K.hi,uHide:t.hide});d.g.bindVertexArray(t.K.v);const l=t.K.ix[i||t.kind<2?1:0];d.g.drawElements(d.g.TRIANGLES,l.n,d.g.UNSIGNED_INT,l.o)}}
+  late(d){if(!this.on)return;let first=true;for(const t of this.list){if(!t.show||!!t.inside!==!!d.indoor)continue;const e=len(sub(t.p,d.cam.e));if(e>(t.kind<3||t.kind===8?1800:260)||!d.seen(t.p,t.K.r+1))continue;if(first){d.gl.use(this.P,{...d.U,tWo:this.wood});first=false}const n=d.look.lamp;d.gl.set({uG:t.G,uLo:t.K.lo,uHi:t.K.hi,uHide:t.hide,uPaint:t.paint,uGlow:t.raw?t.glow:[t.glow[0]*n*.62,t.glow[1]*(.25+n),t.glow[2]*(.12+.3*n),t.glow[3]*(.35+.5*n)],uRun:t.run,uDust:t.dust,uSunG:t.sun,uSkyG:t.sky});d.g.bindVertexArray(t.K.v);const l=t.K.ix[e>(t.kind<2||t.kind>7?70:26)?1:0];d.g.drawElements(d.g.TRIANGLES,l.n,d.g.UNSIGNED_INT,l.o)}}
+}
+// a column of light that says: here
+const BV=`uniform mat4 uVP;uniform vec4 uAt;out vec2 q;out vec3 vP;void main(){float a=float(gl_VertexID>>1)*6.2831853/24.;q=vec2(a,float(gl_VertexID&1));vP=uAt.xyz+vec3(cos(a)*uAt.w,q.y*uAt.w*3.4-.6,sin(a)*uAt.w);gl_Position=uVP*vec4(vP,1.);}`;
+const BF=HEAD+`in vec2 q;in vec3 vP;out vec4 o;uniform vec3 uHue;void main(){float a=pow(1.-q.y,1.7)*(.60+.18*sin(q.x*8.+uTime*2.))*smoothstep(.8,2.5,length(vP-uCam));vec3 c=uHue*.16*(9./uExpo)*uExpo;c=c/(1.+max(c.r,max(c.g,c.b)));o=vec4(c*a,a*.55);}`;
+export class Beams{constructor(d){this.P=d.gl.prog('beam',BV,BF);this.list=[]}mist(d){if(!this.list.length||d.indoor)return;const g=d.g;g.enable(g.DEPTH_TEST);d.gl.use(this.P,d.U);g.bindVertexArray(d.gl.vao);for(const b of this.list){d.gl.set({uAt:[...b.p,b.r||1.6],uHue:b.hue||[1,.72,.16]});g.drawArrays(g.TRIANGLE_STRIP,0,50)}}}
+// a fire: tongues that lick upwards
+const LV=`uniform mat4 uVP;uniform vec3 uRight;uniform vec4 uAt;out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1);vec3 p=uAt.xyz+uRight*(q.x-.5)*uAt.w+vec3(0,q.y*uAt.w*1.35,0);gl_Position=uVP*vec4(p,1.);}`;
+const LF=HEAD+`in vec2 q;out vec4 o;void main(){float x=(q.x-.5)*2.,t=uTime*2.1,n=vn(vec2(q.x*4.,q.y*3.2-t*1.6))*.6+vn(vec2(q.x*9.+3.,q.y*7.-t*3.1))*.4,w=(1.-q.y)*(.72+.2*sin(t*3.))*smoothstep(0.,.12,q.y+.06);float f=smoothstep(.0,.55,w-abs(x)*1.05+(n-.55)*1.05*(.3+q.y));vec3 c=mix(vec3(1.,.16,.01),vec3(1.,.80,.30),f*f)*f*2.6;c=c/(1.+max(c.r,max(c.g,c.b)));o=vec4(c,f*.35);}`;
+export class Fires{constructor(d){this.P=d.gl.prog('fire',LV,LF);this.list=[]}mist(d){if(d.indoor||!this.list.length)return;const g=d.g,V=d.V;g.enable(g.DEPTH_TEST);d.gl.use(this.P,{...d.U,uRight:[V[0],V[4],V[8]]});g.bindVertexArray(d.gl.vao);for(const f of this.list){d.gl.set({uAt:[...f.p,f.s]});g.drawArrays(g.TRIANGLE_STRIP,0,4)}}}
+// another person with the same body: own bones, own colours
+export const twin=(b,hues={})=>{const o=Object.create(b);o.M=b.M.slice();o.colours=b.colours.slice();for(const k in hues)o.colours.set(hues[k],k*3);o.far=2;o.on=true;return o};
