@@ -2,14 +2,17 @@
 import {GL,FULL,Files,clamp,mix,sat,add,sub,mul,dot,cross,nrm,len,m4mul,persp,ortho,look,inv4} from './gl.js';
 import * as S from './shaders.js';
 const DEF=52,OLD=230,MARKS=9000;
+// how each sky is photographed: exposure, air (thickness of falling snow, haze, disc, glow), white balance, colour, the glare in the glass, what the picture fades to
+export const SKIES={clear:{expo:13.5,air:[0,1,1,1],wb:[.942,1.006,1.09],sat:1.13,glare:[1,.80,.56],veil:[.93,.955,.985]},evening:{expo:13.5,air:[0,1.7,.9,1.5],wb:[.95,.985,1.13],sat:1.08,glare:[1,.55,.25],veil:[.96,.86,.80]},night:{expo:9.5,air:[0,1,.03,.05],wb:[.90,.99,1.12],sat:1.12,glare:[.02,.025,.035],veil:[.10,.14,.24]},snowfall:{expo:6.6,air:[.0026,1,0,0],wb:[1,1,1.015],sat:1.05,glare:[0,0,0],veil:[.86,.88,.91]}};
 export class Draw{
   constructor(cv,quality){this.gl=new GL(cv);this.g=this.gl.g;this.cv=cv;this.q=quality;this.scale=1;this.things=[];this.t=0;
     const L=this.gl,P=this.P={};const Q=quality.low?'#define LOW\n':'';
     P.land=L.prog('land',S.TERR_VS,S.TERR_FS,Q);P.sky=L.prog('sky',S.SKY_VS,S.SKY_FS,Q);P.stone=L.prog('stone',S.STONE_VS,S.STONE_FS,Q);P.stoneD=L.prog('stoneD',S.STONE_VS,S.DEPTH_FS);P.slope=L.prog('slope',FULL,S.SLOPE_FS);P.join=L.prog('join',FULL,S.JOIN_FS);P.mark=L.prog('mark',S.MARK_VS,S.MARK_FS);P.down=L.prog('down',FULL,S.DOWN_FS);P.up=L.prog('up',FULL,S.UP_FS);P.post=L.prog('post',FULL,S.POST_FS)}
-  async load(world){const L=this.gl,g=this.g,big=L.maxT>=8192&&!this.q.low,W=this.world=world,li=world.meta.light,P=this.P;this.li=li;
-    const[sky,dome,nl,ns,fl,sa,sb,ra,ran,rb,rbn]=await Promise.all(['sky'+(big?'':'-small')+'.webp','dome.png','near_l.webp','near_s.webp','far_l.webp','snow-a.webp','snow-b.webp','rock-a-c.webp','rock-a-n.webp','rock-b-c.webp','rock-b-n.webp'].map(n=>Files.pic(n)));
-    const T=this.T={},D=(d,o)=>L.tex(0,0,'rgba8',{data:d,...o}),det={wrap:true,mip:true,aniso:this.q.low?4:8};
-    T.tSky=D(sky,{mip:true,wrap:'x'});T.tDome=D(dome,{wrap:'x'});{const a=D(nl,{near:true}),b=D(ns,{near:true}),t=L.tex(2048,2048,'rgba8',{mip:true}),f=L.fbo(t);L.to(f);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);L.use(P.join,{tL:a,tS:b});L.tri();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t.t);g.generateMipmap(g.TEXTURE_2D);for(const x of[a,b])g.deleteTexture(x.t);g.deleteFramebuffer(f.f);T.tL=t}T.tFL=D(fl,{mip:true});T.tSa=D(sa,det);T.tSb=D(sb,det);T.tRa=D(ra,det);T.tRan=D(ran,det);T.tRb=D(rb,det);T.tRbn=D(rbn,det);
+  async setSky(name){const L=this.gl,g=this.g,big=L.maxT>=8192&&!this.q.low,[j,a,b]=await Promise.all([Files.json(`light-${name}.json`),Files.pic(`sky-${name}${big?'':'-small'}.webp`),Files.pic(`dome-${name}.png`)]),T=this.T||(this.T={}),old=[T.tSky,T.tDome];T.tSky=L.tex(0,0,'rgba8',{data:a,mip:true,wrap:'x'});T.tDome=L.tex(0,0,'rgba8',{data:b,wrap:'x'});for(const t of old)if(t)g.deleteTexture(t.t);this.li=j;this._sh=null;this.sky=name;this.look=SKIES[name];this.expo=this.look.expo;this.fresh=true}
+  async load(world,sky='clear'){const L=this.gl,g=this.g,W=this.world=world,P=this.P;await this.setSky(sky);
+    const[nl,ns,fl,sa,sb,ra,ran,rb,rbn]=await Promise.all(['near_l.webp','near_s.webp','far_l.webp','snow-a.webp','snow-b.webp','rock-a-c.webp','rock-a-n.webp','rock-b-c.webp','rock-b-n.webp'].map(n=>Files.pic(n)));
+    const T=this.T,D=(d,o)=>L.tex(0,0,'rgba8',{data:d,...o}),det={wrap:true,mip:true,aniso:this.q.low?4:8};
+    {const a=D(nl,{near:true}),b=D(ns,{near:true}),t=L.tex(2048,2048,'rgba8',{mip:true}),f=L.fbo(t);L.to(f);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);L.use(P.join,{tL:a,tS:b});L.tri();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t.t);g.generateMipmap(g.TEXTURE_2D);for(const x of[a,b])g.deleteTexture(x.t);g.deleteFramebuffer(f.f);T.tL=t}T.tFL=D(fl,{mip:true});T.tSa=D(sa,det);T.tSb=D(sb,det);T.tRa=D(ra,det);T.tRan=D(ran,det);T.tRb=D(rb,det);T.tRbn=D(rbn,det);
     T.tH=L.tex(2048,2048,'r32f',{data:W.H,near:true});T.tF=L.tex(2048,2048,'r32f',{data:W.F,near:true});
     for(const[k,h,c]of[['tN','tH',2],['tFN','tF',10]]){const t=L.tex(2048,2048,'rg16f'),f=L.fbo(t);L.to(f);L.use(this.P.slope,{tH:T[h],uC:c});L.tri();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t.t);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);if(L.an)g.texParameterf(g.TEXTURE_2D,L.an.TEXTURE_MAX_ANISOTROPY_EXT,8);T[k]=t}
     // the same maps for him and his spray, who are lit by hand: x sun, y sky
@@ -27,7 +30,7 @@ export class Draw{
     if(this.W===W&&this.H===H&&!force)return;this.W=W;this.H=H;const L=this.gl;if(this.col){for(const t of[this.col.t,this.dep.t,...this.bl.map(b=>b.col.t)])g.deleteTexture(t);for(const f of[this.main.f,this.res.f,...this.bl.map(b=>b.f)])g.deleteFramebuffer(f);if(this.main.c){g.deleteRenderbuffer(this.main.c);g.deleteRenderbuffer(this.main.d)}}
     this.col=L.tex(W,H,'rgba16f');this.dep=L.tex(W,H,'d24',{near:true});this.res=L.fbo(this.col,this.dep);const most=g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES);this.msn=Math.min(this.q.msaa,most.length?most[0]:0);this.main=this.msn>1?L.ms(W,H,this.msn,g.RGBA16F):this.res;
     this.bl=[];let bw=W,bh=H;for(let i=0;i<6;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);this.bl.push(L.fbo(L.tex(bw,bh,'r11')))}}
-  lightUniforms(){const l=this.li;return{uCam:this.cam.e,uSun:l.dir,uSunC:l.sun,uSH:this._sh||(this._sh=new Float32Array(l.sh.flat())),uExpo:this.expo||13.5,uK:l.k,uElev:[l.E0,l.E1],uTime:this.t,tDome:this.T.tDome,tSky:this.T.tSky,tSh0:this.sh[0].t,tSh1:this.sh[1].t,uSh0:this.sh[0].m,uSh1:this.sh[1].m}}
+  lightUniforms(){const l=this.li;return{uCam:this.cam.e,uSun:l.dir,uSunC:l.sun,uSH:this._sh||(this._sh=new Float32Array(l.sh.flat())),uExpo:this.expo,uAir:this.look.air,uK:l.k,uElev:[l.E0,l.E1],uTime:this.t,tDome:this.T.tDome,tSky:this.T.tSky,tSh0:this.sh[0].t,tSh1:this.sh[1].t,uSh0:this.sh[0].m,uSh1:this.sh[1].m}}
   stoneUniforms(){const T=this.T;return{tRa:T.tRa,tRan:T.tRan,tRb:T.tRb,tRbn:T.tRbn,tSa:T.tSa,tSb:T.tSb}}
   seen(c,r){for(const p of this.fr)if(p[0]*c[0]+p[1]*c[1]+p[2]*c[2]+p[3]<-r)return false;return true}
   // cam: {e: eye, at, up, fov}; focus: what the near shadow follows; marks: strips of fresh track
@@ -55,5 +58,5 @@ export class Draw{
     let src=this.col;for(let i=0;i<6;i++){const b=this.bl[i];L.to(b);L.use(P.down,{tA:src,uPx:[1/src.w,1/src.h],uFirst:i?0:1});L.tri();src=b.col}g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);for(let i=5;i>0;i--){const a=this.bl[i],b=this.bl[i-1];L.to(b);L.use(P.up,{tA:a.col,uPx:[1/a.w,1/a.h],uW:.95});L.tri()}g.disable(g.BLEND);
     const sp=m4mul(VP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,cam.e[0]+sun[0]*2e4,cam.e[1]+sun[1]*2e4,cam.e[2]+sun[2]*2e4,1])),w=sp[15],sx=sp[12]/w*.5+.5,sy=sp[13]/w*.5+.5;
     const off=Math.max(Math.abs(sx-.5),Math.abs(sy-.5)),sv=w>0?1-sat((off-.42)/.45):0;
-    L.to(null);L.use(P.post,{tA:this.col,tB:this.bl[0].col,tD:this.dep,uIVP:IVP,uPrev:still||!this.pv?VP:this.pv,uKeep:keep,uCam:cam.e,uRes:[this.W,this.H],uSunS:[sx,sy],uBlur:this.q.blur?clamp(.0083/Math.max(dt,.004),.2,.6):0,uTime:this.t,uFade:fade,uSunV:sv*(this.sunSeen??1),uAsp:asp,uSharp:.22});L.tri();this.pv=VP}
+    L.to(null);L.use(P.post,{tA:this.col,tB:this.bl[0].col,tD:this.dep,uIVP:IVP,uPrev:still||!this.pv?VP:this.pv,uKeep:keep,uCam:cam.e,uRes:[this.W,this.H],uSunS:[sx,sy],uBlur:this.q.blur?clamp(.0083/Math.max(dt,.004),.2,.6):0,uTime:this.t,uFade:fade,uSunV:sv,uWB:this.look.wb,uSat:this.look.sat,uGlare:this.look.glare,uVeil:this.look.veil,uAsp:asp,uSharp:.22});L.tri();this.pv=VP}
 }

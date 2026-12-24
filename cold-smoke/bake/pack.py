@@ -22,11 +22,12 @@ if 'light' in what or 'nearlight' in what:
         Image.fromarray(np.stack([q(a[...,1],63),q(a[...,2],31),q(a[...,3],31)],-1)).save(f'{D}/{n}_l.webp',lossless=True,quality=int(os.environ.get('WEBPQ','30')),method=3)
         if n=='near': Image.fromarray(q(a[...,0],63)).convert('RGB').save(f'{D}/near_s.webp',lossless=True,quality=int(os.environ.get('WEBPQ','30')),method=3)
         print(n,os.path.getsize(f'{D}/{n}_l.webp'))
-if 'sky' in what:
-    j=json.load(open(f'{S}/light.json')); W,H=j['W'],j['H']; a=np.fromfile(f'{S}/sky.f32','f4').reshape(H,W,3); k=.55
+for K in [w[4:] for w in what if w.startswith('sky-')]:   # sky-clear, sky-evening ... : a picture, a small one, a dome, and the numbers of its light
+    j=json.load(open(f'{S}/light-{K}.json')); W,H=j['W'],j['H']; a=np.fromfile(f'{S}/sky-{K}.f32','f4').reshape(H,W,3); k=.55 if K in('clear','evening') else .22
     b=np.sqrt(a/(a+k)); b=np.clip(b*255+np.random.default_rng(1).uniform(-.5,.5,b.shape[:2])[...,None],0,255); im=Image.fromarray(np.round(b).astype('u1'))
-    im.save(f'{D}/sky.webp',quality=92,method=5); im.resize((4096,H*4096//W),Image.LANCZOS).save(f'{D}/sky-small.webp',quality=90,method=5)
-    d=np.fromfile(f'{S}/dome.f32','f4').reshape(128,256,3); c=np.sqrt(d/(d+k)); Image.fromarray(np.round(np.clip(c*255,0,255)).astype('u1')).save(f'{D}/dome.png'); j['k']=k; meta['light']=j; print('sky',os.path.getsize(f'{D}/sky.webp'))
+    if K=='snowfall': im=im.resize((2048,H*2048//W),Image.LANCZOS)
+    im.save(f'{D}/sky-{K}.webp',quality=92,method=5); im.resize((min(4096,im.width),im.height*min(4096,im.width)//im.width),Image.LANCZOS).save(f'{D}/sky-{K}-small.webp',quality=90,method=5)
+    d=np.fromfile(f'{S}/dome-{K}.f32','f4').reshape(128,256,3); c=np.sqrt(d/(d+k)); Image.fromarray(np.round(np.clip(c*255,0,255)).astype('u1')).save(f'{D}/dome-{K}.png'); j['k']=k; json.dump(j,open(f'{D}/light-{K}.json','w')); print(K,os.path.getsize(f'{D}/sky-{K}.webp'))
 if 'tex' in what:
     P=sys.argv[0].replace('pack.py','')+'../../'; A=os.environ['PACKS']+'/b/package/asset/'
     op=lambda p: Image.open(A+p)

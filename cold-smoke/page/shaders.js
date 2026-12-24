@@ -1,6 +1,6 @@
 // Everything the graphics card runs. Light comes from the baked sky (dome, sky), the baked maps of sun and open sky on the ground, and two shadow maps near the rider.
 const HEAD=`
-uniform vec3 uCam,uSun,uSunC,uSH[9];uniform float uExpo,uK,uTime;uniform vec2 uElev;uniform sampler2D tDome,tSky;
+uniform vec3 uCam,uSun,uSunC,uSH[9];uniform float uExpo,uK,uTime;uniform vec2 uElev;uniform vec4 uAir;uniform sampler2D tDome,tSky;   // uAir: thickness of falling snow, haze, disc of the sun, its glow
 const float PI=3.14159265;
 float sat(float x){return clamp(x,0.,1.);}
 vec3 open(vec3 s){s=min(s,vec3(.9985));s*=s;return uK*s/(1.-s);}
@@ -10,7 +10,7 @@ vec3 skyAt(vec3 d,float lod){float e=asin(clamp(d.y,-1.,1.));vec3 far=dome(d);if
 // light from the whole sky, and from the snow below, on a surface that faces n
 vec3 around(vec3 n){return max(vec3(0),uSH[0]*.282095+uSH[1]*(.488603*n.y)+uSH[2]*(.488603*n.z)+uSH[3]*(.488603*n.x)+uSH[4]*(1.092548*n.x*n.y)+uSH[5]*(1.092548*n.y*n.z)+uSH[6]*(.315392*(3.*n.z*n.z-1.))+uSH[7]*(1.092548*n.x*n.z)+uSH[8]*(.546274*(n.x*n.x-n.y*n.y)));}
 // air between here and there, and the cloud that lies in the valleys
-vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);v/=d;vec3 ex=exp(-(vec3(5.8,13.56,33.1)*1e-6*.80+.9e-6)*d*1.15);vec3 air=dome(normalize(vec3(v.x,max(v.y,.015),v.z)));c=c*ex+air*(1.-ex);
+vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);v/=d;vec3 ex=exp(-(vec3(5.8,13.56,33.1)*1e-6*.80+.9e-6)*d*1.15*uAir.y);vec3 air=dome(normalize(vec3(v.x,max(v.y,.015),v.z)));c=c*ex+air*(1.-ex);if(uAir.x>0.)c=mix(dome(normalize(vec3(v.x,max(v.y,0.)+.05,v.z))),c,exp(-uAir.x*d));
   float H=46.,top=1935.+38.*sin(p.x*.0021+1.)*sin(p.z*.0017)+22.*sin(p.x*.0063-p.z*.0051),a=exp(clamp((top-uCam.y)/H,-30.,6.)),b=exp(clamp((top-p.y)/H,-30.,6.)),dy=p.y-uCam.y,k=abs(dy)>.5?H*(a-b)/dy:b;float f=1.-exp(-.0042*max(k,0.)*d);
   return mix(c,skyAt(vec3(v.x,min(v.y,-.03),v.z)/length(vec3(v.x,min(v.y,-.03),v.z)),2.5),sat(f));}
 // the picture is kept squeezed, so that edges against the bright sky stay smooth
@@ -97,7 +97,7 @@ void main(){ivec2 i=ivec2(gl_FragCoord.xy);
 #define H(a,b) texelFetch(tH,clamp(i+ivec2(a,b),ivec2(0),ivec2(2047)),0).r
  vec2 g=vec2((H(1,-1)-H(-1,-1))+4.*(H(1,0)-H(-1,0))+(H(1,1)-H(-1,1)),(H(-1,1)-H(-1,-1))+4.*(H(0,1)-H(0,-1))+(H(1,1)-H(1,-1)))/12.;o=g/uC;}`;
 export const SKY_VS='uniform mat4 uIVP;out vec3 vD;void main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(q,1.,1.);vec4 a=uIVP*vec4(q,1.,1.),b=uIVP*vec4(q,-1.,1.);vD=a.xyz/a.w-b.xyz/b.w;}';
-export const SKY_FS=HEAD+`in vec3 vD;out vec4 o;void main(){vec3 d=normalize(vD);vec3 c=skyAt(d,0.);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunC*(260.*smoothstep(.0074,.0060,a)+.55*exp(-a*26.)+.085*exp(-a*7.));o=keep(c);}`;
+export const SKY_FS=HEAD+`in vec3 vD;out vec4 o;void main(){vec3 d=normalize(vD);vec3 c=skyAt(d,0.);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunC*(260.*uAir.z*smoothstep(.0074,.0060,a)+(.55*exp(-a*26.)+.085*exp(-a*7.))*uAir.w);o=keep(c);}`;
 // ---------- stones that stand in the snow
 export const STONE_VS=`
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in vec2 aL;uniform mat4 uVP;uniform vec4 uPos,uTurn;uniform vec3 uBox;   // place and size, turn
@@ -120,7 +120,7 @@ void main(){float u=vM.x,a=abs(u),lean=vM.z;float gro=-vM.y*(1.-smoothstep(.36,.
 // ---------- after the picture is drawn
 export const DOWN_FS='in vec2 q;out vec4 o;uniform sampler2D tA;uniform vec2 uPx;uniform float uFirst;vec3 g(vec2 d){vec3 c=texture(tA,q+d*uPx).rgb;if(uFirst>0.){c=c/(1.0015-min(max(c.r,max(c.g,c.b)),1.));c=min(c,vec3(40.));}return c;}void main(){vec3 a=g(vec2(-1))+g(vec2(1,-1))+g(vec2(-1,1))+g(vec2(1)),b=g(vec2(-2,0))+g(vec2(2,0))+g(vec2(0,-2))+g(vec2(0,2)),c=g(vec2(0));o=vec4(a*.15+b*.075+c*.1,1.);}';
 export const UP_FS='in vec2 q;out vec4 o;uniform sampler2D tA;uniform vec2 uPx;uniform float uW;void main(){vec3 c=texture(tA,q).rgb*4.;c+=(texture(tA,q+vec2(uPx.x,0)).rgb+texture(tA,q-vec2(uPx.x,0)).rgb+texture(tA,q+vec2(0,uPx.y)).rgb+texture(tA,q-vec2(0,uPx.y)).rgb)*2.;c+=texture(tA,q+uPx).rgb+texture(tA,q-uPx).rgb+texture(tA,q+uPx*vec2(1,-1)).rgb+texture(tA,q+uPx*vec2(-1,1)).rgb;o=vec4(c/16.*uW,1.);}';
-export const POST_FS=`in vec2 q;out vec4 o;uniform sampler2D tA,tB,tD;uniform mat4 uIVP,uPrev;uniform vec4 uKeep;uniform vec3 uCam;uniform vec2 uRes;uniform vec2 uSunS;uniform float uBlur,uTime,uFade,uSunV,uAsp,uSharp;
+export const POST_FS=`in vec2 q;out vec4 o;uniform sampler2D tA,tB,tD;uniform mat4 uIVP,uPrev;uniform vec4 uKeep;uniform vec3 uCam;uniform vec2 uRes;uniform vec2 uSunS;uniform float uBlur,uTime,uFade,uSunV,uAsp,uSharp,uSat;uniform vec3 uWB,uGlare,uVeil;
 vec3 un(vec3 c){return c/(1.0015-min(max(c.r,max(c.g,c.b)),1.));}
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 // film: a soft shoulder that lets the snow keep its shape where it is brightest
@@ -131,9 +131,9 @@ void main(){float z=textureLod(tD,q,0.).r;vec4 w=uIVP*vec4(q*2.-1.,z*2.-1.,1.);v
   else{c=textureLod(tA,q,0.).rgb;vec2 e=1./uRes;vec3 b=(textureLod(tA,q+vec2(e.x,0),0.).rgb+textureLod(tA,q-vec2(e.x,0),0.).rgb+textureLod(tA,q+vec2(0,e.y),0.).rgb+textureLod(tA,q-vec2(0,e.y),0.).rgb)*.25;c=max(c+(c-b)*uSharp,vec3(0));}
   c=un(min(c,vec3(.999)));vec3 bl=textureLod(tB,q,0.).rgb;c=mix(c,bl,.036)+bl*.008;
   // the glare of the sun in the glass
-  vec2 r=(q-uSunS)*vec2(uAsp,1.);float a=length(r);c+=vec3(1.,.80,.56)*uSunV*(.16*exp(-a*3.2)+.05*exp(-a*1.1));
-  vec2 m=q-.5;c*=1.-.42*dot(m,m)*1.15;c=film(c*vec3(.942,1.006,1.09));
+  vec2 r=(q-uSunS)*vec2(uAsp,1.);float a=length(r);c+=uGlare*uSunV*(.16*exp(-a*3.2)+.05*exp(-a*1.1));
+  vec2 m=q-.5;c*=1.-.42*dot(m,m)*1.15;c=film(c*uWB);
   // a little more colour in the shade, warmth in the light
-  float y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,1.13);c*=mix(vec3(.965,.992,1.045),vec3(1.022,1.004,.972),smoothstep(.12,.75,y));
-  c=pow(max(c,vec3(0)),vec3(1./2.2));c+=(hash(gl_FragCoord.xy+fract(uTime*7.13)*97.)-.5)*.016;o=vec4(mix(c,vec3(.93,.955,.985),uFade),1.);}`;
+  float y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,uSat);c*=mix(vec3(.965,.992,1.045),vec3(1.022,1.004,.972),smoothstep(.12,.75,y));
+  c=pow(max(c,vec3(0)),vec3(1./2.2));c+=(hash(gl_FragCoord.xy+fract(uTime*7.13)*97.)-.5)*.016;o=vec4(mix(c,uVeil,uFade),1.);}`;
 export {HEAD,SHADOW};
