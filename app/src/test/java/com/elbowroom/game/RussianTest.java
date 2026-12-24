@@ -47,7 +47,7 @@ public class RussianTest {
         TreeSet<String> left = new TreeSet<>();
         // Signs such as x2 and formats with numbers only are the same in both languages.
         // So are equations with x and Roman numbers.
-        for (String s : Tr.missing) if (!s.matches("(x[0-9]+|[^A-Za-z]|#)*|[ELBOWRM ]") && !s.matches("[0-9x +−·:()=?]+|[IVXLC]+")) left.add(s);
+        for (String s : Tr.missing) if (!s.matches("(x[0-9]+|[^A-Za-z]|#)*|[OISHARM ]") && !s.matches("[0-9x +−·:()=?]+|[IVXLC]+")) left.add(s);
         assertTrue(where + " still speaks English: " + left, left.isEmpty());
     }
 
@@ -164,6 +164,33 @@ public class RussianTest {
         for (int k = 0; k < 600; k++) {
             s.frame(1 / 60f);
             if (k % 40 == 0) s.draw(c);
+        }
+        // the diary, the mistakes of a lesson, a party that waits
+        s.humans = 1;
+        s.bots = 1;
+        for (int round = 0; round < 2; round++) {
+            s.calm = round == 0;
+            s.go(Shell.DIARY);
+            s.draw(c);
+            s.go(Shell.SCHOOL);
+            s.draw(c);
+            s.marathon(0);
+            s.play();
+            for (int k = 0; k < 250; k++) s.frame(1 / 60f);
+            if (round == 0) ((Lesson) s.game).bad(0, "2 + 2 = 4", "4");
+            for (int k = 0; k < 90; k++) s.frame(1 / 60f);
+            s.draw(c);
+            if (round == 0) s.down(0, 400, 360);
+            for (int k = 0; k < 60 * 400 && s.screen == Shell.PLAY; k++) {
+                s.frame(1 / 60f);
+                if (k % 200 == 0) s.draw(c);
+            }
+            for (int k = 0; k < 90; k++) s.frame(1 / 60f);
+            s.draw(c);
+            s.go(Shell.REVIEW);
+            s.draw(c);
+            s.go(Shell.MENU);
+            s.draw(c);
         }
         // Languages are listed in their own language.
         Tr.missing.remove("ENGLISH");

@@ -76,7 +76,7 @@ final class School {
         s.fixCounts();
         if (count != s.humans * 100 + s.bots) s.save();
         // everybody's grade
-        float mw = Math.min(290, W * 0.21f), cw = Math.min(290, (W - 40 - mw) / 4);
+        float mw = Math.min(440, W * 0.31f), cw = (W - 34 - mw) / 4;
         for (int i = 0; i < 4; i++) {
             float x = 14 + cw * (i + 0.5f), y = 142;
             boolean here = s.isHuman(i), robot = !here && i < s.seats();
@@ -109,7 +109,23 @@ final class School {
                 }
             }
         }
-        if (ui.button(c, "5 GAMES IN A ROW", Ui.FLAG, W - 14 - mw / 2, 142, mw - 8, 66, 0xFFFF8A3A)) {
+        // the diary, more time, and a tournament
+        float d = 34, bx = W - 14 - d;
+        text(c, "DIARY", bx, 175, fit("DIARY", 15, 76), 0xFFFFE9A8);
+        text(c, "NO RUSH", bx - 78, 175, fit("NO RUSH", 15, 74), s.calm ? 0xFF9CF2B8 : 0xFFB9A9DC);
+        if (ui.round(c, Ui.BOOK, bx, 134, 27, Ui.AMBER)) {
+            s.save();
+            s.diary.page = page == 1 ? 1 : 0;
+            s.go(Shell.DIARY);
+            return;
+        }
+        if (ui.round(c, Ui.CLOCK, bx - 78, 134, 27, s.calm ? Ui.MINT : Ui.GREY)) {
+            s.calm = !s.calm;
+            s.save();
+            s.fx.say(W / 2, 330, Tr.t(s.calm ? "NO RUSH: more time for every task" : "The clock is running again"), 40, s.calm ? 0xFF9CF2B8 : WHITE);
+        }
+        float ml = 14 + cw * 4 + 8, mr = bx - 78 - 44;
+        if (ui.button(c, "5 GAMES IN A ROW", Ui.FLAG, (ml + mr) / 2, 142, mr - ml, 66, 0xFFFF8A3A)) {
             s.save();
             s.marathon(page);
         }

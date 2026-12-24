@@ -966,8 +966,12 @@ public class ClawClash extends BigGame {
         }
         if (human[i] && t < 7) {
             float g = grip(v);
-            text(c, Tr.f("SPECIAL: #", Tr.t(MOVE[KIND[Look.of[i].animal % KIND.length]])), w - 170 * g, h - 196 * g, 17 * g, COL[i]);
-            text(c, "STICK UP: JUMP.  UP + SPECIAL: FLY BACK", w * 0.5f, h - 16 * g, 15 * g, WHITE);
+            // between the stick and the buttons
+            float l = 206 * g, r = w - 272 * g, m = (l + r) / 2;
+            String sp = Tr.f("SPECIAL: #", Tr.t(MOVE[KIND[Look.of[i].animal % KIND.length]]));
+            box(c, l, h - 146 * g, r, h - 66 * g, 14 * g, 0xAA140A24);
+            text(c, sp, m, h - 128 * g, fit(sp, 19 * g, r - l - 16 * g), light(COL[i], 0.35f));
+            para(c, "STICK UP: JUMP.  UP + SPECIAL: FLY BACK", m, h - 103 * g, 15 * g, r - l - 16 * g, WHITE);
         }
     }
 

@@ -27,6 +27,7 @@ final class Screens {
     final Arena arena;
     final School school;
     final Trophies trophies;
+    final Review review;
     // wardrobe
     int wardrobeFrom = Shell.MENU;
     int who, part;
@@ -40,17 +41,21 @@ final class Screens {
         arena = new Arena(shell);
         school = new School(shell);
         trophies = new Trophies(shell);
+        review = new Review(shell);
     }
 
     void entered(int screen) {
         scrollV = 0;
         if (screen == Shell.CREDITS) scroll = 0;
+        if (screen == Shell.REVIEW) review.open();
     }
 
     void dragged(float dx, float dy) {
         if (s.screen == Shell.ARENA) arena.drag(dx);
         if (s.screen == Shell.TROPHIES) trophies.drag(dy);
         if (s.screen == Shell.SCHOOL) school.drag(dy);
+        if (s.screen == Shell.REVIEW) review.drag(dy);
+        if (s.screen == Shell.DIARY) s.diary.drag(dy);
         if (s.screen != Shell.GRID && s.screen != Shell.CREDITS) return;
         scroll -= dy;
         scrollV = scrollV * 0.6f - dy * 60 * 0.4f;
@@ -64,6 +69,8 @@ final class Screens {
         arena.step(dt);
         trophies.step(dt);
         school.step(dt);
+        review.step(dt);
+        s.diary.step(dt);
         gooseX += dt * 62;
         if (gooseX > s.W + 1400) gooseX = -200;
         if (s.screen == Shell.GRID || s.screen == Shell.CREDITS) {
@@ -86,6 +93,8 @@ final class Screens {
             case Shell.CREDITS: credits(c); break;
             case Shell.ARENA: arena.draw(c); break;
             case Shell.TROPHIES: trophies.draw(c); break;
+            case Shell.REVIEW: review.draw(c); break;
+            case Shell.DIARY: s.diary.draw(c); break;
             default: podium(c);
         }
         s.fx.draw(c);
@@ -220,7 +229,7 @@ final class Screens {
             }
         }
         // title, with every letter on its own spring
-        String t = "ELBOW ROOM";
+        String t = "OISHA ROOM";
         float size = Math.min(118, 118 * (W - 400) / titleWidth(t, 118)), w = titleWidth(t, size), lx = x - w / 2;
         int[] col = {COL[0], GOLD, COL[1], COL[2], 0xFFFF7FBF};
         for (int k = 0; k < t.length(); k++) {
@@ -245,6 +254,14 @@ final class Screens {
             boolean main = k == 1 || k == 2;
             if (ui.button(c, dn[k], dw[k] < 175 ? -1 : di[k], dl + dw[k] / 2, main ? 628 : 634, dw[k] * (main ? pulse : 1), (main ? 104 * pulse : 86), dc[k])) door = k;
             dl += dw[k] + 16;
+        }
+        int[] w8 = s.waiting();
+        if (w8 != null && door < 0) {
+            String go = Tr.f("GO ON WITH THE PARTY: # OF #", w8[0], w8[1]);
+            if (ui.button(c, go, Ui.FLAG, x, 292, Math.min(560, W - 380), 56, 0xFFFF8A3A)) {
+                s.resume();
+                return;
+            }
         }
         if (door == 4) dressing(0, Shell.MENU);
         else if (door >= 0) s.go(new int[]{Shell.GRID, Shell.ARENA, Shell.SETUP, Shell.SCHOOL}[door]);
@@ -723,7 +740,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 6.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 6.1", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;
@@ -838,7 +855,10 @@ final class Screens {
             s.demo.fx.draw(c);
             c.restore();
             frame(c, x - dw / 2 - 2, y - dh / 2 - 2, x + dw / 2 + 2, y + dh / 2 + 2, 8, 6, INK);
-            otext(c, "DEMO", x + dw / 2 - 48, y - dh / 2 + 22, 22, WHITE);
+            // on the frame, so that it never hides a part of the game
+            float lw = width("DEMO", 18) / 2 + 13, lx = x + dw / 2 - lw - 8, ly = y - dh / 2 - 13;
+            obox(c, lx - lw, ly - 14, lx + lw, ly + 13, 12, 0xFF4A2F8F);
+            text(c, "DEMO", lx, ly, 18, WHITE);
         }
         c.save();
         c.translate(0, (1 - in) * 60);
@@ -970,7 +990,7 @@ final class Screens {
                 py = corner(i, true, 212);
                 c.save();
                 if (up) c.rotate(180, px, py);
-                otext(c, "GO!", px, py, 46, WHITE);
+                otext(c, "GO!", px, py, fit("GO!", 46, 118), WHITE);
                 c.restore();
             }
             px = corner(i, false, 60);
@@ -998,7 +1018,7 @@ final class Screens {
         }
         // The timer doubles as the pause button.
         float left = Math.max(0, g.limit - g.t), x = W / 2;
-        boolean endless = g.limit >= 99, hurry = left < 6 && g.overT < 0 && !endless && (int) (left * 4) % 2 == 0, mid = s.timerInMiddle();
+        boolean endless = g.limit >= 99 && !s.lesson(), hurry = left < 6 && g.overT < 0 && !endless && (int) (left * 4) % 2 == 0, mid = s.timerInMiddle();
         float y = mid ? H / 2 : 19;
         int tc = hurry ? 0xFFFF4F5D : g.rush ? 0xFFE8952A : 0xFF4A2F8F;
         obox(c, x - 60, mid ? y - 19 : -20, x + 60, y + 19, 17, tc);
@@ -1112,9 +1132,11 @@ final class Screens {
         arc(c, lx, 176 - (1 - in) * 260, 36, -90, 360 * pr.along(), 7, GOLD);
         text(c, String.valueOf(pr.level()), lx, 176 - (1 - in) * 260, 32, WHITE);
         otext(c, Tr.f("+# XP", pr.lastXp), lx, 236 - (1 - in) * 260, 22, 0xFFE6D9FF);
+        int slips = s.lesson() ? review.count() : 0;
         if (s.party) {
             boolean last = s.round + 1 >= s.list.length;
             if (ui.button(c, last ? "THE PODIUM" : "NEXT GAME", last ? Ui.CROWN : Ui.PLAY, x0, 666, 360, 72, Ui.MINT)) s.next();
+            else if (s.lesson() && slips > 0 && ui.button(c, Tr.f("MISTAKES: #", slips), Ui.BOOK, x0 + 196 + (W / 2 - 212) / 2, 666, Math.min(270, W / 2 - 212), 66, 0xFF4F8BE8)) s.go(Shell.REVIEW);
         } else {
             float bw = Math.min(270, W / 4 - 10);
             if (s.big()) {
@@ -1123,9 +1145,16 @@ final class Screens {
                 return;
             }
             if (s.lesson()) {
-                if (ui.button(c, "AGAIN", Ui.AGAIN, x0 - bw - 22, 666, bw, 70, Ui.MINT)) s.startSingle(s.gameId);
-                else if (ui.button(c, "NEXT GAME", Ui.PLAY, x0, 666, bw, 70, Ui.AMBER)) s.startSingle(s.nextLesson());
-                else if (ui.button(c, "SCHOOL", Ui.PENCIL, x0 + bw + 22, 666, bw, 70, 0xFF2FB8A0)) s.go(Shell.SCHOOL);
+                // the button for the mistakes only comes when there are some
+                int m = slips > 0 ? 4 : 3;
+                float gp = 16, step;
+                bw = Math.min(270, (W - 24) / m - gp);
+                step = bw + gp;
+                float bx = x0 - (m - 1) / 2f * step;
+                if (ui.button(c, "AGAIN", Ui.AGAIN, bx, 666, bw, 70, Ui.MINT)) s.startSingle(s.gameId);
+                else if (slips > 0 && ui.button(c, Tr.f("MISTAKES: #", slips), Ui.BOOK, bx + step, 666, bw, 70, 0xFF4F8BE8)) s.go(Shell.REVIEW);
+                else if (ui.button(c, "NEXT GAME", Ui.PLAY, bx + step * (m - 2), 666, bw, 70, Ui.AMBER)) s.startSingle(s.nextLesson());
+                else if (ui.button(c, "SCHOOL", Ui.PENCIL, bx + step * (m - 1), 666, bw, 70, 0xFF2FB8A0)) s.go(Shell.SCHOOL);
                 return;
             }
             if (ui.button(c, "AGAIN", Ui.AGAIN, x0 - bw - 22, 666, bw, 70, Ui.MINT)) s.startSingle(s.gameId);

@@ -24,6 +24,30 @@ public abstract class Lesson extends PadGame {
     private final float[] cardFor = new float[4];
     private final String[] head = new String[4], rule = new String[4];
     private final int[] mark = new int[4];
+    /** Seconds since the card was opened. */
+    private final float[] shown = new float[4];
+    /** No rush: cards stay longer, and with one person at the table the clock waits while they read. */
+    public boolean calm;
+    private boolean still;
+
+    /** One mistake, to be looked at after the game. */
+    public static final class Slip {
+        public final String answer, why;
+        public final int accent;
+
+        Slip(String answer, String why, int accent) {
+            this.answer = answer;
+            this.why = why;
+            this.accent = accent;
+        }
+    }
+
+    /** What went wrong, for every player. The same mistake is kept once. */
+    public final ArrayList<ArrayList<Slip>> slips = new ArrayList<ArrayList<Slip>>();
+
+    protected Lesson() {
+        for (int i = 0; i < 4; i++) slips.add(new ArrayList<Slip>());
+    }
 
     /** Questions in random order. */
     protected final class Bag {
@@ -70,7 +94,11 @@ public abstract class Lesson extends PadGame {
         head[i] = answer;
         rule[i] = why;
         mark[i] = accent;
-        card[i] = cardFor[i] = 2.6f + why.length() * 0.022f;
+        card[i] = cardFor[i] = (2.6f + why.length() * 0.022f) * (calm ? 1.7f : 1);
+        shown[i] = 0;
+        boolean seen = slips.get(i).size() >= 40;
+        for (Slip e : slips.get(i)) seen |= e.answer.equals(answer) && e.why.equals(why);
+        if (!seen) slips.get(i).add(new Slip(answer, why, accent));
         snd(Sfx.BUZZ);
         if (human[i] && !mute) Sfx.vibrate(40);
     }
@@ -116,7 +144,7 @@ public abstract class Lesson extends PadGame {
     protected final void down(int i, float x, float y) {
         if (card[i] > 0) {
             // Read, then tap to go on.
-            if (cardFor[i] - card[i] > 0.9f) card[i] = 0.01f;
+            if (shown[i] > 0.9f) card[i] = 0.01f;
             return;
         }
         tapped(i, x, y);
@@ -124,17 +152,22 @@ public abstract class Lesson extends PadGame {
 
     @Override
     protected final void bot(int i, float dt) {
-        if (card[i] <= 0) think(i, dt);
+        if (card[i] <= 0 && !still) think(i, dt);
     }
 
     @Override
     protected final void update(float dt) {
+        int people = 0;
+        for (int i = 0; i < n; i++) if (human[i]) people++;
+        still = calm && people == 1 && card[0] > 0.02f;
         for (int i = 0; i < n; i++) {
             yay[i] -= dt;
             ouch[i] -= dt;
-            card[i] -= dt;
+            shown[i] += dt;
+            if (!still) card[i] -= dt;
         }
-        tick(dt);
+        if (still) t -= dt;
+        else tick(dt);
     }
 
     @Override
@@ -146,13 +179,14 @@ public abstract class Lesson extends PadGame {
     protected final void panel(Canvas c, int i) {
         board(c, i);
         if (card[i] <= 0) return;
-        float k = clamp((cardFor[i] - card[i]) * 6, 0, 1), y = 170 + (1 - k) * (1 - k) * 300;
+        float k = clamp(shown[i] * 6, 0, 1), y = 170 + (1 - k) * (1 - k) * 300;
         rect(c, L - 12, -300, R + 300, 700, alpha(0xFF100820, 0.45f * k));
         obox(c, L + 6, y - 122, R - 6, y + 122, 22, 0xFFFFF8E4);
         gbox(c, L + 6, y - 122, R - 6, y - 40, 20, 0xFFFFE9A8, 0xFFFFD97A);
         spell(c, head[i], MX, y - 80, 50, R - L - 50, 0xFF3A2A5E, 0xFFE8344F, mark[i], null);
         para(c, rule[i], MX, y - 12, 23, R - L - 56, 0xFF4A3F68);
-        box(c, L + 40, y + 104, L + 40 + (R - L - 80) * clamp(card[i] / cardFor[i], 0, 1), y + 110, 3, 0xFFFFB02E);
+        if (still && i == 0) text(c, "tap to go on", MX, y + 105, 18, 0xFFB07A2E);
+        else box(c, L + 40, y + 104, L + 40 + (R - L - 80) * clamp(card[i] / cardFor[i], 0, 1), y + 110, 3, 0xFFFFB02E);
     }
 
     // ---------------------------------------------------------------- pieces for the boards

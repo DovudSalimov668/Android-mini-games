@@ -609,7 +609,7 @@ public class GoalStorm extends BigGame {
         }
         // boards with adverts
         obox(c, L() - 14, T - 26, R() + 14, D + 26, 34, level == 1 ? 0xFFC98A4A : level == 2 ? 0xFFF2F6FC : 0xFFE8ECF6);
-        String[] ad = {"HONK COLA", "GOOSE AIR", "ELBOW ROOM", "MEGA MART", "CAPY SPA"};
+        String[] ad = {"HONK COLA", "GOOSE AIR", "OISHA ROOM", "MEGA MART", "CAPY SPA"};
         for (int k = 0; k < 5; k++) {
             text(c, ad[k], L() + (R() - L()) * (k + 0.5f) / 5, T - 16, 15, level == 1 ? WHITE : 0xFF5A6488);
             text(c, ad[(k + 2) % 5], L() + (R() - L()) * (k + 0.5f) / 5, D + 14, 15, level == 1 ? WHITE : 0xFF5A6488);

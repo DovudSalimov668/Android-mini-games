@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12, REVIEW = 13, DIARY = 14;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -65,6 +65,10 @@ public final class Shell {
     int learn;
     /** The lesson was chosen on the page for the third grade: everybody works on that level. */
     boolean third;
+    /** Lessons without a hurry: more time, and time to read. */
+    boolean calm;
+    /** A party that was left before its end, as text, or "". */
+    private String unfinished;
     final Host host;
     private static final String[] NAMES = Art.NAME.clone();
 
@@ -86,6 +90,7 @@ public final class Shell {
     final Random rnd;
     final Fx fx = new Fx();
     final Ui ui = new Ui();
+    final Diary diary;
     final Screens screens;
     MiniGame demo;
     float at, countdown, flyX, flyY, flyRest;
@@ -139,6 +144,8 @@ public final class Shell {
         for (int i = 0; i < 4; i++) grade[i] = h.get("grade" + i, 0) & 3;
         for (int i = 0; i < star.length; i++) for (int k = 0; k < 4; k++) star[i][k] = h.get("star" + i + "_" + k, 0);
         learn = h.get("learn", 0);
+        calm = h.get("calm", 0) == 1;
+        unfinished = h.text("party", "");
         for (int i = 0; i < level.length; i++) {
             boolean hard = Games.LEVEL_IS[i].equals("DIFFICULTY"), later = Games.STAGE_IS[i].equals("DIFFICULTY");
             level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, hard ? 1 : 0));
@@ -152,6 +159,7 @@ public final class Shell {
         festive = month == Calendar.DECEMBER && day >= 15 || month == Calendar.JANUARY && day <= 14;
         hour = now.get(Calendar.HOUR_OF_DAY);
         fixCounts();
+        diary = new Diary(this);
         screens = new Screens(this);
         music();
     }
@@ -178,6 +186,7 @@ public final class Shell {
         host.put("brain", brain);
         host.put("rounds", roundsAt);
         host.put("learn", learn);
+        host.put("calm", calm ? 1 : 0);
         host.put("twists", twists ? 1 : 0);
         host.put("table", table ? 1 : 0);
         host.put("language", language);
@@ -201,7 +210,7 @@ public final class Shell {
     }
 
     public void named(int player, String s) {
-        s = s == null ? "" : s.trim().toUpperCase();
+        s = s == null ? "" : s.trim().toUpperCase(java.util.Locale.ROOT);
         if (s.length() > 10) s = s.substring(0, 10).trim();
         Art.NAME[player] = s.length() == 0 ? NAMES[player] : s;
         host.text("name" + player, NAMES[player], Art.NAME[player]);
@@ -256,8 +265,8 @@ public final class Shell {
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
         else if (screen == WARDROBE || screen == TROPHIES) Sfx.tune(Sfx.LOUNGE);
         else if (screen == ARENA) Sfx.tune(Sfx.NEON);
-        else if (screen == SCHOOL) Sfx.tune(Sfx.SNOWDAY);
-        else if (screen != RESULT) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
+        else if (screen == SCHOOL || screen == DIARY) Sfx.tune(Sfx.SNOWDAY);
+        else if (screen != RESULT && screen != REVIEW) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
     }
 
     void go(int s) {
@@ -327,12 +336,74 @@ public final class Shell {
 
     /** Five learning games of one page in a row, with points and a podium. */
     void marathon(int page) {
+        row(java.util.Arrays.copyOf(lessons(page), 5), page == 2);
+    }
+
+    /** The same with the topics that player i knows least. */
+    void drill(int i, int page) {
+        row(diary.weak(i, page), false);
+    }
+
+    private void row(int[] games, boolean grade3) {
         party = true;
-        third = page == 2;
+        third = grade3;
         round = 0;
         for (int i = 0; i < 4; i++) total[i] = tapsAll[i] = wins[i] = lasts[i] = 0;
-        list = java.util.Arrays.copyOf(lessons(page), 5);
+        list = games;
         intro(list[0]);
+    }
+
+    // ---------------------------------------------------------------- a party that goes on another time
+
+    /** Remembers the party: the phone may ring, and Android may close the app. next is the round to go on with. */
+    private void keep(int next) {
+        StringBuilder b = new StringBuilder().append(next).append(',').append(third ? 1 : 0).append(',').append(humans).append(',').append(bots);
+        for (int i = 0; i < 4; i++) b.append(',').append(total[i]).append(',').append(tapsAll[i]).append(',').append(wins[i]).append(',').append(lasts[i]);
+        for (int id : list) b.append(',').append(id);
+        forget(b.toString());
+    }
+
+    private void forget(String now) {
+        unfinished = now;
+        host.text("party", "", now);
+    }
+
+    private int[] kept() {
+        String[] p = unfinished.split(",");
+        int[] v = new int[p.length];
+        try {
+            for (int k = 0; k < v.length; k++) v[k] = Integer.parseInt(p[k]);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (v.length < 22 || v[0] < 0 || v[0] > v.length - 20 || v[2] < 1 || v[3] < 0 || v[2] + v[3] < 2 || v[2] + v[3] > 4) return null;
+        for (int k = 20; k < v.length; k++) if (v[k] < 0 || v[k] >= Games.END || v[k] >= Games.COUNT && v[k] < Games.LEARN) return null;
+        return v;
+    }
+
+    /** Round (from 1) and number of rounds of a party that can go on, or null. The first round is not worth a button. */
+    int[] waiting() {
+        int[] v = unfinished.length() == 0 ? null : kept();
+        return v == null || v[0] == 0 ? null : new int[]{Math.min(v[0] + 1, v.length - 20), v.length - 20};
+    }
+
+    void resume() {
+        int[] v = kept();
+        if (v == null) return;
+        party = true;
+        third = v[1] == 1;
+        humans = v[2];
+        bots = v[3];
+        for (int i = 0; i < 4; i++) {
+            total[i] = v[4 + i * 4];
+            tapsAll[i] = v[5 + i * 4];
+            wins[i] = v[6 + i * 4];
+            lasts[i] = v[7 + i * 4];
+        }
+        list = java.util.Arrays.copyOfRange(v, 20, v.length);
+        round = v[0] - 1;
+        save();
+        next();
     }
 
     /** The page of the School on which the present lesson is found, and the lesson after it. */
@@ -396,6 +467,7 @@ public final class Shell {
             twist = 1 + rnd.nextInt(8);
             if (twist == FLIP && Games.KIND[id] != MiniGame.BTN || Games.KIND[id] == MiniGame.TURN) twist = DOUBLE;
         }
+        if (party) keep(round);
         newDemo();
         for (int i = 0; i < 4; i++) ready[i] = false;
         go(INTRO);
@@ -436,6 +508,10 @@ public final class Shell {
             g.table = table;
         }
         game.setup(seats(), humanMask(), W, H, new float[]{0.3f, 0.62f, 0.92f}[brain], rnd.nextLong(), false, table && humans > 1);
+        if (calm && lesson()) {
+            ((Lesson) game).calm = true;
+            game.limit *= 1.6f;
+        }
         acc = 0;
         countdown = 3.2f;
         lastCount = 4;
@@ -477,12 +553,14 @@ public final class Shell {
             deeds = new int[Progress.STATS];
             for (int i = 0; i < humans; i++) {
                 deeds[Progress.RIGHT] += g.right[i];
+                diary.note(i, gameId, g.right[i], g.wrong[i]);
                 int k = gameId - Games.LEARN, v = g.stars(i);
                 int w = g.grade[i];
                 if (v > star[k][w]) host.put("star" + k + "_" + w, star[k][w] = v);
             }
         }
         progress.finished(gameId, won, humans, game.t, newRecord, deeds);
+        if (party) keep(round + 1);
         for (int i = n - 1; i >= 0; i--) if (place[i] == 0) Sfx.voice(i);
         Sfx.play(Sfx.WIN);
         go(RESULT);
@@ -492,6 +570,7 @@ public final class Shell {
     void next() {
         round++;
         if (round >= list.length) {
+            forget("");
             progress.partyOver();
             go(PODIUM);
             Sfx.play(Sfx.FANFARE);
@@ -513,6 +592,12 @@ public final class Shell {
                 return true;
             case CREDITS:
                 go(SETTINGS);
+                return true;
+            case REVIEW:
+                go(RESULT);
+                return true;
+            case DIARY:
+                go(SCHOOL);
                 return true;
             case WARDROBE:
                 save();
@@ -683,9 +768,10 @@ public final class Shell {
         int s = kind == MiniGame.PAD ? ((PadGame) game).seatAt(x, y) : nearest(x, y);
         if (s < 0) return;
         if (owner[s] >= 0) {
-            // A second finger in the same corner: buttons re-press, everything else ignores it.
-            if (kind != MiniGame.BTN) return;
-            game.touchUp(s, x, y);
+            // A second finger in the same corner: buttons re-press, everything else ignores it. In a lesson the newest
+            // finger counts, or a palm resting on the panel would block every answer.
+            if (kind != MiniGame.BTN && !lesson()) return;
+            game.touchUp(s, ui.qx[owner[s]], ui.qy[owner[s]]);
             seatOf[owner[s]] = -1;
         }
         owner[s] = id;

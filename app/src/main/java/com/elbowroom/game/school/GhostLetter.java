@@ -75,7 +75,7 @@ public class GhostLetter extends Quest {
     protected void board(Canvas c, int i) {
         sign(c, 330, 62, 400, 84);
         spell(c, word[i], 330, 62, 52, 360, 0xFF3A2A5E, joy[i] > 0 ? 0xFF2FA85A : 0xFFE8344F, -1, joy[i] > 0 ? real[i] ? String.valueOf(let[i]) : "" : null);
-        text(c, "is there a hidden letter?", MX, 130, fit("is there a hidden letter?", 22, 420), 0xFFE8E0FF);
+        if (joy[i] <= 0) text(c, "is there a hidden letter?", MX, 130, fit("is there a hidden letter?", 22, 420), 0xFFE8E0FF);
         String l = String.valueOf(let[i]).toUpperCase();
         for (int e = 0; e < 2; e++) {
             float x = e == 0 ? 232 : 470, hop = sin(time * 2 + e * 2) * 4;

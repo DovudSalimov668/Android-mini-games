@@ -10,7 +10,6 @@ import com.elbowroom.game.*;
 public class SafeCracker extends Quest {
     final String[] text = new String[4], why = new String[4], way = new String[4], typed = {"", "", "", ""};
     final int[] value = new int[4];
-    final float[] shake = new float[4];
 
     protected void init() {
         theme = Scene.LAB;

@@ -109,7 +109,7 @@ public class AppFlowTest {
         frames(5);
         assertEquals(1440, shell.W, 0.5f);
         assertEquals(Shell.MENU, shell.screen);
-        assertEquals("Elbow Room", app.get().getString(R.string.app_name));
+        assertEquals("Oisha Room", app.get().getString(R.string.app_name));
     }
 
     @Test
@@ -235,7 +235,7 @@ public class AppFlowTest {
         tap(1045, 634);
         assertEquals(Shell.SCHOOL, shell.screen);
         frames(60);
-        tap(247, 148);
+        tap(216, 148);
         assertEquals(1, shell.grade[0]);
         tap(424, 46);
         assertEquals(1, shell.screens.school.page);
@@ -273,7 +273,7 @@ public class AppFlowTest {
         tap(424 + 213, 46);
         assertEquals(2, shell.screens.school.page);
         frames(60);
-        tap(1281, 142);
+        tap(1129, 142);
         assertEquals(Shell.INTRO, shell.screen);
         assertTrue(shell.party && shell.third);
         assertEquals(5, shell.list.length);

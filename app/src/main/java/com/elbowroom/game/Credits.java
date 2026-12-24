@@ -5,7 +5,7 @@ final class Credits {
     private Credits() {}
 
     static final String[] LINES = {
-            "#ELBOW ROOM",
+            "#OISHA ROOM",
             "Games, characters, pictures and the twenty-one original tunes were made for this app.",
             "",
             "#CLASSICAL TUNES",

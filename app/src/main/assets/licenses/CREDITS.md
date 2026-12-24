@@ -4,7 +4,7 @@ The games, characters, pictures and the sixteen original tunes were made for thi
 
 ## Music
 
-Original tunes: Elbow Room, Table Tornado, Goose on the Loose, Midnight Arcade, Boss on the Table, Snow Day, Lounge Lizard, Surf Crab, Ghost Elevator, Disco Octopus, Samba de Moss, Dust and Donuts, Nightfall, Neon Mile, Black Lab, Star Hunters.
+Original tunes: Oisha Room, Table Tornado, Goose on the Loose, Midnight Arcade, Boss on the Table, Snow Day, Lounge Lizard, Surf Crab, Ghost Elevator, Disco Octopus, Samba de Moss, Dust and Donuts, Nightfall, Neon Mile, Black Lab, Star Hunters.
 
 Public domain melodies in our own arrangements:
 

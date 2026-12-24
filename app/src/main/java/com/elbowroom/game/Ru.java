@@ -160,7 +160,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 6.0", "Версия 6.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 6.1", "Версия 6.1", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -311,6 +311,21 @@ final class Ru {
     /** The third grade. */
     static final String[] THIRD = {
             "GRADE 3", "3 КЛАСС",
+            "DIARY", "ДНЕВНИК",
+            "NO RUSH", "НЕ СПЕШИМ",
+            "NO RUSH: more time for every task", "НЕ СПЕШИМ: времени больше",
+            "The clock is running again", "Часы снова идут как обычно",
+            "No marks yet. Play a lesson!", "Оценок пока нет. Сыграй урок!",
+            "Right answers: # of #", "Верных ответов: # из #",
+            "Average mark: #", "Средняя оценка: #",
+            "TRAIN WEAK TOPICS", "ПОДТЯНУТЬ СЛАБЫЕ ТЕМЫ",
+            "# of #", "# из #",
+            "new", "новое",
+            "LEARN FROM MISTAKES", "РАБОТА НАД ОШИБКАМИ",
+            "NO MISTAKES!", "НИ ОДНОЙ ОШИБКИ!",
+            "MISTAKES: #", "ОШИБКИ: #",
+            "tap to go on", "нажми, чтобы продолжить",
+            "GO ON WITH THE PARTY: # OF #", "ПРОДОЛЖИТЬ ВЕЧЕРИНКУ: # ИЗ #",
             "5 GAMES IN A ROW", "5 ИГР ПОДРЯД",
             "plus, minus, times", "сложение, вычитание, умножение",
             "number pairs", "состав числа",
@@ -792,7 +807,7 @@ final class Ru {
     };
 
     private static final String[] TUNES = {
-            "Elbow Room", "Локоть к локтю", "Table Tornado", "Торнадо на столе", "Goose on the Loose", "Гусь сбежал", "Midnight Arcade", "Полночный автомат", "Boss on the Table", "Босс на столе",
+            "Oisha Room", "Локоть к локтю", "Table Tornado", "Торнадо на столе", "Goose on the Loose", "Гусь сбежал", "Midnight Arcade", "Полночный автомат", "Boss on the Table", "Босс на столе",
             "Snow Day", "Снежный день", "Lounge Lizard", "Ящерица в кресле", "Surf Crab", "Краб на волне", "Ghost Elevator", "Лифт с призраком", "Disco Octopus", "Диско-осьминог",
             "Samba de Moss", "Самба для Моха", "Dust and Donuts", "Пыль и пончики", "Korobeiniki", "Коробейники", "Mountain King", "Горный король", "Can-Can", "Канкан", "Turkish March", "Турецкий марш",
             "Shchedryk", "Щедрик", "New Year", "Новый год",
@@ -800,7 +815,7 @@ final class Ru {
     };
 
     private static final String[] CREDITS = {
-            "ELBOW ROOM", "ELBOW ROOM",
+            "OISHA ROOM", "OISHA ROOM",
             Credits.LINES[1], "Игры, герои, рисунки и двадцать одна мелодия сделаны специально для этого приложения.",
             "CLASSICAL TUNES", "КЛАССИКА",
             Credits.LINES[4], "«Коробейники» — русская народная песня. «В пещере горного короля» — Эдвард Григ. «Канкан» — Жак Оффенбах. «Турецкий марш» — В. А. Моцарт. "

@@ -7,7 +7,7 @@ import android.graphics.Canvas;
 /** Buttons, sliders, tabs and icons for the screens around the games, and the fingers that press them. */
 final class Ui {
     static final int PLAY = 0, GEAR = 1, HANGER = 2, GRID = 3, DICE = 4, PENCIL = 5, BACK = 6, LOCK = 7, CROWN = 8, NOTE = 9, SPEAKER = 10, GLOBE = 11, BUZZ = 12, PEOPLE = 13,
-            ROBOT = 14, PLUS = 15, NEXT = 16, INFO = 17, PAUSE = 18, AGAIN = 19, HOME = 20, TABLE = 21, FLAG = 22, SPARK = 23, THUMB = 24, STICK = 25, PANEL = 26, TURNS = 27;
+            ROBOT = 14, PLUS = 15, NEXT = 16, INFO = 17, PAUSE = 18, AGAIN = 19, HOME = 20, TABLE = 21, FLAG = 22, SPARK = 23, THUMB = 24, STICK = 25, PANEL = 26, TURNS = 27, BOOK = 28, CLOCK = 29;
 
     static final int PINK = 0xFFFF6F8A, MINT = 0xFF4FD98F, BLUE = 0xFF5FB4FF, VIOLET = 0xFF9A7BFF, AMBER = 0xFFFFB93C, GREY = 0xFFB9A9DC;
 
@@ -262,6 +262,20 @@ final class Ui {
                 poly(c, col, x - s * 0.5f, y - s * 0.8f, x + s * 0.85f, y - s * 0.4f, x - s * 0.5f, y + s * 0.1f);
                 break;
             case SPARK: star(c, x, y, s, 0, col); break;
+            case BOOK:
+                line(c, x, y - s * 0.5f, x, y + s * 0.75f, w * 0.7f, col);
+                for (int q = -1; q <= 1; q += 2) {
+                    line(c, x, y - s * 0.5f, x + q * s * 0.9f, y - s * 0.75f, w * 0.7f, col);
+                    line(c, x + q * s * 0.9f, y - s * 0.75f, x + q * s * 0.9f, y + s * 0.5f, w * 0.7f, col);
+                    line(c, x + q * s * 0.9f, y + s * 0.5f, x, y + s * 0.75f, w * 0.7f, col);
+                    for (int z = 0; z < 2; z++) line(c, x + q * s * 0.28f, y - s * (0.2f - z * 0.38f), x + q * s * 0.62f, y - s * (0.3f - z * 0.38f), w * 0.45f, col);
+                }
+                break;
+            case CLOCK:
+                ring(c, x, y, s * 0.8f, w * 0.8f, col);
+                line(c, x, y, x, y - s * 0.5f, w * 0.7f, col);
+                line(c, x, y, x + s * 0.36f, y + s * 0.16f, w * 0.7f, col);
+                break;
             case THUMB:
                 circ(c, x, y + s * 0.1f, s * 0.42f, col);
                 ring(c, x, y + s * 0.1f, s * 0.78f, w * 0.7f, col);

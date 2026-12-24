@@ -65,7 +65,7 @@ final class Arena {
             s.go(Shell.MENU);
             return;
         }
-        float pw = Math.min(W * 0.56f, 796), ph = pw / 2, pl = 30, pt = 90, in = flip * flip * 26;
+        float pw = Math.min(W * 0.56f, 796), ph = pw / 2, pl = 30, pt = 90, in = flip * flip * 26, pb = pt + Math.max(ph, 386);
         glow(c, pl + pw / 2, pt + ph / 2, pw * 0.75f, alpha(hue, 0.5f));
         box(c, pl - 7, pt - 7, pl + pw + 7, pt + ph + 11, 24, INK);
         c.save();
@@ -80,7 +80,7 @@ final class Arena {
         else if (side(c, pl + pw - 40, pt + ph / 2, 1)) open(door + 1);
 
         float rl = pl + pw + 30, rw = W - rl - 26, rx = rl + rw / 2, tw = rw - 36;
-        Ui.panel(c, rl, pt - 4, rl + rw, pt + ph + 4);
+        Ui.panel(c, rl, pt - 4, rl + rw, pb + 4);
         float y = pt + 26;
         para(c, Games.RULE[id], rx, y, Math.min(19, rw / 24), rw - 36, 0xFFE6D9FF);
         int lv = s.level[door], st = s.stage[door], best = s.record[door][lv][st];
@@ -90,7 +90,7 @@ final class Arena {
         }
         s.level[door] = pick(c, Games.LEVEL_IS[door], Games.LEVEL[door], lv, rl + 18, pt + 158, tw, hue);
         s.stage[door] = pick(c, Games.STAGE_IS[door], Games.STAGE[door], st, rl + 18, pt + 236, tw, hue);
-        float ly = pt + ph - 98;
+        float ly = pb - 90;
         text(c, "PLAYERS", rx, ly, 17, 0xFFBBA6E8);
         int was = s.humans * 100 + s.bots;
         float half = tw * 0.48f, py = ly + 34;

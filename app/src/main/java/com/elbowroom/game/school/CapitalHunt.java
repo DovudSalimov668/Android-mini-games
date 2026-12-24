@@ -114,7 +114,7 @@ public class CapitalHunt extends Quest {
         for (int k = 0; k < w[i].length; k++) {
             String s = got[i][k] ? up(w[i][k]) : w[i][k];
             float px0 = x[i][k] + sin(bad0[i][k] * 30) * 5, y0 = wy(i, k) - (joy[i] > 0 && big0[i][k] ? Math.abs(sin(joy[i] * 8 + k)) * 7 : 0);
-            text(c, s, px0, y0, fit(s, 33 + grow[i][k] * 9, d[i][k] + 12 + grow[i][k] * 30), bad0[i][k] > 0 ? 0xFFE8344F : got[i][k] ? 0xFF2FA85A : 0xFF3A2A5E);
+            text(c, s, px0, y0, fit(s, 33 + grow[i][k] * 9, d[i][k] + 11 + grow[i][k] * 14), bad0[i][k] > 0 ? 0xFFE8344F : got[i][k] ? 0xFF2FA85A : 0xFF3A2A5E);
         }
         for (int k = 0; k < left(i); k++) star(c, 558 - k * 20, 290, 8, time, 0xFFFFC23F);
     }

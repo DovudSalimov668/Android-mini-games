@@ -1,4 +1,4 @@
-# Elbow Room
+# Oisha Room
 
 **64 party games, 11 big ones, and 36 for learning maths and Russian. One phone. Up to four players. In English and Russian.**
 
@@ -13,6 +13,8 @@ works alone.
 - **64 party games**, most of them under a minute long.
 - **A School with 36 learning games**: 17 for maths, 19 for Russian spelling and grammar, and a page of its own for the third grade. Everybody has a
   grade of their own, 1 to 4, so a child and a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
+  A diary keeps marks for every topic and trains the weak ones; mistakes can be read again after the lesson; "No rush" gives more time.
+- **An interrupted party goes on**: if the phone rings or closes the app, the menu offers to continue it.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
 - **English and Russian.** The app follows the phone's language, or you choose in the settings.
 - **24 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon, lion, koala,
@@ -35,7 +37,7 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 6 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 6.1 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 

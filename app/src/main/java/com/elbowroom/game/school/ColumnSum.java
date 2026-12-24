@@ -155,8 +155,10 @@ public class ColumnSum extends Quest {
             if (kind[i] == 1) circ(c, 437 - done[i] * S, 34, 4, 0xFFE8344F);
             else text(c, String.valueOf(cr), 437 - done[i] * S + 10, 34, 20, 0xFFE8344F);
         }
-        text(c, "from right to left", 212, 60, fit("from right to left", 21, 170), 0xFF4A5A9A);
-        arrow(c, 212, 96, 24, 3.1416f, 0xFF7F9FE0);
+        // left of the sign, which moves away with every digit
+        float free = 437 - m * S - 16, hx = (free + 116) / 2;
+        text(c, "from right to left", hx, 57, fit("from right to left", 21, free - 122), 0xFF4A5A9A);
+        arrow(c, hx, 92, 24, 3.1416f, 0xFF7F9FE0);
         keys(c, false);
     }
 }
