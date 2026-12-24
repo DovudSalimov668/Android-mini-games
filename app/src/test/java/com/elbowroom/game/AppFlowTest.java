@@ -227,6 +227,34 @@ public class AppFlowTest {
         app.get().dispatchKeyEvent(new KeyEvent(0, 0, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, code, 0, 0, 9, 0, 0, InputDevice.SOURCE_GAMEPAD));
     }
 
+    /** From the menu into the School, a higher grade, the Russian page, a game, and a first answer. */
+    @Test
+    public void theSchoolWorksByTouch() {
+        launch(1, 1);
+        frames(60);
+        tap(1045, 634);
+        assertEquals(Shell.SCHOOL, shell.screen);
+        frames(60);
+        tap(720 - 495 + 30 + 100, 156);
+        assertEquals(1, shell.grade[0]);
+        tap(530, 46);
+        assertEquals(1, shell.screens.school.page);
+        frames(60);
+        tap(188, 300);
+        assertEquals(Shell.INTRO, shell.screen);
+        assertEquals(Games.RUSSIAN, shell.gameId);
+        frames(40);
+        tap(120, 640);
+        assertEquals(Shell.PLAY, shell.screen);
+        frames(400);
+        Lesson g = (Lesson) shell.game;
+        assertEquals(1, g.grade[0]);
+        assertTrue("somebody has answered by now", g.right[0] + g.wrong[0] + g.right[1] + g.wrong[1] > 0);
+        app.get().onBackPressed();
+        assertTrue(shell.paused);
+        app.pause().stop().destroy();
+    }
+
     /** A controller as Android reports it: stick and trigger as axes, buttons and cross as keys. */
     @Test
     public void aControllerSteersTheRealApp() {
@@ -272,7 +300,7 @@ public class AppFlowTest {
         app.get().onBackPressed();
         assertEquals(Shell.MENU, shell.screen);
         frames(40);
-        tap(1202, 636);
+        tap(1300, 636);
         assertEquals(Shell.WARDROBE, shell.screen);
         frames(40);
         assertEquals(Look.FOX, Look.of[0].animal);
@@ -282,7 +310,7 @@ public class AppFlowTest {
         app.get().onBackPressed();
         assertEquals(Shell.MENU, shell.screen);
         frames(40);
-        tap(238, 636);
+        tap(140, 636);
         assertEquals(Shell.GRID, shell.screen);
         frames(40);
         assertNotNull("previews are in the app", app.get().preview(63));
@@ -291,10 +319,11 @@ public class AppFlowTest {
         assertEquals(0, shell.gameId);
         shell.go(Shell.MENU);
         frames(40);
-        tap(544, 628);
+        tap(420, 628);
         assertEquals(Shell.ARENA, shell.screen);
         frames(40);
         for (int id = Games.COUNT; id < Games.ALL; id++) assertNotNull("posters are in the app", app.get().preview(id));
+        for (int id = Games.LEARN; id < Games.END; id++) assertNotNull("pictures of the school are in the app", app.get().preview(id));
         // the third poster on the shelf, then START
         tap(533, 557);
         frames(10);

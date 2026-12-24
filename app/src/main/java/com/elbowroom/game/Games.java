@@ -1,6 +1,7 @@
 package com.elbowroom.game;
 
 import com.elbowroom.game.games.*;
+import com.elbowroom.game.school.*;
 
 /** The catalogue of minigames. */
 public final class Games {
@@ -8,6 +9,8 @@ public final class Games {
 
     /** Party games come first, the full-size games after them. */
     public static final int COUNT = 64, ALL = 75;
+    /** The learning games: maths from LEARN on, Russian from RUSSIAN on. */
+    public static final int LEARN = 75, RUSSIAN = 82, END = 90;
 
     public static final String[] NAME = {
             "Bumper Blobs",
@@ -81,6 +84,8 @@ public final class Games {
             "Claw Clash",
             "Starfall",
             "Depths", "Deep Dig", "Goal Storm", "Sky Aces", "Tower Siege",
+            "Rocket Sums", "Fish Friends", "Hungry Crocodile", "Goose Shop", "Mole Table", "Clockmaker", "Number Train",
+            "Letter Road", "Word Bridge", "Stress Drums", "Letter Soup", "Word Balloons", "Three Houses", "Magic Signs", "Glue or Scissors",
     };
 
     /** One sentence that is enough to start playing. */
@@ -160,12 +165,28 @@ public final class Games {
             "Three against three. HIT passes and shoots, hold it for a storm shot. SLIDE takes the ball away.",
             "Dogfight in the clouds. Pull tight turns, get behind them, and fire.",
             "Hold the gate together. Build towers, upgrade them, and fight beside them.",
+            "Tap the right answer. Every one lifts your rocket. First to the Moon!",
+            "Tap two fish that make the number on the sign together.",
+            "The crocodile eats the bigger side. Tap it, or = if they are the same.",
+            "Pay the exact price with coins. A tap on the till takes a coin back.",
+            "Hit the mole that holds the right answer before it hides.",
+            "Turn the hands: red shows hours, blue shows minutes.",
+            "The wagons follow a rule. Find the missing number.",
+            "Russian spelling. Tap the side of the road with the right letter.",
+            "Russian spelling. Put the missing letter into the bridge.",
+            "Russian words. Hit the drum with the stressed syllable.",
+            "Russian words. Tap the letters in order and spell the picture.",
+            "Russian grammar. Send every word to the right basket: thing, sign or action.",
+            "Russian grammar. Drag every word to its house: he, she or it.",
+            "Russian spelling. Soft sign, hard sign, or none? Tap a bottle.",
+            "Russian spelling. Glue it into one word, or cut it in two?",
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
     public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
             0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1,
-            4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
+            4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -177,6 +198,8 @@ public final class Games {
             Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.BOSS, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH, Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA,
             Sfx.NIGHT, Sfx.NEON, Sfx.LAB, Sfx.BOSS, Sfx.TORNADO, Sfx.STARS,
             Sfx.CRYPT, Sfx.MINE_CART, Sfx.STADIUM, Sfx.SKY, Sfx.SIEGE,
+            Sfx.STARS, Sfx.SURF, Sfx.SAMBA, Sfx.GOOSE, Sfx.MINE_CART, Sfx.LOUNGE, Sfx.WESTERN,
+            Sfx.THEME, Sfx.SNOWDAY, Sfx.DISCO, Sfx.CANCAN, Sfx.SKY, Sfx.LOUNGE, Sfx.GHOST, Sfx.TURKISH,
     };
 
     /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */
@@ -286,6 +309,21 @@ public final class Games {
             case 72: return new GoalStorm();
             case 73: return new SkyAces();
             case 74: return new TowerSiege();
+            case 75: return new RocketSums();
+            case 76: return new FishPairs();
+            case 77: return new HungryCroc();
+            case 78: return new GooseShop();
+            case 79: return new MoleTable();
+            case 80: return new ClockHands();
+            case 81: return new NumberTrain();
+            case 82: return new LetterRoad();
+            case 83: return new WordBridge();
+            case 84: return new StressDrum();
+            case 85: return new LetterSoup();
+            case 86: return new WordBalloons();
+            case 87: return new ThreeHouses();
+            case 88: return new MagicSign();
+            case 89: return new GlueScissors();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

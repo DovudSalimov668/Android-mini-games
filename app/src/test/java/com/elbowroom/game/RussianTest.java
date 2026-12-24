@@ -70,6 +70,23 @@ public class RussianTest {
     }
 
     @Test
+    public void everyLessonIsTranslated() {
+        for (int id = Games.LEARN; id < Games.END; id++) for (int grade = 0; grade < 4; grade++) {
+            Lesson g = (Lesson) Games.make(id);
+            for (int i = 0; i < 4; i++) g.grade[i] = grade;
+            g.setup(4, null, 1440, 720, grade * 0.3f, id + grade, true, false);
+            for (int k = 0; k < 60 * 100 && !g.done; k++) {
+                g.step(1 / 60f);
+                if (k % 30 == 0) {
+                    g.draw(c);
+                    g.fx.draw(c);
+                }
+            }
+        }
+        nothingMissing("a lesson");
+    }
+
+    @Test
     public void everyBigGameIsTranslated0() {
         bigGames(0);
     }
@@ -121,13 +138,14 @@ public class RussianTest {
         phone.numbers.put("language", 2);
         Shell s = new Shell(phone, 5);
         Sfx.choice = Sfx.AUTO;
-        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES}) {
+        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES, Shell.SCHOOL}) {
             s.go(screen);
             for (int k = 0; k < 90; k++) {
                 s.frame(1 / 60f);
                 s.screens.part = k % 7;
                 s.screens.arena.door = k / 5 % (Games.ALL - Games.COUNT);
                 s.screens.trophies.tab = k / 5 % 3;
+                s.screens.school.page = k / 5 % 2;
                 if (k % 5 == 0) s.draw(c);
             }
         }
@@ -161,8 +179,8 @@ public class RussianTest {
             int a = e.getKey().replaceAll("[^#]", "").length(), b = e.getValue().replaceAll("[^#]", "").length();
             assertEquals("blanks in " + e.getKey(), a, b);
         }
-        assertEquals(Games.ALL, Ru.TITLE.length);
-        assertEquals(Games.ALL, Ru.RULE.length);
+        assertEquals(Games.END, Ru.TITLE.length);
+        assertEquals(Games.END, Ru.RULE.length);
     }
 
     /** Rules stay readable on the narrowest screen: two lines of at least size 19. */

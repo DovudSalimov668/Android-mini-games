@@ -7,8 +7,8 @@ final class Ru {
     private Ru() {}
 
     static void fill(HashMap<String, String> m) {
-        for (String[] table : new String[][]{NAMES, SCREENS, LOOKS, WORDS, ARENA, FOUR, TUNES, CREDITS}) for (int i = 0; i < table.length; i += 2) m.put(table[i], table[i + 1]);
-        for (int i = 0; i < Games.ALL; i++) {
+        for (String[] table : new String[][]{NAMES, SCREENS, LOOKS, WORDS, ARENA, FOUR, LESSONS, TUNES, CREDITS}) for (int i = 0; i < table.length; i += 2) m.put(table[i], table[i + 1]);
+        for (int i = 0; i < Games.END; i++) {
             m.put(Games.NAME[i], TITLE[i]);
             m.put(Games.RULE[i], RULE[i]);
         }
@@ -25,6 +25,8 @@ final class Ru {
             "Кладоискатели", "Парные монстры", "Самоцветы", "Водопроводчики", "Лучники", "Беги от лавы", "Стеклянный мост", "Капустный бум",
             "Наступает ночь", "Неоновые гонки", "Чёрная лаборатория", "Нулевая зона", "Битва когтей", "Звездопад",
             "Глубины", "Копай глубже", "Футбольный шторм", "Небесные асы", "Осада башен",
+            "Ракета-считалка", "Рыбки-друзья", "Голодный крокодил", "Гусиный магазин", "Кроты с ответами", "Часовщик", "Числовой поезд",
+            "Дорога ЖИ-ШИ", "Мост из букв", "Ударный слог", "Буквенный суп", "Шары-слова", "Он, она, оно", "Волшебный знак", "Клей или ножницы",
     };
 
     static final String[] RULE = {
@@ -103,6 +105,21 @@ final class Ru {
             "Трое на трое. УДАР — пас и удар, подержи — штормовой удар. ПОДКАТ отбирает мяч.",
             "Воздушный бой в облаках. Закладывай виражи, заходи в хвост и стреляй.",
             "Держите ворота вместе. Стройте башни, улучшайте их и сражайтесь рядом с ними.",
+            "Жми на верный ответ: каждый поднимает ракету. Кто первый на Луне?",
+            "Поймай двух рыбок, которые вместе дают число на табличке.",
+            "Крокодил ест то, что больше. Жми на эту сторону или на «=», если поровну.",
+            "Заплати монетами ровно столько, сколько надо. Нажми на кассу – монета вернётся.",
+            "Стукни крота с верным ответом, пока он не спрятался.",
+            "Крути стрелки: красная – часы, синяя – минуты.",
+            "Вагоны едут по правилу. Какого числа не хватает?",
+            "Жи-ши, ча-ща, чу-щу. Жми на ту сторону дороги, где верная буква.",
+            "Вставь в мост пропавшую букву. Проверь слово, если сомневаешься.",
+            "Ударь в барабан, на котором ударный слог.",
+            "Собери слово с картинки: вылавливай буквы по порядку.",
+            "Кто? Какой? Что делает? Отправь слово в нужную корзину.",
+            "Он, она или оно? Перетащи слово в его домик.",
+            "Ь, Ъ или без знака? Выбери бутылочку.",
+            "Вместе или отдельно? Склей слово или разрежь.",
     };
 
     private static final String[] NAMES = {
@@ -110,7 +127,7 @@ final class Ru {
     };
 
     private static final String[] SCREENS = {
-            "# party games and # big ones. One phone. Up to four players.", "# мини-игр и # больших. Один телефон. До четырёх игроков.",
+            "# party games, # big ones, # for school. One phone, up to four players.", "# мини-игр, # больших и # для школы. Один телефон, до четырёх игроков.",
             "PARTY", "ВЕЧЕРИНКА", "BIG GAMES", "БОЛЬШИЕ ИГРЫ", "START", "ПОЕХАЛИ", "ALL GAMES", "ВСЕ ИГРЫ", "WARDROBE", "ГАРДЕРОБ",
             "WHO IS PLAYING?", "КТО ИГРАЕТ?", "PEOPLE", "ЛЮДИ", "ROBOTS", "РОБОТЫ", "ROBOT #", "РОБОТ #", "ROBOT", "РОБОТ", "FULL HOUSE!", "МЕСТ НЕТ!",
             "ROBOT BRAINS", "УМ РОБОТОВ", "DECENT", "ОБЫЧНЫЕ", "RUTHLESS", "ЗЛЫЕ", "ROUNDS", "РАУНДЫ", "ALL #", "ВСЕ #",
@@ -120,7 +137,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 4.0", "Версия 4.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 5.0", "Версия 5.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -205,6 +222,67 @@ final class Ru {
             "ROCK CRUSHER", "КАМНЕДРОБ", "THE JELLY QUEEN", "КОРОЛЕВА МЕДУЗ", "ICE FORTRESS", "ЛЕДЯНАЯ КРЕПОСТЬ", "SUN SERPENT", "СОЛНЕЧНЫЙ ЗМЕЙ", "THE CORE", "ЯДРО",
             "POWER UP!", "МОЩНЕЕ!", "REPAIRED!", "ПОЧИНИЛИ!", "NOVA +1", "НОВА +1", "WINGMAN!", "НАПАРНИК!", "WARNING!", "ВНИМАНИЕ!", "SECTOR #", "СЕКТОР #", "SECTOR #, # POINTS", "СЕКТОР #, ОЧКОВ: #",
             "THE STARS HAVE FALLEN", "ЗВЁЗДЫ ПОГАСЛИ", "SPARE SHIPS: #", "ЗАПАСНЫХ КОРАБЛЕЙ: #", "OUT OF SHIPS", "КОРАБЛЕЙ БОЛЬШЕ НЕТ", "BACK IN #", "ВЕРНЁШЬСЯ ЧЕРЕЗ #",
+    };
+
+    /** The learning games. */
+    static final String[] LESSONS = {
+            "SCHOOL", "ШКОЛА",
+            "MATHS", "МАТЕМАТИКА",
+            "RUSSIAN", "РУССКИЙ ЯЗЫК",
+            "GRADE #", "# КЛАСС",
+            "LEARNING GAMES", "УЧЕБНЫЕ ИГРЫ",
+            "NONE", "БЕЗ НИХ",
+            "EVERY SECOND", "ЧЕРЕЗ ОДНУ",
+            "ONLY THEM", "ТОЛЬКО ОНИ",
+            "right: #, wrong: #", "верно: #, ошибок: #",
+            "# IN A ROW!", "# ПОДРЯД!",
+            "RIGHT ANSWERS", "ПРАВИЛЬНЫХ ОТВЕТОВ",
+            "LEARNING GAMES PLAYED", "СЫГРАНО УЧЕБНЫХ ИГР",
+            "BRIGHT MIND", "СВЕТЛАЯ ГОЛОВА",
+            "Give 100 right answers", "Дай 100 верных ответов",
+            "PROFESSOR", "ПРОФЕССОР",
+            "Give 1000 right answers", "Дай 1000 верных ответов",
+            "TOP OF THE CLASS", "КРУГЛЫЙ ОТЛИЧНИК",
+            "Play 25 learning games", "Сыграй 25 учебных игр",
+            "Give # right answers", "Дай верные ответы: #",
+            "Play # learning games", "Сыграй в учебные игры: #",
+            "Count again, slowly. The rocket waits.", "Посчитай ещё раз, не спеша. Ракета подождёт.",
+            "We need #. The friend of # is #.", "Нужно #. К числу # подходит #.",
+            "We need #.", "Нужно #.",
+            "# cm", "# см",
+            "# kg", "# кг",
+            "# g", "# г",
+            "# h", "# ч",
+            "# min", "# мин",
+            "The open mouth looks at the bigger side.", "Открытая пасть смотрит туда, где больше.",
+            "tap the bigger side", "нажми, где больше",
+            "the same", "поровну",
+            "FEW COINS! +1", "БЕЗ ЛИШНИХ МОНЕТ! +1",
+            "# is more than #", "# больше, чем #",
+            "The right sum was #. Take the big coins first, then the small ones.", "Нужно было ровно #. Бери сначала крупные монеты, потом мелкие.",
+            "GIVE CHANGE FROM #", "ДАЙ СДАЧУ С #",
+            "PAY FOR BOTH", "ЗАПЛАТИ ЗА ОБА",
+            "PAY EXACTLY", "ЗАПЛАТИ РОВНО",
+            "The mole with # was wrong.", "На табличке крота было #.",
+            "SET THE CLOCK TO", "ПОСТАВЬ ЧАСЫ НА",
+            "IT IS #. IN # MINUTES?", "СЕЙЧАС #. А ЧЕРЕЗ # МИНУТ?",
+            "IT IS #. # MINUTES AGO?", "СЕЙЧАС #. А # МИНУТ НАЗАД?",
+            "An hour has 60 minutes. Go to the full hour first, then on.", "В часе 60 минут. Дойди сначала до целого часа, потом дальше.",
+            "NOW", "СЕЙЧАС",
+            "which number is missing?", "какого числа не хватает?",
+            "Every wagon is # more.", "Каждый вагон на # больше.",
+            "Every wagon is # less.", "Каждый вагон на # меньше.",
+            "These are steps of #, as in the times table.", "Это шаги по #, как в таблице умножения.",
+            "Every wagon is # times as big.", "Каждый вагон в # раза больше.",
+            "The steps grow: every one is bigger than the one before.", "Шаги растут: каждый больше прежнего.",
+            "A number times itself: 1, 4, 9, 16, 25, 36...", "Число умножили само на себя: 1, 4, 9, 16, 25, 36...",
+            "Every wagon is the sum of the two before it.", "Каждый вагон – сумма двух предыдущих.",
+            "which letter is missing?", "какой буквы не хватает?",
+            "hit the stressed syllable", "ударь в ударный слог",
+            "spell the word in the picture", "собери слово с картинки",
+            "drag the word to its house", "перетащи слово в домик",
+            "which sign is missing?", "какой знак нужен?",
+            "one word or two?", "вместе или отдельно?",
     };
 
     /** Words of version 4. */

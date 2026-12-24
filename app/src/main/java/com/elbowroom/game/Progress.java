@@ -11,10 +11,11 @@ public final class Progress {
     // Counters. Those from BEST on keep the highest value instead of a sum.
     public static final int PLAYED = 0, WON = 1, PARTIES = 2, BIG = 3, TOGETHER = 4, RECORDS = 5, EARNED = 6, SPENT = 7, MONSTERS = 8, RACES = 9, FRAGS = 10, ROYALES = 11, KOS = 12, SHIPS = 13, ROOMS = 14,
             GEMS = 15, GOALS = 16, PLANES = 17, TOWERS = 18, BOSSES = 19, DAILIES = 20, DRESSED = 21, CUPS = 22, BEST = 23, WAVE = 23, SECTOR = 24, FLOOR = 25, DEPTH = 26, SIEGE = 27, STREAK = 28, DIFFERENT = 29,
-            ALLBIG = 30, STATS = 31;
+            ALLBIG = 30,
+            RIGHT = 31, LESSONS = 32, STATS = 33;
     static final String[] STAT = {"GAMES PLAYED", "GAMES WON", "PARTIES FINISHED", "BIG GAMES PLAYED", "GAMES WITH FRIENDS", "RECORDS BEATEN", "COINS EARNED", "COINS SPENT", "MONSTERS BEATEN", "RACES WON", "KNOCK-OUTS IN THE LAB",
             "ISLANDS CONQUERED", "KNOCK-OUTS IN THE RING", "SHIPS SHOT DOWN", "DUNGEON ROOMS CLEARED", "GEMS DUG UP", "GOALS SCORED", "PLANES SHOT DOWN", "TOWERS BUILT", "BOSSES BEATEN", "DAILY TASKS DONE", "NEW OUTFITS", "CUPS WON",
-            "BEST WAVE OF THE NIGHT", "FURTHEST SECTOR", "DEEPEST DUNGEON FLOOR", "DEEPEST SHAFT", "LONGEST SIEGE", "DAYS IN A ROW", "DIFFERENT PARTY GAMES", "DIFFERENT BIG GAMES"};
+            "BEST WAVE OF THE NIGHT", "FURTHEST SECTOR", "DEEPEST DUNGEON FLOOR", "DEEPEST SHAFT", "LONGEST SIEGE", "DAYS IN A ROW", "DIFFERENT PARTY GAMES", "DIFFERENT BIG GAMES", "RIGHT ANSWERS", "LEARNING GAMES PLAYED"};
 
     /** Name, what to do, counter, how many, coins. */
     static final Object[][] TROPHY = {
@@ -27,13 +28,14 @@ public final class Progress {
             {"HEAVY PAW", "50 knock-outs in Claw Clash", KOS, 50, 200}, {"STAR PILOT", "Shoot down 500 ships", SHIPS, 500, 200}, {"INTO THE UNKNOWN", "Reach sector 6 in Starfall", SECTOR, 6, 300},
             {"LANTERN BEARER", "Reach floor 4 in Depths", FLOOR, 4, 150}, {"DUNGEON MASTER", "Reach floor 9 in Depths", FLOOR, 9, 500}, {"GEM COLLECTOR", "Dig up 200 gems", GEMS, 200, 200}, {"HEART OF THE WORLD", "Dig down to the core", DEPTH, 100, 300},
             {"STRIKER", "Score 25 goals", GOALS, 25, 200}, {"ACE", "Shoot down 50 planes", PLANES, 50, 200}, {"ARCHITECT", "Build 100 towers", TOWERS, 100, 200}, {"UNBREAKABLE", "Hold out 15 waves in Tower Siege", SIEGE, 15, 300},
-            {"GIANT SLAYER", "Beat 25 bosses", BOSSES, 25, 350}, {"FAITHFUL", "Play 7 days in a row", STREAK, 7, 300}, {"BUSY BEE", "Finish 20 daily tasks", DAILIES, 20, 300}, {"FASHION ICON", "Buy 10 things in the wardrobe", DRESSED, 10, 150}};
+            {"GIANT SLAYER", "Beat 25 bosses", BOSSES, 25, 350}, {"FAITHFUL", "Play 7 days in a row", STREAK, 7, 300}, {"BUSY BEE", "Finish 20 daily tasks", DAILIES, 20, 300}, {"FASHION ICON", "Buy 10 things in the wardrobe", DRESSED, 10, 150},
+            {"BRIGHT MIND", "Give 100 right answers", RIGHT, 100, 100}, {"PROFESSOR", "Give 1000 right answers", RIGHT, 1000, 500}, {"TOP OF THE CLASS", "Play 25 learning games", LESSONS, 25, 200}};
 
     /** Tasks of the day: text with a number, counter, choices of numbers. */
     static final String[] TASK = {"Play # games", "Win # games", "Play # big games", "Play # games with friends", "Beat # monsters", "Knock out # in Black Lab or Claw Clash", "Finish a party", "Score # goals", "Shoot down # planes or ships",
-            "Dig up # gems", "Win a race", "Build # towers", "Clear # dungeon rooms", "Beat # bosses"};
-    private static final int[][] TASK_OF = {{PLAYED}, {WON}, {BIG}, {TOGETHER}, {MONSTERS}, {FRAGS, KOS}, {PARTIES}, {GOALS}, {PLANES, SHIPS}, {GEMS}, {RACES}, {TOWERS}, {ROOMS}, {BOSSES}};
-    private static final int[] TASK_GOAL = {6, 3, 2, 3, 60, 10, 1, 3, 25, 15, 1, 8, 8, 1}, TASK_PAY = {60, 70, 60, 70, 60, 70, 100, 70, 60, 60, 80, 60, 70, 90};
+            "Dig up # gems", "Win a race", "Build # towers", "Clear # dungeon rooms", "Beat # bosses", "Give # right answers", "Play # learning games"};
+    private static final int[][] TASK_OF = {{PLAYED}, {WON}, {BIG}, {TOGETHER}, {MONSTERS}, {FRAGS, KOS}, {PARTIES}, {GOALS}, {PLANES, SHIPS}, {GEMS}, {RACES}, {TOWERS}, {ROOMS}, {BOSSES}, {RIGHT}, {LESSONS}};
+    private static final int[] TASK_GOAL = {6, 3, 2, 3, 60, 10, 1, 3, 25, 15, 1, 8, 8, 1, 25, 2}, TASK_PAY = {60, 70, 60, 70, 60, 70, 100, 70, 60, 60, 80, 60, 70, 90, 70, 60};
 
     /** Prices of things that cannot be worn from the start: part of the wardrobe, number, coins. */
     static final int ANIMAL = 0, WEAR = 3, HAT = 4, EXTRA = 5;
@@ -181,12 +183,17 @@ public final class Progress {
 
     // ---------------------------------------------------------------- what happened
 
+    /** Counters that keep the highest value. */
+    private static boolean best(int what) {
+        return what >= BEST && what < RIGHT;
+    }
+
     private void add(int what, int v) {
         if (v == 0) return;
         int was = stat[what];
-        stat[what] = what >= BEST ? Math.max(was, v) : was + v;
+        stat[what] = best(what) ? Math.max(was, v) : was + v;
         if (stat[what] != was) h.put("stat" + what, stat[what]);
-        if (what < BEST) for (int k = 0; k < 3; k++) for (int q : TASK_OF[task[k]]) if (q == what) work(k, v);
+        if (!best(what)) for (int k = 0; k < 3; k++) for (int q : TASK_OF[task[k]]) if (q == what) work(k, v);
     }
 
     int goal(int k) {
@@ -238,8 +245,10 @@ public final class Progress {
      * @param seconds how long it took
      */
     void finished(int id, boolean won, int people, float seconds, boolean record, int[] deeds) {
-        boolean full = id >= Games.COUNT;
+        boolean full = id >= Games.COUNT && id < Games.LEARN, lesson = id >= Games.LEARN;
         lastCoins = (full ? 6 + Math.min(40, (int) (seconds / 9)) : 5) + (won ? full ? 15 : 7 : 0) + (record ? 10 : 0) + (people > 1 ? 3 : 0);
+        // Knowledge pays: a coin for every second right answer.
+        if (lesson && deeds != null) lastCoins += Math.min(15, deeds[RIGHT] / 2);
         lastXp = (full ? 10 + Math.min(50, (int) (seconds / 7)) : 8) + (won ? 8 : 0);
         pay(lastCoins);
         int was = level();
@@ -257,7 +266,8 @@ public final class Progress {
             seenBig |= 1 << id - Games.COUNT;
             h.put("seenBig", seenBig);
             add(ALLBIG, Integer.bitCount(seenBig));
-        } else {
+        } else if (lesson) add(LESSONS, 1);
+        else {
             seen |= 1L << id;
             big("seen", seen);
             add(DIFFERENT, Long.bitCount(seen));

@@ -1,6 +1,6 @@
 # Elbow Room
 
-**64 party games and 11 big ones. One phone. Up to four players. In English and Russian.**
+**64 party games, 11 big ones, and 15 for learning maths and Russian. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -11,17 +11,19 @@ works alone.
 - **11 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter, a space shooter,
   a dungeon adventure, a digging game, football, 3D dogfights and a tower defence. Each has several maps and modes: 144 combinations in all.
 - **64 party games**, most of them under a minute long.
+- **A School with 15 learning games**: 7 for maths, 8 for Russian spelling and grammar. Everybody has a grade of their own, 1 to 4, so a child and
+  a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
 - **English and Russian.** The app follows the phone's language, or you choose in the settings.
 - **24 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon, lion, koala,
   hedgehog, crocodile, shark, unicorn, elephant, alien) and a wardrobe with 14 colours, 8 kinds of fur, 16 outfits, 40 hats, 18 extras and 7 kinds of eyes.
   Give everybody a name.
-- **Coins, levels, 35 trophies and three new tasks every day.** Coins are only earned by playing and buy animals, hats and clothes. There is no real money in it.
+- **Coins, levels, 38 trophies and three new tasks every day.** Coins are only earned by playing and buy animals, hats and clothes. There is no real money in it.
 - **Game controllers** over Bluetooth or USB, for up to four players.
 - **27 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 17 MB, no libraries, no ads, no internet permission.
+- **Offline**: 18 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
@@ -33,11 +35,13 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 4 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 5 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
 - **Big games**: choose a game, a map or difficulty, a mode, people and robots, and start. Every combination keeps its own record.
+- **School**: choose maths or Russian, set everybody's grade, and tap a game. Up to three stars for many right answers and few mistakes, for every
+  game and grade. Words that went wrong come back a little later. Learning games can also be mixed into a party.
 - **Coins and trophies**: tap the badge in the corner of the menu for the tasks of the day, trophies and numbers. Tap something with a price
   in the wardrobe to try it on; buying is a second tap.
 - **Controllers**: connect them in the phone's Bluetooth settings. The first one belongs to player 1, the next to player 2; SELECT hands it on.
@@ -80,6 +84,35 @@ picture is turned towards their seat. Robots fill the empty places.
 ![Trophies](docs/trophies.jpg)
 
 ![Settings and jukebox](docs/settings.jpg)
+
+## The School
+
+![School](docs/school.jpg)
+
+![Learning games](docs/lessons.jpg)
+
+The words were checked for spelling, stress, gender and part of speech against dictionaries; a test works out every kind of sum again.
+
+| Maths | По-русски | Grade 1 to grade 4 |
+| --- | --- | --- |
+| **Rocket Sums** | Ракета-считалка | Plus and minus up to 20, then up to 100 and small tables, then the times table and division, then everything together |
+| **Fish Friends** | Рыбки-друзья | Pairs that make 10, then 20 and 100, then any number, then factors |
+| **Hungry Crocodile** | Голодный крокодил | Bigger, smaller or the same: fruit, numbers, sums, then metres, kilograms, hours and fractions |
+| **Goose Shop** | Гусиный магазин | Pay the exact price, give change, add up two prices |
+| **Mole Table** | Кроты с ответами | Quick sums and the times table |
+| **Clockmaker** | Часовщик | Turn the hands: full hours, quarters, five minutes, then "in 40 minutes" |
+| **Number Train** | Числовой поезд | Continue the row: steps, tables, doubling, squares |
+
+| Russian | По-русски | What it practises |
+| --- | --- | --- |
+| **Letter Road** | Дорога ЖИ-ШИ | жи-ши, ча-ща, чу-щу, ци-цы, о-ё after ш, ж, ч, щ |
+| **Word Bridge** | Мост из букв | voiced and voiceless consonants, weak vowels with their check words, words to learn by heart |
+| **Stress Drums** | Ударный слог | stress, up to the words that many grown-ups get wrong |
+| **Letter Soup** | Буквенный суп | spelling words from a picture |
+| **Word Balloons** | Шары-слова | noun, adjective or verb |
+| **Three Houses** | Он, она, оно | gender |
+| **Magic Signs** | Волшебный знак | ь, ъ or no sign |
+| **Glue or Scissors** | Клей или ножницы | prefixes and prepositions, не with verbs, adverbs |
 
 ## The party games
 
@@ -191,6 +224,7 @@ The signed APK appears in `dist/`.
 | File | What is in it |
 | --- | --- |
 | `app/src/main/java/com/elbowroom/game/games/` | The 75 games, one class each |
+| `app/src/main/java/com/elbowroom/game/school/`, `Lesson.java`, `School.java` | The learning games, their words and sums; what they share; their screen |
 | `MiniGame.java`, `PadGame.java` | What all games share: seats, input, robots, hearts, heats, power-ups, scores |
 | `BigGame.java`, `Guns.java` | Stick, buttons and split screen of the full-size games; their weapons |
 | `Shell.java`, `Screens.java`, `Ui.java` | Party rules and twists; the screens; buttons, sliders and icons |

@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -58,6 +58,11 @@ public final class Shell {
     int language;
     boolean twists = true, table = true;
     final int[] crown = new int[Games.COUNT];
+    /** School year of every player, 0..3, and the best stars per learning game and grade. */
+    final int[] grade = new int[4];
+    final int[][] star = new int[Games.END - Games.LEARN][4];
+    /** Learning games in a party: 0 none, 1 every second one, 2 only them. */
+    int learn;
     final Host host;
     private static final String[] NAMES = Art.NAME.clone();
 
@@ -129,6 +134,9 @@ public final class Shell {
             Art.NAME[i] = h.text("name" + i, NAMES[i]);
         }
         for (int i = 0; i < Games.COUNT; i++) crown[i] = h.get("crown" + i, 0);
+        for (int i = 0; i < 4; i++) grade[i] = h.get("grade" + i, 0) & 3;
+        for (int i = 0; i < star.length; i++) for (int k = 0; k < 4; k++) star[i][k] = h.get("star" + i + "_" + k, 0);
+        learn = h.get("learn", 0);
         for (int i = 0; i < level.length; i++) {
             boolean hard = Games.LEVEL_IS[i].equals("DIFFICULTY"), later = Games.STAGE_IS[i].equals("DIFFICULTY");
             level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, hard ? 1 : 0));
@@ -167,6 +175,7 @@ public final class Shell {
         host.put("bots", bots);
         host.put("brain", brain);
         host.put("rounds", roundsAt);
+        host.put("learn", learn);
         host.put("twists", twists ? 1 : 0);
         host.put("table", table ? 1 : 0);
         host.put("language", language);
@@ -245,6 +254,7 @@ public final class Shell {
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
         else if (screen == WARDROBE || screen == TROPHIES) Sfx.tune(Sfx.LOUNGE);
         else if (screen == ARENA) Sfx.tune(Sfx.NEON);
+        else if (screen == SCHOOL) Sfx.tune(Sfx.SNOWDAY);
         else if (screen != RESULT) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
     }
 
@@ -287,6 +297,11 @@ public final class Shell {
             if (Games.KIND[id] == MiniGame.TURN && want < Games.COUNT && ++turns > allowed) continue;
             list[k++] = id;
         }
+        if (learn > 0) {
+            // Russian is for those who read the menus in Russian.
+            int from = Games.LEARN, all = (Tr.ru ? Games.END : Games.RUSSIAN) - from, shift = rnd.nextInt(all), hop = all == 7 ? 3 : 4;
+            for (int q = learn == 1 ? 1 : 0, m = 0; q < want; q += learn == 1 ? 2 : 1, m++) list[q] = from + (shift + m * hop + m / all) % all;
+        }
         intro(list[0]);
     }
 
@@ -310,14 +325,29 @@ public final class Shell {
     }
 
     boolean big() {
-        return gameId >= Games.COUNT;
+        return gameId >= Games.COUNT && gameId < Games.LEARN;
+    }
+
+    /** A learning game. */
+    boolean lesson() {
+        return gameId >= Games.LEARN;
+    }
+
+    /** The screen on which the present game was chosen. */
+    int shelf() {
+        return big() ? ARENA : lesson() ? SCHOOL : GRID;
+    }
+
+    /** Robots know as much as the first player. */
+    private void grades(MiniGame g) {
+        if (g instanceof Lesson) for (int i = 0; i < 4; i++) ((Lesson) g).grade[i] = grade[isHuman(i) ? i : 0];
     }
 
     void intro(int id) {
         gameId = id;
         twist = NONE;
         if (party && round == list.length - 1) twist = DOUBLE;
-        else if (party && twists && round > 0 && rnd.nextInt(100) < 40) {
+        else if (party && twists && !lesson() && round > 0 && rnd.nextInt(100) < 40) {
             twist = 1 + rnd.nextInt(8);
             if (twist == FLIP && Games.KIND[id] != MiniGame.BTN || Games.KIND[id] == MiniGame.TURN) twist = DOUBLE;
         }
@@ -328,11 +358,12 @@ public final class Shell {
 
     /** Swaps the coming game for another one that this party has not seen. */
     void another() {
-        int id = rnd.nextInt(Games.COUNT);
+        // The same kind of game: a lesson for a lesson.
+        int from = lesson() ? Games.LEARN : 0, all = !lesson() ? Games.COUNT : (Tr.ru || gameId >= Games.RUSSIAN ? Games.END : Games.RUSSIAN) - from, id = from + rnd.nextInt(all);
         if (party) {
             boolean used = true;
             for (int tries = 0; used && tries < 300; tries++) {
-                id = rnd.nextInt(Games.COUNT);
+                id = from + rnd.nextInt(all);
                 used = false;
                 for (int v : list) used |= v == id;
             }
@@ -343,12 +374,14 @@ public final class Shell {
 
     private void newDemo() {
         demo = Games.make(gameId);
+        grades(demo);
         demo.setup(Math.max(seats(), 2), null, W, H, 0.7f, rnd.nextLong(), true, false);
     }
 
     void play() {
         demo = null;
         game = Games.make(gameId);
+        grades(game);
         if (game instanceof BigGame) {
             BigGame g = (BigGame) game;
             g.level = level[gameId - Games.COUNT];
@@ -378,7 +411,7 @@ public final class Shell {
             tapsAll[i] += game.taps[i];
             if (place[i] == 0) wins[i]++;
             if (place[i] == worst && worst > 0) lasts[i]++;
-            if (place[i] == 0 && isHuman(i) && worst > 0 && !big()) {
+            if (place[i] == 0 && isHuman(i) && worst > 0 && !big() && !lesson()) {
                 crown[gameId] = i + 1;
                 host.put("crown" + gameId, i + 1);
             }
@@ -392,7 +425,17 @@ public final class Shell {
         boolean won = false;
         for (int i = 0; i < humans; i++) won |= place[i] == 0 && worst > 0;
         if (big() && ((BigGame) game).coop) won = newRecord;
-        progress.finished(gameId, won, humans, game.t, newRecord, big() ? ((BigGame) game).deeds : null);
+        int[] deeds = big() ? ((BigGame) game).deeds : null;
+        if (lesson()) {
+            Lesson g = (Lesson) game;
+            deeds = new int[Progress.STATS];
+            for (int i = 0; i < humans; i++) {
+                deeds[Progress.RIGHT] += g.right[i];
+                int k = gameId - Games.LEARN, v = g.stars(i);
+                if (v > star[k][grade[i]]) host.put("star" + k + "_" + grade[i], star[k][grade[i]] = v);
+            }
+        }
+        progress.finished(gameId, won, humans, game.t, newRecord, deeds);
         for (int i = n - 1; i >= 0; i--) if (place[i] == 0) Sfx.voice(i);
         Sfx.play(Sfx.WIN);
         go(RESULT);
@@ -419,7 +462,7 @@ public final class Shell {
                 return true;
             case INTRO:
             case RESULT:
-                go(party ? MENU : big() ? ARENA : GRID);
+                go(party ? MENU : shelf());
                 return true;
             case CREDITS:
                 go(SETTINGS);
