@@ -312,6 +312,16 @@ FX = [
     ('slash', .65, lambda: fade(mix((cut(speed(sp('perc_swoosh'), 1.7), .02, .3), 1, 0), (cut(speed(sp('perc_bell'), 3.2), 0, .22), .28, .05)), .1)),
     ('emp', .9, lambda: fade(mix((cut(speed(sp('ambi_dark_woosh'), 1.8), 0, 1.1), 1, 0), (speed(cut(sp('elec_fuzz_tom'), 0, .4), .5), .8, 0), (cut(speed(sp('ambi_glass_hum'), 2.5), 0, .9), .3, .05)), .5)),
     ('punch', .9, lambda: fade(mix((cut(sp('perc_impact1'), 0, .22), .9, 0), (cut(sp('bd_gas'), 0, .2), .9, 0), (cut(sp('perc_snap'), 0, .1), .5, 0), (cut(speed(sp('perc_swoosh'), 2), .05, .16), .3, 0)), .1)),
+    ('sword', .7, lambda: fade(mix((cut(speed(sp('perc_swoosh'), 1.9), .02, .26), .9, 0), (cut(speed(gc('scalesboard_0'), 1.7), 0, .3), .6, .07), (cut(speed(sp('perc_bell'), 2.6), 0, .3), .3, .07)), .12)),
+    ('dig', .8, lambda: fade(mix((cut(speed(snow, .7), .02, .26), 1, 0), (cut(sp('perc_impact2'), 0, .16), .7, 0), (cut(speed(snow, 1.2), .1, .26), .5, .12)), .08)),
+    ('ball', .85, lambda: fade(mix((cut(sp('bd_tek'), 0, .16), 1, 0), (speed(cut(sp('drum_tom_mid_hard'), 0, .22), 1.5), .7, 0), (cut(sp('perc_snap'), 0, .06), .4, 0)), .08)),
+    ('crowd', .8, lambda: fade(mix((cut(gm(126, '[C4,E4,G4,C5]:5', 120, .1), .1, 2.4), 1, 0), (morph(speed(cut(gm(52, '[G3,C4,D4,E4,G4]:4', 120, .2), .1), curve(1.6, .9, 1.12, 1.06, .92)),
+                                                                                                     ((500, 160, 1), (900, 200, .6), (2400, 400, .2)), ((800, 200, 1), (1200, 240, .8), (2600, 500, .3))), .9, .05)), .9, .08)),
+    ('plane', .6, lambda: fade(shape(mix((filt(drive(speed(gm(81, 'C2:2', 120, .1), curve(.9, 1, 1.12, 1.02, .82)), 2.5), 'low', 1500), 1, 0), (filt(noise(.9), 'band', 300, 1400), .35, 0)), 0, 1, .9, .5, 0), .2, .05)),
+    ('build', .75, lambda: fade(mix((cut(hit('wood2'), 0, .14), 1, 0), (cut(sp('perc_impact1'), 0, .14), .6, 0), (cut(hit('wood2'), 0, .14), .9, .15), (cut(hit('wood1'), 0, .14), 1, .3), (cut(sp('perc_impact1'), 0, .2), .7, .3)), .1)),
+    ('magic', .65, lambda: fade(mix((gm(46, 'E5:.07 G#5:.07 B5:.07 D6:.07 F#6:.07 A6:.07 C#7:.3', 120, .5), 1, 0), (cut(speed(sp('ambi_glass_hum'), curve(.9, 2, 3.2)), 0, .9), .6, 0), (gm(98, 'E6:.6', 120, .3), .5, .05)), .4)),
+    ('chest', .8, lambda: fade(mix((cut(gc('canal_lock_1'), 0, .3), .9, 0), (gm(46, 'G4:.1 B4:.1 D5:.1 G5:.1 B5:.1 D6:.1 G6:.5', 120, .5), 1, .18), (cut(gc('money_0'), .05, .6), .6, .5), (gm(9, 'G6:.1 B6:.1 D7:.4', 120, .4), .5, .5)), .4)),
+    ('levelup', .85, lambda: fade(mix((gm(61, '[C4,E4,G4]:.25 [C4,E4,G4]:.25 [F4,A4,C5]:.5 [G4,B4,D5]:.5 [C5,E5,G5]:1.5', 150, .4), 1, 0), (gm(9, 'C6:.25 E6:.25 A6:.5 B6:.5 C7:1', 150, .5), .7, 0), (cut(sp('drum_splash_hard'), 0, 1.0), .4, .6)), .5)),
 ]
 
 

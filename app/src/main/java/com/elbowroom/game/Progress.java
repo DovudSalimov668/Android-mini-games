@@ -155,6 +155,11 @@ public final class Progress {
         return k < 0 || (bought >> k & 1) == 1;
     }
 
+    /** What has been bought, for whoever keeps a picture of the shelves. */
+    long wares() {
+        return bought;
+    }
+
     boolean buy(int part, int item) {
         int k = slot(part, item), p = price(part, item);
         if (k < 0 || owns(part, item) || coins < p) return false;

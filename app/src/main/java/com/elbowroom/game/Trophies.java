@@ -72,16 +72,16 @@ final class Trophies {
     /** Level, coins and crowns in the corner of the menu; a tap opens the trophies. */
     boolean badge(Canvas c, float l, float t) {
         Progress p = s.progress;
-        float w = 226;
+        float w = 172;
         obox(c, l, t - 18, l + w, t + 74, 24, 0xFF4A2F8F);
-        circ(c, l + 40, t + 28, 32, INK);
-        gcirc(c, l + 40, t + 28, 28, 0xFFB98CFF, 0xFF6A3FD8);
-        arc(c, l + 40, t + 28, 28, -90, 360 * p.along(), 6, GOLD);
-        text(c, String.valueOf(p.level()), l + 40, t + 28, 27, WHITE);
-        coin(c, l + 96, t + 9, 13);
-        text(c, String.valueOf(p.coins), l + 162, t + 9, fit(String.valueOf(p.coins), 23, 96), 0xFFFFE9A8);
-        wear(c, 1, l + 96, t + 58, 18);
-        text(c, s.crowns() + " / " + Games.COUNT, l + 162, t + 47, 20, 0xFFE6D9FF);
+        circ(c, l + 36, t + 28, 30, INK);
+        gcirc(c, l + 36, t + 28, 26, 0xFFB98CFF, 0xFF6A3FD8);
+        arc(c, l + 36, t + 28, 26, -90, 360 * p.along(), 6, GOLD);
+        text(c, String.valueOf(p.level()), l + 36, t + 28, 25, WHITE);
+        coin(c, l + 84, t + 9, 12);
+        text(c, String.valueOf(p.coins), l + 132, t + 9, fit(String.valueOf(p.coins), 22, 68), 0xFFFFE9A8);
+        wear(c, 1, l + 84, t + 57, 16);
+        text(c, s.crowns() + "/" + Games.COUNT, l + 132, t + 47, 19, 0xFFE6D9FF);
         boolean fresh = false;
         for (int k = 0; k < 3; k++) fresh |= p.done[k] < p.goal(k);
         if (fresh) {

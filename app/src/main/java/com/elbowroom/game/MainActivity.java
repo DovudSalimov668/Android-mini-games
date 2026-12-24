@@ -15,6 +15,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -181,6 +184,84 @@ public final class MainActivity extends Activity implements Shell.Host {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    // ---------------------------------------------------------------- game controllers
+
+    /** Cross and triggers of each controller, as they arrive as keys or as axes. */
+    private final android.util.SparseArray<float[]> cross = new android.util.SparseArray<float[]>();
+
+    private float[] cross(int dev) {
+        float[] q = cross.get(dev);
+        if (q == null) cross.put(dev, q = new float[8]);
+        return q;
+    }
+
+    private static int button(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_BUTTON_A: return Pads.A;
+            case KeyEvent.KEYCODE_BUTTON_B: return Pads.B;
+            case KeyEvent.KEYCODE_BUTTON_X: return Pads.X;
+            case KeyEvent.KEYCODE_BUTTON_Y: return Pads.Y;
+            case KeyEvent.KEYCODE_BUTTON_L1:
+            case KeyEvent.KEYCODE_BUTTON_L2: return Pads.L;
+            case KeyEvent.KEYCODE_BUTTON_R1:
+            case KeyEvent.KEYCODE_BUTTON_R2: return Pads.R;
+            case KeyEvent.KEYCODE_BUTTON_START: return Pads.START;
+            case KeyEvent.KEYCODE_BUTTON_SELECT: return Pads.SELECT;
+            default: return -1;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode(), b = button(code), dev = e.getDeviceId();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (b >= 0) {
+            if (e.getRepeatCount() == 0) view.shell.pads.key(dev, b, down);
+            return true;
+        }
+        if (code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_RIGHT && e.isFromSource(InputDevice.SOURCE_GAMEPAD)) {
+            float[] q = cross(dev);
+            if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) q[1] = !down ? 0 : code == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1;
+            else q[0] = !down ? 0 : code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+            sticks(dev, q);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (!e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getActionMasked() != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e);
+        int dev = e.getDeviceId();
+        float[] q = cross(dev);
+        q[2] = e.getAxisValue(MotionEvent.AXIS_X);
+        q[3] = e.getAxisValue(MotionEvent.AXIS_Y);
+        q[4] = e.getAxisValue(MotionEvent.AXIS_HAT_X);
+        q[5] = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        sticks(dev, q);
+        // Triggers of many controllers are only axes.
+        for (int k = 0; k < 2; k++) {
+            float v = Math.max(e.getAxisValue(k == 0 ? MotionEvent.AXIS_LTRIGGER : MotionEvent.AXIS_RTRIGGER), e.getAxisValue(k == 0 ? MotionEvent.AXIS_BRAKE : MotionEvent.AXIS_GAS));
+            boolean on = v > (q[6 + k] > 0 ? 0.3f : 0.5f);
+            if (on != q[6 + k] > 0) view.shell.pads.key(dev, k == 0 ? Pads.L : Pads.R, on);
+            q[6 + k] = on ? 1 : 0;
+        }
+        view.shell.pads.axes(dev, x(q), y(q), e.getAxisValue(MotionEvent.AXIS_Z));
+        return true;
+    }
+
+    private static float x(float[] q) {
+        return q[0] != 0 ? q[0] : q[4] != 0 ? q[4] : q[2];
+    }
+
+    private static float y(float[] q) {
+        return q[1] != 0 ? q[1] : q[5] != 0 ? q[5] : q[3];
+    }
+
+    private void sticks(int dev, float[] q) {
+        view.shell.pads.axes(dev, x(q), y(q), 0);
     }
 
     @Override

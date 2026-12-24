@@ -81,16 +81,16 @@ final class Arena {
 
         float rl = pl + pw + 30, rw = W - rl - 26, rx = rl + rw / 2, tw = rw - 36;
         Ui.panel(c, rl, pt - 4, rl + rw, pt + ph + 4);
-        float y = pt + 30;
+        float y = pt + 26;
         para(c, Games.RULE[id], rx, y, Math.min(19, rw / 24), rw - 36, 0xFFE6D9FF);
         int lv = s.level[door], st = s.stage[door], best = s.record[door][lv][st];
         if (best > 0) {
             String rec = record(door, lv, st, best);
-            text(c, rec, rx, pt + 98, fit(rec, 20, rw - 40), GOLD);
+            text(c, rec, rx, pt + 94, fit(rec, 20, rw - 40), GOLD);
         }
-        s.level[door] = pick(c, Games.LEVEL_IS[door], Games.LEVEL[door], lv, rl + 18, pt + 148, tw, hue);
-        s.stage[door] = pick(c, Games.STAGE_IS[door], Games.STAGE[door], st, rl + 18, pt + 228, tw, hue);
-        float ly = pt + ph - 104;
+        s.level[door] = pick(c, Games.LEVEL_IS[door], Games.LEVEL[door], lv, rl + 18, pt + 158, tw, hue);
+        s.stage[door] = pick(c, Games.STAGE_IS[door], Games.STAGE[door], st, rl + 18, pt + 236, tw, hue);
+        float ly = pt + ph - 98;
         text(c, "PLAYERS", rx, ly, 17, 0xFFBBA6E8);
         int was = s.humans * 100 + s.bots;
         float half = tw * 0.48f, py = ly + 34;

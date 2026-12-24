@@ -50,6 +50,7 @@ public final class Shell {
     public MiniGame game;
     public int gameId;
     public boolean paused;
+    public final Pads pads = new Pads(this);
 
     // saved choices
     int humans = 2, bots = 2, brain = 1, roundsAt = 1;
@@ -450,6 +451,7 @@ public final class Shell {
         Sfx.tick(dt);
         wipe = Math.max(0, wipe - dt * 2.6f);
         screens.step(dt);
+        pads.step(dt);
         if (screen == INTRO && demo != null) {
             acc += dt;
             while (acc >= STEP) {
@@ -532,8 +534,33 @@ public final class Shell {
         return b;
     }
 
-    private boolean playing() {
+    boolean playing() {
         return screen == PLAY && !paused && countdown <= 0 && game != null;
+    }
+
+    /** Player i has read the rules. */
+    void readyUp(int i) {
+        if (screen != INTRO || at <= 0.35f) return;
+        if (!ready[i]) {
+            ready[i] = true;
+            Sfx.voice(i);
+            Sfx.vibrate(15);
+            fx.party(i == 0 || i == 3 ? 90 : W - 90, i == 0 || i == 2 ? H - 90 : 150, 10);
+        }
+        boolean all = true;
+        for (int k = 0; k < humans; k++) all &= ready[k];
+        if (all) play();
+    }
+
+    /** A controller presses the one button of player i. */
+    void press(int id, int i) {
+        if (owner[i] >= 0) return;
+        ui.live[id] = true;
+        ui.qx[id] = ui.x0[id] = ox[id] = i == 0 || i == 3 ? 60 : W - 60;
+        ui.qy[id] = ui.y0[id] = oy[id] = i == 0 || i == 2 ? H - 60 : 60;
+        owner[i] = id;
+        seatOf[id] = i;
+        game.touchDown(i, ox[id], oy[id]);
     }
 
     public void down(int id, float x, float y) {
@@ -544,16 +571,7 @@ public final class Shell {
         ui.qy[id] = ui.y0[id] = oy[id] = y;
         ui.dragged = false;
         if (screen == INTRO && at > 0.35f && !(Math.abs(y - H / 2) < 70 && (x < 130 || x > W - 130))) {
-            int i = nearest(x, y);
-            if (!ready[i]) {
-                ready[i] = true;
-                Sfx.voice(i);
-                Sfx.vibrate(15);
-                fx.party(i == 0 || i == 3 ? 90 : W - 90, i == 0 || i == 2 ? H - 90 : 150, 10);
-            }
-            boolean all = true;
-            for (int k = 0; k < humans; k++) all &= ready[k];
-            if (all) play();
+            readyUp(nearest(x, y));
             return;
         }
         if (!playing()) return;
@@ -644,6 +662,7 @@ public final class Shell {
         float lx = g.localX(v, x), ly = g.localY(v, y);
         int want = lx < g.vw[v] * 0.48f ? 0 : MiniGame.dist(lx, ly, g.buttonX(v, 0), g.buttonY(v, 0)) - 14 <= MiniGame.dist(lx, ly, g.buttonX(v, 1), g.buttonY(v, 1)) ? 1 : 2;
         for (int k = 0; k < Ui.P; k++) if (k != id && seatOf[k] == g.seat[v] && role[k] == want) drop(k, seatOf[k]);
+        g.pad[g.seat[v]] = false;
         seatOf[id] = g.seat[v];
         role[id] = want;
         slide[id] = lx;
@@ -708,6 +727,7 @@ public final class Shell {
 
     public void draw(Canvas c) {
         screens.draw(c);
+        pads.draw(c);
         ui.clicked = false;
     }
 }

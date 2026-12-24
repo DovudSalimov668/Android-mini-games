@@ -28,6 +28,8 @@ public abstract class BigGame extends MiniGame {
     public final float[] vl = new float[4], vt = new float[4], vw = new float[4], vh = new float[4];
     public final int[] seat = new int[4];
     public final boolean[] turned = new boolean[4];
+    /** Player i holds a game controller: no controls on the glass. */
+    public final boolean[] pad = new boolean[4];
     /** Best result so far, handed in by the shell. */
     public int record;
 
@@ -172,7 +174,7 @@ public abstract class BigGame extends MiniGame {
             c.save();
             enter(c, v);
             hud(c, v, vw[v], vh[v]);
-            if (human[i] && overT < 0) controls(c, v, hints);
+            if (human[i] && overT < 0 && !pad[i]) controls(c, v, hints);
             c.restore();
         }
     }

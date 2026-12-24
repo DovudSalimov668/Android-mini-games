@@ -216,7 +216,7 @@ final class Screens {
         }
         // title, with every letter on its own spring
         String t = "ELBOW ROOM";
-        float size = Math.min(118, 118 * (W - 260) / titleWidth(t, 118)), w = titleWidth(t, size), lx = x - w / 2;
+        float size = Math.min(118, 118 * (W - 400) / titleWidth(t, 118)), w = titleWidth(t, size), lx = x - w / 2;
         int[] col = {COL[0], GOLD, COL[1], COL[2], 0xFFFF7FBF};
         for (int k = 0; k < t.length(); k++) {
             String ch = t.substring(k, k + 1);
@@ -236,13 +236,7 @@ final class Screens {
         else if (ui.button(c, "ALL GAMES", Ui.GRID, x - off, 636, sw, 80, Ui.MINT)) s.go(Shell.GRID);
         else if (ui.button(c, "WARDROBE", Ui.HANGER, x + off, 636, sw, 80, Ui.AMBER)) dressing(0, Shell.MENU);
         else if (ui.round(c, Ui.GEAR, W - 62, 62, 36, Ui.BLUE)) s.go(Shell.SETTINGS);
-        else if (trophies.badge(c, 30, 34)) s.go(Shell.TROPHIES);
-    }
-
-    private void badge(Canvas c, float x, float y, String t) {
-        obox(c, x - 70, y - 24, x + 74, y + 24, 22, 0xFF4A2F8F);
-        wear(c, 1, x - 48, y + 12, 24);
-        text(c, t, x + 20, y, 23, 0xFFFFE9A8);
+        else if (trophies.badge(c, 22, 32)) s.go(Shell.TROPHIES);
     }
 
     private void dressing(int player, int from) {
@@ -461,6 +455,10 @@ final class Screens {
         return s.crowns() < (part == 4 ? Shell.hatLock(v) : part == 5 ? Shell.extraLock(v) : 0);
     }
 
+    /** Something from the shop that is only being tried on. */
+    private Look trial;
+    private int trialPart, trialItem;
+
     private void wardrobe(Canvas c) {
         float W = s.W, split = W * 0.35f, mx = split / 2 + 12;
         scene(c, home());
@@ -473,6 +471,7 @@ final class Screens {
             gcirc(c, x, y, on ? 38 : 32, on ? 0xFFFFE58A : 0xFF5B429C, on ? Ui.AMBER : 0xFF3A2670);
             critter(c, i, x, y + 7, on ? 24 : 20, 0, 0, CALM);
             if (!on && ui.tap(x, y, 84, 90, -1)) {
+                trial = null;
                 who = i;
                 spin = 1;
                 Sfx.voice(i);
@@ -489,30 +488,56 @@ final class Screens {
         shadow(c, mx, py + 2, big * 0.95f - hop * 24);
         c.save();
         c.scale(spin > 0 ? cos(spin * 12.566f) * 0.5f + 0.5f + 0.02f : 1, 1, mx, py);
+        Look mine = Look.of[who];
+        if (trial != null) Look.of[who] = trial;
         critter(c, who, mx, py - big * 0.94f - hop * 46, big, sin(time * 0.8f), sin(time * 0.53f) * 0.4f, spin > 0 ? HAPPY : (int) (time * 0.4f) % 3 == 0 ? HAPPY : CALM, 1 + sin(time * 3) * 0.012f, 1 - sin(time * 3) * 0.012f, sin(time * 1.3f) * 3);
+        Look.of[who] = mine;
         c.restore();
+        trophies.purse(c, mx - 50, 134, false);
         if (ui.hit(mx, py - big, big * 2.2f, big * 2.4f)) {
             ui.clicked = false;
             spin = 1;
             Sfx.voice(who);
         }
-        // name plate
-        float nw = Math.min(300, split - 90);
-        obox(c, mx - nw / 2, 584, mx + nw / 2, 632, 22, CREAM);
-        text(c, NAME[who], mx - 14, 607, fit(NAME[who], 31, nw - 84), shade(COL[who], 0.45f));
-        Ui.icon(c, Ui.PENCIL, mx + nw / 2 - 28, 608, 12, 0xFF8A74C0);
-        if (ui.tap(mx, 608, nw, 56, Sfx.UI)) s.host.askName(who, NAME[who]);
+        if (trial != null) {
+            int cost = Progress.price(trialPart, trialItem);
+            boolean rich = s.progress.coins >= cost;
+            if (ui.button(c, Tr.f("BUY FOR #", cost), -1, mx, 607, Math.min(320, split - 60), 62, rich ? Ui.MINT : Ui.GREY)) {
+                if (s.progress.buy(trialPart, trialItem)) {
+                    Look k = trial;
+                    trial = null;
+                    putOn(k);
+                    Sfx.play(Sfx.CHEST);
+                    s.fx.party(mx, 420, 26);
+                } else {
+                    Sfx.play(Sfx.BUZZ);
+                    s.fx.say(mx, 540, "Play to earn coins", 26, 0xFFFFE9A8);
+                }
+            }
+        } else {
+            // name plate
+            float nw = Math.min(300, split - 90);
+            obox(c, mx - nw / 2, 584, mx + nw / 2, 632, 22, CREAM);
+            text(c, NAME[who], mx - 14, 607, fit(NAME[who], 31, nw - 84), shade(COL[who], 0.45f));
+            Ui.icon(c, Ui.PENCIL, mx + nw / 2 - 28, 608, 12, 0xFF8A74C0);
+            if (ui.tap(mx, 608, nw, 56, Sfx.UI)) s.host.askName(who, NAME[who]);
+        }
         if (ui.round(c, Ui.BACK, 54, 664, 34, Ui.GREY)) {
+            trial = null;
             s.save();
             s.go(wardrobeFrom);
             return;
         }
         if (ui.button(c, "SURPRISE!", Ui.DICE, mx + 26, 671, Math.min(230, split - 160), 58, Ui.PINK)) {
             Look k = Look.of[who];
-            for (int tries = 0; tries < 50; tries++) {
+            for (int tries = 0; tries < 400; tries++) {
                 k = Look.random(s.rnd, Look.HATS, Look.EXTRAS);
-                if (!locked(4, k.hat) && !locked(5, k.extra)) break;
+                boolean ok = !locked(4, k.hat) && !locked(5, k.extra);
+                for (int q = 0; q < 6; q++) ok &= s.progress.owns(q, value(k, q));
+                if (ok) break;
+                k = Look.of[who];
             }
+            trial = null;
             putOn(k);
         }
         // the rail
@@ -520,12 +545,15 @@ final class Screens {
         Ui.panel(c, l, t, r, b);
         int was = part;
         part = ui.tabs(c, PART, part, l + 18, t + 44, r - l - 36, 54);
-        if (was != part) s.at = 0.3f;
+        if (was != part) {
+            s.at = 0.3f;
+            trial = null;
+        }
         int m = count(part);
         float gl = l + 18, gt = t + 88, gw = r - l - 36, gh = b - gt - 18;
         int cols = 1;
         float cell = 0;
-        for (int q = 3; q < 10; q++) {
+        for (int q = 3; q < 13; q++) {
             float z = Math.min(gw / q, gh / ((m + q - 1) / q));
             if (z > cell) {
                 cell = z;
@@ -537,7 +565,7 @@ final class Screens {
         int rows = (m + cols - 1) / cols;
         float cw = gw / cols, x0 = gl + cw / 2, y0 = gt + (gh - rows * cell) / 2 + cell / 2;
         Look now = Look.of[who];
-        String key = part + "/" + who + "/" + with(now, part, 0).pack() + "/" + W + "/" + s.crowns() + Tr.ru;
+        String key = part + "/" + who + "/" + with(now, part, 0).pack() + "/" + W + "/" + s.crowns() + Tr.ru + s.progress.wares();
         if (!key.equals(sheetOf)) {
             sheetOf = key;
             float z = Math.min(1.5f, Math.max(1, res)), keep = res;
@@ -563,6 +591,16 @@ final class Screens {
                     q.restore();
                 } else Look.draw(q, with(now, part, v), x, y + cell * (part == 0 ? 0.07f : 0.05f), cr, 0, 0, CALM);
                 String nm = label(part, v);
+                if (!s.progress.owns(part, v)) {
+                    // the price tag hangs in the corner
+                    String cost = String.valueOf(Progress.price(part, v));
+                    float tw = width(cost, 17) + 34, tr = x + hx - 3;
+                    float ty = part == 3 ? y - h + 18 : y + h - 36;
+                    if (part != 3) tr = x + tw / 2;
+                    obox(q, tr - tw, ty - 13, tr, ty + 13, 10, 0xFF3A2670);
+                    Trophies.coin(q, tr - tw + 15, ty, 8.5f);
+                    text(q, cost, tr - tw / 2 + 11, ty, 17, 0xFFFFE9A8);
+                }
                 if (nm.length() > 0) text(q, nm, x, y + h - 11, fit(nm, 16, hx * 2 - 12), lock ? 0xFF8A74C0 : WHITE);
                 if (lock) {
                     rect(q, x - hx + 3, y - h + 3, x + hx - 3, y + h - 3, 0x88241548);
@@ -582,12 +620,22 @@ final class Screens {
                 line(c, x + hx - 11, y - h + 6, x + hx - 7, y - h + 10, 3.4f, WHITE);
                 line(c, x + hx - 7, y - h + 10, x + hx - 1, y - h + 2, 3.4f, WHITE);
             }
+            if (trial != null && trialPart == part && trialItem == v) frame(c, x - hx, y - h, x + hx, y + h, 16, 6, 0xFF7CF29A);
             if (!ui.hit(x, y, cw, cell)) continue;
             ui.clicked = false;
             if (locked(part, v)) {
                 Sfx.play(Sfx.BUZZ);
                 s.fx.say(x, y - h, Tr.f("Win # crowns first", part == 4 ? Shell.hatLock(v) : Shell.extraLock(v)), 24, 0xFFFFE9A8);
-            } else putOn(with(now, part, v));
+            } else if (!s.progress.owns(part, v)) {
+                trial = with(now, part, v);
+                trialPart = part;
+                trialItem = v;
+                spin = 1;
+                Sfx.play(Sfx.CARD);
+            } else {
+                trial = null;
+                putOn(with(now, part, v));
+            }
         }
     }
 
@@ -1014,6 +1062,16 @@ final class Screens {
             if (t.length() > 0) text(c, Tr.f("scored #", t), x, floor + 80, 23, LIGHT[i]);
         }
         if (s.at < 0.7f) return;
+        // what it brought: coins on the right, experience on the left
+        Progress pr = s.progress;
+        float in = Math.min(1, (s.at - 0.7f) * 3), rx = W - 30, lx = 74;
+        trophies.purse(c, rx, 164 - (1 - in) * 260, true);
+        otext(c, "+" + pr.lastCoins, rx - 60, 212 - (1 - in) * 260, 30, GOLD);
+        circ(c, lx, 176 - (1 - in) * 260, 40, INK);
+        gcirc(c, lx, 176 - (1 - in) * 260, 36, 0xFFB98CFF, 0xFF6A3FD8);
+        arc(c, lx, 176 - (1 - in) * 260, 36, -90, 360 * pr.along(), 7, GOLD);
+        text(c, String.valueOf(pr.level()), lx, 176 - (1 - in) * 260, 32, WHITE);
+        otext(c, Tr.f("+# XP", pr.lastXp), lx, 236 - (1 - in) * 260, 22, 0xFFE6D9FF);
         if (s.party) {
             boolean last = s.round + 1 >= s.list.length;
             if (ui.button(c, last ? "THE PODIUM" : "NEXT GAME", last ? Ui.CROWN : Ui.PLAY, x0, 666, 360, 72, Ui.MINT)) s.next();
