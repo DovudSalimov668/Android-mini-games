@@ -31,8 +31,8 @@ public class DiaryTest {
     /** Cards wait for a tap. */
     static void tapCard(Shell s) {
         if (!(s.game instanceof Lesson) || s.screen != Shell.PLAY || ((Lesson) s.game).card[0] <= 0.02f) return;
-        s.down(0, 60, 600);
-        s.up(0, 60, 600);
+        s.down(0, 500, 360);
+        s.up(0, 500, 360);
     }
 
     private static void finish(Shell s) {
@@ -128,8 +128,12 @@ public class DiaryTest {
         assertTrue("the others play on", g.t > t + 19);
         assertTrue(g.card[0] > 1 && g.card[1] > 1);
         assertTrue("robots go on by themselves", g.right[2] + g.wrong[2] > 1);
-        s.down(0, 400, 600);
-        s.up(0, 400, 600);
+        s.down(0, 40, 700);
+        s.up(0, 40, 700);
+        run(s, 0.1f);
+        assertTrue("a tap beside the card does nothing", g.card[0] > 1);
+        s.down(0, 400, 540);
+        s.up(0, 400, 540);
         run(s, 0.1f);
         assertTrue(g.card[0] <= 0 && g.card[1] > 1);
     }

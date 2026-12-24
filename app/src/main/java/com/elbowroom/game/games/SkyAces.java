@@ -659,7 +659,7 @@ public class SkyAces extends BigGame {
 
     private void ground(Canvas c, int q, float w, float hh, float hz, float f, float ca, float sa) {
         long began = System.nanoTime();
-        float rs = RS * coarse;
+        float rs = RS * coarse();
         int bw = Math.round(w / rs), first = (int) Math.max(0, hz / rs), rows = Math.round(hh / rs) - first, all = Math.round(hh / rs) + 2;
         if (rows <= 0) return;
         if (FLOOR[q] == null || FLOOR[q].getWidth() != bw || FLOOR[q].getHeight() != all) {

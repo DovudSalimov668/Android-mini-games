@@ -149,8 +149,8 @@ public abstract class Lesson extends PadGame {
     @Override
     protected final void down(int i, float x, float y) {
         if (card[i] > 0) {
-            // Read, then tap to go on.
-            if (shown[i] > 0.9f) card[i] = 0.01f;
+            // Read, then tap the card itself: a stray finger on the panel does not close it.
+            if (shown[i] > 0.9f && x > L && x < R && y > 44 && y < 296) card[i] = 0.01f;
             return;
         }
         tapped(i, x, y);

@@ -6,7 +6,10 @@ import android.graphics.Rect;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import java.util.Collections;
 import java.util.List;
@@ -17,7 +20,7 @@ public final class GameView extends View {
     public final Shell shell;
     private float scale = 1, left, top;
     private long last;
-    private boolean running;
+    private boolean running, light;
 
     public GameView(Context context, Shell s) {
         super(context);
@@ -41,6 +44,26 @@ public final class GameView extends View {
         if (Build.VERSION.SDK_INT >= 29) keepEdges(w, h);
     }
 
+    /** Light graphics are drawn with fewer pixels: a smaller view in a layer of its own, which the graphics chip enlarges. */
+    static final float LIGHT = 0.67f;
+
+    private void fit() {
+        ViewGroup.LayoutParams p = getLayoutParams();
+        if (!(getParent() instanceof View) || !(p instanceof FrameLayout.LayoutParams)) return;
+        View all = (View) getParent();
+        int full = ViewGroup.LayoutParams.MATCH_PARENT, w = Art.lite ? Math.round(all.getWidth() * LIGHT) : full, h = Art.lite ? Math.round(all.getHeight() * LIGHT) : full;
+        if (all.getWidth() == 0 || p.width == w && p.height == h) return;
+        p.width = w;
+        p.height = h;
+        ((FrameLayout.LayoutParams) p).gravity = Gravity.LEFT | Gravity.TOP;
+        setPivotX(0);
+        setPivotY(0);
+        setScaleX(Art.lite ? all.getWidth() / (float) w : 1);
+        setScaleY(Art.lite ? all.getHeight() / (float) h : 1);
+        setLayerType(Art.lite ? LAYER_TYPE_HARDWARE : LAYER_TYPE_NONE, null);
+        setLayoutParams(p);
+    }
+
     /** Asks Android 10+ not to treat corner presses as back swipes. Called by name: built for API 23. */
     private void keepEdges(int w, int h) {
         try {
@@ -61,7 +84,9 @@ public final class GameView extends View {
     @Override
     protected void onDraw(Canvas c) {
         long now = SystemClock.elapsedRealtimeNanos();
-        shell.frame(last == 0 ? 0.016f : (now - last) / 1e9f);
+        float dt = last == 0 ? 0.016f : (now - last) / 1e9f;
+        shell.measure(dt);
+        shell.frame(dt);
         last = now;
         c.save();
         c.translate(left, top);
@@ -70,6 +95,17 @@ public final class GameView extends View {
         shell.draw(c);
         c.restore();
         if (running) postInvalidateOnAnimation();
+        // not while drawing: the size may only change between two pictures
+        boolean moved = light && getParent() instanceof View && getWidth() != Math.round(((View) getParent()).getWidth() * LIGHT);
+        if (Art.lite != light || moved) {
+            light = Art.lite;
+            post(new Runnable() {
+                @Override
+                public void run() {
+                    fit();
+                }
+            });
+        }
     }
 
     @Override

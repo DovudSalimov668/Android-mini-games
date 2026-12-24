@@ -142,6 +142,8 @@ public final class Art {
     }
 
     public static void glow(Canvas c, float x, float y, float r, int col) {
+        // faint light is the first thing a weak phone can do without; bright light may be a warning
+        if (lite && (col >>> 24) < 0x78) return;
         F.setColor(col);
         F.setFilterBitmap(true);
         R.set(x - r, y - r, x + r, y + r);
@@ -150,6 +152,7 @@ public final class Art {
 
     /** Darkens the corners of the picture, like a lens. */
     public static void vignette(Canvas c, float w, float h) {
+        if (lite) return;
         if (frameShade == null) {
             int n = 128, m = 64;
             int[] px = new int[n * m];
@@ -182,6 +185,10 @@ public final class Art {
 
     /** Rounded box with a vertical gradient. */
     public static void gbox(Canvas c, float l, float t, float r, float b, float rad, int top, int bot) {
+        if (lite && b - t < 70) {
+            box(c, l, t, r, b, rad, mix(top, bot, 0.5f));
+            return;
+        }
         F.setColor(WHITE);
         F.setShader(grad(top, bot, t, b));
         R.set(l, t, r, b);
@@ -192,6 +199,10 @@ public final class Art {
     /** Circle with a vertical gradient. */
     public static void gcirc(Canvas c, float x, float y, float r, int top, int bot) {
         if (r <= 0) return;
+        if (lite && r < 40) {
+            circ(c, x, y, r, mix(top, bot, 0.5f));
+            return;
+        }
         F.setColor(WHITE);
         F.setShader(grad(top, bot, y - r, y + r));
         c.drawCircle(x, y, r, F);
@@ -343,6 +354,8 @@ public final class Art {
      * so paths are built at device size and drawn scaled down to stay sharp.
      */
     public static float res = 1.5f;
+    /** Simple graphics for weak phones. */
+    public static boolean lite;
 
     private static final int CACHE = 256;
     private static final Path[] PATHS = new Path[CACHE];
@@ -582,6 +595,7 @@ public final class Art {
 
     /** Sunburst. A single rotating alpha mask: big rotating wedges are far too slow on Android 8. */
     public static void rays(Canvas c, float x, float y, float r, float rot, int col) {
+        if (lite) return;
         if (rayMask == null) {
             int s = 1024;
             rayMask = Bitmap.createBitmap(s, s, Bitmap.Config.ALPHA_8);

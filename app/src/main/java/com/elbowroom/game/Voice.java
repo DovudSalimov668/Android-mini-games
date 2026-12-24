@@ -6,6 +6,7 @@ import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 
 import java.util.ArrayDeque;
 import java.util.Locale;
@@ -47,6 +48,19 @@ public final class Voice {
             android.speech.tts.Voice v = tts.getVoice();
             if (v == null || v.isNetworkConnectionRequired() || v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) return false;
             tts.setSpeechRate(0.85f);
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override
+                public void onStart(String id) {}
+
+                @Override
+                public void onDone(String id) {}
+
+                @Override
+                public void onError(String id) {
+                    // from now on the recordings of the app
+                    phone = false;
+                }
+            });
             return true;
         } catch (RuntimeException e) {
             return false;

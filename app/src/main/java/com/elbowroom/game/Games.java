@@ -242,17 +242,17 @@ public final class Games {
     public static final int[] TUNE = {
             Sfx.SNOWDAY, Sfx.SURF, Sfx.GHOST, Sfx.ARCADE, Sfx.TORNADO, Sfx.CANCAN, Sfx.GOOSE, Sfx.LOUNGE, Sfx.ARCADE, Sfx.WESTERN,
             Sfx.MOUNTAIN, Sfx.GOOSE, Sfx.SURF, Sfx.LOUNGE, Sfx.ARCADE, Sfx.DISCO, Sfx.ARCADE, Sfx.BOSS, Sfx.TORNADO, Sfx.SAMBA,
-            Sfx.TURKISH, Sfx.LOUNGE, Sfx.CANCAN, Sfx.SAMBA, Sfx.DISCO, Sfx.WESTERN, Sfx.TORNADO, Sfx.WESTERN, Sfx.CANCAN, Sfx.SAMBA,
+            Sfx.TURKISH, Sfx.CARNIVAL, Sfx.CANCAN, Sfx.SAMBA, Sfx.DISCO, Sfx.WESTERN, Sfx.TORNADO, Sfx.WESTERN, Sfx.CANCAN, Sfx.SAMBA,
             Sfx.BOSS, Sfx.SHCHEDRYK, Sfx.GHOST, Sfx.GOOSE, Sfx.LOUNGE, Sfx.DISCO, Sfx.TURKISH, Sfx.SNOWDAY, Sfx.GHOST, Sfx.KOROBEINIKI,
             Sfx.LOUNGE, Sfx.TURKISH, Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.KOROBEINIKI, Sfx.TURKISH, Sfx.MOUNTAIN, Sfx.SURF, Sfx.KOROBEINIKI,
-            Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.BOSS, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH, Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA,
-            Sfx.NIGHT, Sfx.NEON, Sfx.LAB, Sfx.BOSS, Sfx.TORNADO, Sfx.STARS,
-            Sfx.CRYPT, Sfx.MINE_CART, Sfx.STADIUM, Sfx.SKY, Sfx.SIEGE,
-            Sfx.STARS, Sfx.SURF, Sfx.SAMBA, Sfx.GOOSE, Sfx.MINE_CART, Sfx.LOUNGE, Sfx.WESTERN,
-            Sfx.THEME, Sfx.SNOWDAY, Sfx.DISCO, Sfx.CANCAN, Sfx.SKY, Sfx.LOUNGE, Sfx.GHOST, Sfx.TURKISH,
+            Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.CROWN, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH,
+            Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA, Sfx.NIGHT, Sfx.NEON, Sfx.LAB, Sfx.BOSS, Sfx.DUEL, Sfx.STARS,
+            Sfx.CRYPT, Sfx.MINE_CART, Sfx.STADIUM, Sfx.SKY, Sfx.SIEGE, Sfx.STARS, Sfx.SURF, Sfx.SAMBA, Sfx.COUPON, Sfx.MINE_CART,
+            Sfx.LOUNGE, Sfx.WESTERN, Sfx.THEME, Sfx.SNOWDAY, Sfx.DISCO, Sfx.CANCAN, Sfx.SKY, Sfx.LOUNGE, Sfx.GHOST, Sfx.TURKISH,
             Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.ARCADE, Sfx.LOUNGE, Sfx.MOUNTAIN, Sfx.GOOSE, Sfx.THEME, Sfx.SNOWDAY, Sfx.TURKISH,
-            Sfx.ARCADE, Sfx.LOUNGE, Sfx.GHOST, Sfx.DISCO, Sfx.SNOWDAY, Sfx.THEME, Sfx.STARS, Sfx.MINE_CART, Sfx.KOROBEINIKI, Sfx.LOUNGE, Sfx.GOOSE,
-            Sfx.MOUNTAIN, Sfx.SURF, Sfx.GOOSE, Sfx.LOUNGE, Sfx.CANCAN, Sfx.ARCADE, Sfx.SNOWDAY, Sfx.GHOST, Sfx.WESTERN, Sfx.SAMBA, Sfx.STARS, Sfx.DISCO
+            Sfx.ARCADE, Sfx.LOUNGE, Sfx.GHOST, Sfx.DISCO, Sfx.SNOWDAY, Sfx.THEME, Sfx.STARS, Sfx.MINE_CART, Sfx.KOROBEINIKI, Sfx.LOUNGE,
+            Sfx.GOOSE, Sfx.MOUNTAIN, Sfx.FIREFLY, Sfx.GOOSE, Sfx.LOUNGE, Sfx.CANCAN, Sfx.CABLE, Sfx.SNOWDAY, Sfx.GHOST, Sfx.HERO,
+            Sfx.SAMBA, Sfx.STARS, Sfx.DISCO,
     };
 
     /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */

@@ -121,6 +121,11 @@ public abstract class BigGame extends MiniGame {
 
     /** Size of a computed pixel is multiplied by this: slower phones get coarser pictures instead of a jerky game. */
     protected static float coarse = 1;
+
+    /** The same for the present graphics: light ones start with bigger pixels. */
+    protected static float coarse() {
+        return Art.lite ? Math.max(coarse, 1.4f) : coarse;
+    }
     private static long spent;
     private static int frames;
 

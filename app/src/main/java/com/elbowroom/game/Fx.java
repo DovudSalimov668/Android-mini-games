@@ -43,9 +43,14 @@ public final class Fx {
         return a + rnd.nextFloat() * (b - a);
     }
 
+    /** Weak phones get every second particle. */
+    private static int step() {
+        return Art.lite ? 2 : 1;
+    }
+
     /** Lumps, sparks and a shock wave: something was hit. */
     public void burst(float px, float py, int c, int count, float speed) {
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i += step()) {
             float a = r(0, 6.283f), v = speed * r(0.3f, 1), cs = (float) Math.cos(a), sn = (float) Math.sin(a);
             if (i % 3 == 0) add(SPARK, px, py, cs * v * 1.35f, sn * v * 1.35f, r(0.2f, 0.45f), r(4, 7), 60, Art.light(c, 0.55f));
             else add(DOT, px, py, cs * v, sn * v, r(0.35f, 0.75f), r(5, 12), 420, c);
@@ -72,14 +77,14 @@ public final class Fx {
     }
 
     public void stars(float px, float py, int c, int count) {
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i += step()) {
             float a = r(0, 6.283f), v = r(110, 330);
             add(STAR, px, py, (float) Math.cos(a) * v, (float) Math.sin(a) * v - 80, r(0.5f, 0.95f), r(8, 15), 460, c);
         }
     }
 
     public void splash(float px, float py, int c, int count) {
-        for (int i = 0; i < count; i++) add(DROP, px + r(-12, 12), py, r(-170, 170), r(-430, -120), r(0.4f, 0.8f), r(4, 9), 980, c);
+        for (int i = 0; i < count; i += step()) add(DROP, px + r(-12, 12), py, r(-170, 170), r(-430, -120), r(0.4f, 0.8f), r(4, 9), 980, c);
         wave(px, py, 60, c);
     }
 
@@ -88,7 +93,7 @@ public final class Fx {
     }
 
     public void party(float px, float py, int count) {
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i += step()) {
             float a = r(-2.6f, -0.54f), v = r(260, 720);
             add(PAPER, px, py, (float) Math.cos(a) * v, (float) Math.sin(a) * v, r(1, 1.9f), r(7, 13), 620, Look.PAINT[rnd.nextInt(8)]);
         }

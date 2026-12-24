@@ -106,4 +106,29 @@ public class ShellTest {
         }
         assertFalse(s.paused);
     }
+
+    @Test
+    public void aSlowPhoneGetsLightGraphics() {
+        FakeHost phone = FakeHost.with(1, 1);
+        Shell s = new Shell(phone, 3);
+        try {
+            s.startSingle(3);
+            s.play();
+            while (s.countdown > 0) s.frame(1 / 60f);
+            for (int k = 0; k < 600; k++) s.measure(1 / 60f);
+            assertFalse("fast enough", Art.lite);
+            for (int k = 0; k < 90; k++) s.measure(1 / 30f);
+            assertFalse("a short hiccup", Art.lite);
+            for (int k = 0; k < 300; k++) s.measure(1 / 30f);
+            assertTrue(Art.lite);
+            assertTrue("remembered", new Shell(phone, 3).graphics == 0 && Art.lite);
+            s.graphics(2);
+            for (int k = 0; k < 600; k++) s.measure(1 / 20f);
+            assertFalse("the player wants everything", Art.lite);
+            s.graphics(1);
+            assertTrue(Art.lite);
+        } finally {
+            Art.lite = false;
+        }
+    }
 }

@@ -115,7 +115,7 @@ public class FairDonuts extends Quest {
         for (int k = 0; k < 2; k++) {
             float x = dx(k);
             obox(c, x - 50, 218, x + 50, 326, 14, k == 0 ? 0xFF6F8FE8 : 0xFFE87F9A);
-            text(c, name[k], x, 206, fit(name[k], 15, 112), 0xFF5A2A1A);
+            text(c, name[k], x, 206, fit(name[k], 20, 100), 0xFF5A2A1A);
             poly(c, WHITE, x - 13, 238, x + 13, 238, x, 226);
             poly(c, WHITE, x - 13, 306, x + 13, 306, x, 318);
             box(c, x - 36, 244, x + 36, 300, 9, 0xFFFFFBF0);

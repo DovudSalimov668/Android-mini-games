@@ -6,7 +6,7 @@ final class Credits {
 
     static final String[] LINES = {
             "#OISHA ROOM",
-            "Games, characters, pictures and the twenty-one original tunes were made for this app.",
+            "Games, characters, pictures and the twenty-eight original tunes were made for this app.",
             "",
             "#CLASSICAL TUNES",
             "Korobeiniki: Russian folk song. In the Hall of the Mountain King: Edvard Grieg. Can-Can: Jacques Offenbach. Turkish March: W. A. Mozart. "

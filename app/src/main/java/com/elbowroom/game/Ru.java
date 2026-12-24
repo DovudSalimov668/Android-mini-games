@@ -184,7 +184,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 7.0", "Версия 7.0", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 7.1", "Версия 7.1", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -335,6 +335,12 @@ final class Ru {
     /** The third grade. */
     static final String[] THIRD = {
             "GRADE 3", "3 КЛАСС",
+            "GRAPHICS", "ГРАФИКА",
+            "LIGHT", "ЛЁГКАЯ",
+            "FULL", "ПОЛНАЯ",
+            "Light graphics: fewer effects, smoother on weak phones.", "Лёгкая: меньше эффектов, плавнее на слабых телефонах.",
+            "Auto: light graphics if the phone is slow.", "Авто: лёгкая графика, если телефон не успевает.",
+            "Full graphics: all effects.", "Полная: все эффекты.",
             "words in pictures", "слова по картинкам",
             "listening", "слушаем и понимаем",
             "spelling English words", "пишем слова по буквам",
@@ -350,7 +356,7 @@ final class Ru {
             "ENGLISH WORDS", "АНГЛИЙСКИЙ",
             "listen...", "слушай...",
             "waiting for the others", "ждём остальных",
-            "tap the parrot to hear it again", "нажми на попугая, чтобы повторить",
+            "tap the parrot to hear it again", "повтор: нажми попугая",
             "connect the word with its meaning", "соедини слово с переводом",
             "what goes before the word?", "что поставить перед словом?",
             "today", "сегодня",
@@ -855,7 +861,9 @@ final class Ru {
     };
 
     private static final String[] TUNES = {
-            "Oisha Room", "Локоть к локтю", "Table Tornado", "Торнадо на столе", "Goose on the Loose", "Гусь сбежал", "Midnight Arcade", "Полночный автомат", "Boss on the Table", "Босс на столе",
+            "Pixel Duel", "Пиксельная дуэль", "Paper Carnival", "Бумажный карнавал", "Cable Town", "Город проводов", "Crown of Static", "Корона помех",
+            "Firefly Square", "Площадь светлячков", "Coupon King", "Король купонов", "Hero in Socks", "Герой в носках",
+            "Oisha Room", "Комната Ойши", "Table Tornado", "Торнадо на столе", "Goose on the Loose", "Гусь сбежал", "Midnight Arcade", "Полночный автомат", "Boss on the Table", "Босс на столе",
             "Snow Day", "Снежный день", "Lounge Lizard", "Ящерица в кресле", "Surf Crab", "Краб на волне", "Ghost Elevator", "Лифт с призраком", "Disco Octopus", "Диско-осьминог",
             "Samba de Moss", "Самба для Моха", "Dust and Donuts", "Пыль и пончики", "Korobeiniki", "Коробейники", "Mountain King", "Горный король", "Can-Can", "Канкан", "Turkish March", "Турецкий марш",
             "Shchedryk", "Щедрик", "New Year", "Новый год",
@@ -864,7 +872,7 @@ final class Ru {
 
     private static final String[] CREDITS = {
             "OISHA ROOM", "OISHA ROOM",
-            Credits.LINES[1], "Игры, герои, рисунки и двадцать одна мелодия сделаны специально для этого приложения.",
+            Credits.LINES[1], "Игры, герои, рисунки и двадцать восемь мелодий сделаны специально для этого приложения.",
             "CLASSICAL TUNES", "КЛАССИКА",
             Credits.LINES[4], "«Коробейники» — русская народная песня. «В пещере горного короля» — Эдвард Григ. «Канкан» — Жак Оффенбах. «Турецкий марш» — В. А. Моцарт. "
                     + "«Щедрик» — Николай Леонтович, по народному напеву. «Новый год» — народные мелодии. Все они в общественном достоянии, аранжировки наши.",

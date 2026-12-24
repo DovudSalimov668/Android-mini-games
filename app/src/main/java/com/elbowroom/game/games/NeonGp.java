@@ -909,7 +909,7 @@ public class NeonGp extends BigGame {
 
     private void ground(Canvas c, int q, float w, float h, float hz, float f, float ca, float sa, float eye, int fog) {
         long began = System.nanoTime();
-        float rs = RS * coarse;
+        float rs = RS * coarse();
         int bw = Math.round(w / rs), top = (int) (hz / rs), bh = Math.round(h / rs) - top;
         if (FLOOR[q] == null || FLOOR[q].getWidth() != bw || FLOOR[q].getHeight() < bh || FLOOR[q].getHeight() > bh + 40) {
             FLOOR[q] = Bitmap.createBitmap(bw, bh + 12, Bitmap.Config.ARGB_8888);

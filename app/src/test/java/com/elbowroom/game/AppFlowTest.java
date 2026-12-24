@@ -103,6 +103,40 @@ public class AppFlowTest {
         assertNotNull(shell.game);
     }
 
+    /** Light graphics: a smaller picture, enlarged to the whole screen, and fingers still land where they should. */
+    @Test
+    public void lightGraphicsFillTheScreenAndCanBeTouched() {
+        launch(2, 2);
+        ViewGroup all = (ViewGroup) view.getParent();
+        frames(60);
+        for (int round = 0; round < 2; round++) {
+            shell.graphics(round == 0 ? 1 : 2);
+            for (int k = 0; k < 3; k++) {
+                frames(2);
+                org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
+                all.measure(View.MeasureSpec.makeMeasureSpec(PW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(PH, View.MeasureSpec.EXACTLY));
+                all.layout(0, 0, PW, PH);
+            }
+            assertEquals(round == 0 ? Math.round(PW * GameView.LIGHT) : PW, view.getWidth());
+            assertEquals(PW, view.getWidth() * view.getScaleX(), 0.5f);
+            assertEquals(PH, view.getHeight() * view.getScaleY(), 0.5f);
+            assertEquals(0, view.getX(), 0);
+            assertEquals(1440, shell.W, 2);
+            // the gear in the corner, in pixels of the glass
+            shell.go(Shell.MENU);
+            frames(60);
+            for (int a : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+                MotionEvent e = MotionEvent.obtain(0, 0, a, (1440 - 62) * 1.5f, 62 * 1.5f, 0);
+                all.dispatchTouchEvent(e);
+                e.recycle();
+                frames(1);
+            }
+            assertEquals(Shell.SETTINGS, shell.screen);
+        }
+        app.pause().stop().destroy();
+        Art.lite = false;
+    }
+
     @Test
     public void fillsAnEighteenByNineScreen() {
         launch(2, 2);
@@ -319,13 +353,13 @@ public class AppFlowTest {
         tap(shell.W - 62, 62);
         assertEquals(Shell.SETTINGS, shell.screen);
         frames(40);
-        tap(560, 156);
+        tap(560, 146);
         assertTrue(Tr.ru);
-        tap(700, 230);
+        tap(700, 210);
         assertEquals(0, Sfx.choice);
-        tap(250, 236);
+        tap(250, 212);
         assertEquals("music slider", 0, Sfx.musicVol);
-        tap(700, 230);
+        tap(700, 210);
         app.get().onBackPressed();
         assertEquals(Shell.MENU, shell.screen);
         frames(40);

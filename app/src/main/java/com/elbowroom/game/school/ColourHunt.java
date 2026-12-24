@@ -12,7 +12,6 @@ public class ColourHunt extends Choice {
     static final int[] TINT = {0xFFF0453F, 0xFF3F7FF0, 0xFF3FB85A, 0xFFFFD02E, 0xFF2A2638, 0xFFFFFFFF, 0xFFFF9A2E, 0xFFFF8FC0, 0xFF9A6238, 0xFF8A4FD0};
     /** What lies on a card: number, colour, shape, size (0 none, 1 big, 2 small) for one or two groups. */
     private final int[][][] pile = new int[4][4][];
-    private final int[][] place = new int[4][4];
 
     protected void init() {
         theme = Scene.FAIR;

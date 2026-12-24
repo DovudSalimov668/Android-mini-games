@@ -22,10 +22,11 @@ works alone.
   Give everybody a name.
 - **Coins, levels, 38 trophies and three new tasks every day.** Coins are only earned by playing and buy animals, hats and clothes. There is no real money in it.
 - **Game controllers** over Bluetooth or USB, for up to four players.
-- **27 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
+- **34 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
+- **Light graphics** for weak phones, in the settings; "auto" turns them on by itself when the phone is too slow.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 23 MB, no libraries, no ads, no internet permission.
+- **Offline**: 26 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
@@ -37,7 +38,7 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 7 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 7.1 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 

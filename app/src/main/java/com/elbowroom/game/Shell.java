@@ -67,6 +67,12 @@ public final class Shell {
     boolean third;
     /** Lessons without a hurry: more time, and time to read. */
     boolean calm;
+    /** Graphics: 0 the app decides by the speed of the phone, 1 light, 2 full. */
+    int graphics;
+    /** The app has found this phone too slow for full graphics. */
+    private boolean slow;
+    private float gauge;
+    private int gauged, lazy;
     /** A party that was left before its end, as text, or "". */
     private String unfinished;
     final Host host;
@@ -145,6 +151,9 @@ public final class Shell {
         for (int i = 0; i < star.length; i++) for (int k = 0; k < 4; k++) star[i][k] = h.get("star" + i + "_" + k, 0);
         learn = h.get("learn", 0);
         calm = h.get("calm", 0) == 1;
+        graphics = h.get("graphics", 0);
+        slow = h.get("slow", 0) == 1;
+        paintWith();
         unfinished = h.text("party", "");
         for (int i = 0; i < level.length; i++) {
             boolean hard = Games.LEVEL_IS[i].equals("DIFFICULTY"), later = Games.STAGE_IS[i].equals("DIFFICULTY");
@@ -169,6 +178,38 @@ public final class Shell {
         return "record" + game + "_" + level + (stage == 0 ? "" : "_" + stage);
     }
 
+    void paintWith() {
+        boolean was = Art.lite;
+        Art.lite = graphics == 1 || graphics == 0 && slow;
+        if (was != Art.lite) MiniGame.repaint();
+    }
+
+    /** Chosen anew in the settings: "auto" measures again. */
+    void graphics(int choice) {
+        graphics = choice;
+        slow = false;
+        lazy = 0;
+        host.put("slow", 0);
+        paintWith();
+        save();
+    }
+
+    /** Real time between two pictures of a running game. Three slow stretches of two seconds each turn the light graphics on. */
+    void measure(float dt) {
+        if (graphics != 0 || slow || !playing() || dt > 0.25f) return;
+        gauge += dt;
+        gauged++;
+        if (gauge < 2) return;
+        // fewer than 42 pictures in a second
+        if (gauged < gauge * 42) lazy++;
+        else lazy = Math.max(0, lazy - 1);
+        gauge = gauged = 0;
+        if (lazy < 3) return;
+        slow = true;
+        host.put("slow", 1);
+        paintWith();
+    }
+
     void speak() {
         Tr.ru = language == 2 || language == 0 && java.util.Locale.getDefault().getLanguage().equals("ru");
     }
@@ -187,6 +228,7 @@ public final class Shell {
         host.put("rounds", roundsAt);
         host.put("learn", learn);
         host.put("calm", calm ? 1 : 0);
+        host.put("graphics", graphics);
         host.put("twists", twists ? 1 : 0);
         host.put("table", table ? 1 : 0);
         host.put("language", language);
@@ -276,6 +318,7 @@ public final class Shell {
         ui.clicked = false;
         paused = false;
         dropTouches();
+        if (s != PLAY) Voice.quiet();
         if (!soft) {
             wipe = 1;
             wipeX = ui.clickX == 0 ? W / 2 : ui.clickX;
@@ -608,6 +651,7 @@ public final class Shell {
     public void setPaused(boolean on) {
         if (screen != PLAY) return;
         paused = on;
+        if (on) Voice.quiet();
         ui.clicked = false;
         dropTouches();
     }

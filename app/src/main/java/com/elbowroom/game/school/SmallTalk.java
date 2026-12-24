@@ -81,8 +81,12 @@ public class SmallTalk extends Choice {
         opoly(c, WHITE, 4, new float[]{l + 6, 78, l - 18, 96, l + 6, 100}, 3);
         obox(c, l, 24, r, 136, 24, joy[i] > 0 ? 0xFFD8FFE0 : WHITE);
         rect(c, l + 1, 82, l + 8, 97, joy[i] > 0 ? 0xFFD8FFE0 : WHITE);
-        text(c, s, (l + r) / 2, joy[i] > 0 ? 62 : 80, fit(s, 34, r - l - 34), 0xFF2A3A5A);
-        if (joy[i] > 0) text(c, why[i], (l + r) / 2, 106, fit(why[i], 19, r - l - 30), 0xFF4A7A6A);
+        text(c, s, (l + r) / 2, joy[i] > 0 ? 56 : 80, fit(s, 34, r - l - 34), 0xFF2A3A5A);
+        if (joy[i] > 0) {
+            String[] two = why[i].split(" – ", 2);
+            text(c, two[0], (l + r) / 2, 91, fit(two[0], 21, r - l - 24), 0xFF3A6A5A);
+            text(c, "– " + two[1], (l + r) / 2, 117, fit("– " + two[1], 21, r - l - 24), 0xFF3A6A5A);
+        }
         buttons(c, i, 0xFF3F9AC0);
     }
 

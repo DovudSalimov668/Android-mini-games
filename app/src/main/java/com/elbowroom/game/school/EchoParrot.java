@@ -136,7 +136,7 @@ public class EchoParrot extends Choice {
         boolean write = rest[i] || joy[i] > 0 || age > 5 || Sfx.soundVol == 0 || !human[i];
         obox(c, 356, 40, 578, 122, 22, 0xFFFFFFFF);
         text(c, write ? en(english()) : "listen...", 467, 81, fit(write ? en(english()) : "listen...", 38, 200), write ? 0xFF3A2A5E : 0xFFA89AC8);
-        text(c, rest[i] ? "waiting for the others" : "tap the parrot to hear it again", 467, 148, fit(rest[i] ? "waiting for the others" : "tap the parrot to hear it again", 17, 226), 0xFF8A5A3A);
+        text(c, rest[i] ? "waiting for the others" : "tap the parrot to hear it again", 467, 148, fit(rest[i] ? "waiting for the others" : "tap the parrot to hear it again", 21, 232), 0xFF8A5A3A);
         if (opt[i] != null) buttons(c, i, rest[i] ? 0xFFB0A8C8 : 0xFF2FA890);
     }
 }

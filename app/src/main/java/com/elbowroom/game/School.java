@@ -26,6 +26,7 @@ final class School {
     School(Shell shell) {
         s = shell;
         ui = shell.ui;
+        page = Math.max(0, Math.min(3, shell.host.get("page", 0)));
     }
 
     void drag(float dy) {
@@ -61,6 +62,7 @@ final class School {
         if (was != page) {
             s.at = 0.2f;
             scroll = speed = 0;
+            s.host.put("page", page);
         }
         s.screens.trophies.purse(c, W - 20, 46, true);
         // how many people and robots
@@ -87,8 +89,8 @@ final class School {
             if (!here && !robot) {
                 Ui.icon(c, Ui.PLUS, x, y, 15, 0xFF6FA8A0);
                 if (ui.tap(x, y, cw - 14, 72, Sfx.POP)) {
-                    if (s.bots == 0) s.humans++;
-                    else s.bots++;
+                    // a new person sits down; the robots keep their chairs as long as there is room
+                    s.humans++;
                     s.fixCounts();
                     s.save();
                 }
@@ -128,7 +130,7 @@ final class School {
             s.fx.say(W / 2, 330, Tr.t(s.calm ? "NO RUSH: more time for every task" : "The clock is running again"), 40, s.calm ? 0xFF9CF2B8 : WHITE);
         }
         float ml = 14 + cw * 4 + 8, mr = bx - 78 - 44;
-        if (ui.button(c, "5 GAMES IN A ROW", Ui.FLAG, (ml + mr) / 2, 142, mr - ml, 66, 0xFFFF8A3A)) {
+        if (ui.button(c, "5 GAMES IN A ROW", mr - ml < 200 ? -1 : Ui.FLAG, (ml + mr) / 2, 142, mr - ml, 66, 0xFFFF8A3A)) {
             s.save();
             s.marathon(page);
         }

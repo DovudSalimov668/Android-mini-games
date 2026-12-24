@@ -714,21 +714,24 @@ final class Screens {
             s.go(Shell.MENU);
             return;
         }
-        int lang = ui.choices(c, Ui.GLOBE, "LANGUAGE", new String[]{"AUTO", "ENGLISH", "\u0420\u0423\u0421\u0421\u041a\u0418\u0419"}, s.language, l + 22, 156, lw, w - lw);
+        int lang = ui.choices(c, Ui.GLOBE, "LANGUAGE", new String[]{"AUTO", "ENGLISH", "\u0420\u0423\u0421\u0421\u041a\u0418\u0419"}, s.language, l + 22, 146, lw, w - lw);
         if (lang != s.language) {
             s.language = lang;
             s.speak();
             s.save();
         }
-        Sfx.musicVol = ui.slider(c, Ui.NOTE, "MUSIC", Sfx.musicVol, l + 22, 236, lw, w - lw);
-        Sfx.soundVol = ui.slider(c, Ui.SPEAKER, "SOUND", Sfx.soundVol, l + 22, 316, lw, w - lw);
-        boolean b = ui.choices(c, Ui.BUZZ, "VIBRATION", new String[]{"OFF", "ON"}, Sfx.buzz ? 1 : 0, l + 22, 396, lw, w - lw) == 1;
+        Sfx.musicVol = ui.slider(c, Ui.NOTE, "MUSIC", Sfx.musicVol, l + 22, 212, lw, w - lw);
+        Sfx.soundVol = ui.slider(c, Ui.SPEAKER, "SOUND", Sfx.soundVol, l + 22, 278, lw, w - lw);
+        boolean b = ui.choices(c, Ui.BUZZ, "VIBRATION", new String[]{"OFF", "ON"}, Sfx.buzz ? 1 : 0, l + 22, 344, lw, w - lw) == 1;
         if (b && !Sfx.buzz) {
             Sfx.buzz = true;
             Sfx.vibrate(60);
         }
         Sfx.buzz = b;
-        s.brain = ui.choices(c, Ui.ROBOT, "ROBOT BRAINS", new String[]{"SLEEPY", "DECENT", "RUTHLESS"}, s.brain, l + 22, 476, lw, w - lw);
+        s.brain = ui.choices(c, Ui.ROBOT, "ROBOT BRAINS", new String[]{"SLEEPY", "DECENT", "RUTHLESS"}, s.brain, l + 22, 410, lw, w - lw);
+        int look = ui.choices(c, Ui.SPARK, "GRAPHICS", new String[]{"AUTO", "LIGHT", "FULL"}, s.graphics, l + 22, 476, lw, w - lw);
+        if (look != s.graphics) s.graphics(look);
+        text(c, s.graphics == 1 || Art.lite ? "Light graphics: fewer effects, smoother on weak phones." : s.graphics == 0 ? "Auto: light graphics if the phone is slow." : "Full graphics: all effects.", (l + r) / 2, 517, 16, 0xFFBBA6E8);
         float mid = (l + r) / 2, bw = w / 2 - 8;
         if (ui.button(c, "WARDROBE", Ui.HANGER, mid - bw / 2 - 8, 574, bw, 70, Ui.VIOLET)) {
             s.save();
@@ -740,7 +743,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 7.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 7.1", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;
@@ -765,7 +768,7 @@ final class Screens {
         float step = (H - 28 - 190 - 12) / rows, tw = (half * 2 + 12 - 20) / 3;
         for (int k = 0; k < n; k++) {
             float x = jm + (k / rows - 1) * (tw + 10), yy = 192 + step * (k % rows + 0.5f) - 4;
-            if (tune(c, Sfx.TRACK_NAME[k], Ui.NOTE, now == k, x, yy, tw, k < 12 || k > 17 ? 0xFF7A62D8 : 0xFF3F9FD0)) pick(k);
+            if (tune(c, Sfx.TRACK_NAME[k], Ui.NOTE, now == k, x, yy, tw, Math.min(21, step / 2 - 4.5f), k < 12 || k > 17 ? 0xFF7A62D8 : 0xFF3F9FD0)) pick(k);
         }
     }
 
@@ -776,7 +779,10 @@ final class Screens {
     }
 
     private boolean tune(Canvas c, String nm, int icon, boolean on, float x, float y, float w, int col) {
-        float h = 21;
+        return tune(c, nm, icon, on, x, y, w, 21, col);
+    }
+
+    private boolean tune(Canvas c, String nm, int icon, boolean on, float x, float y, float w, float h, int col) {
         if (on) glow(c, x, y, w * 0.6f, 0x99FFE27A);
         box(c, x - w / 2 - 3, y - h - 3, x + w / 2 + 3, y + h + 6, 16, 0xFF1D1138);
         gbox(c, x - w / 2, y - h, x + w / 2, y + h + 2, 13, on ? 0xFFFFE58A : light(col, 0.2f), on ? Ui.AMBER : shade(col, 0.12f));

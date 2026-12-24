@@ -106,7 +106,7 @@ public class PizzaParts extends Quest {
         text(c, String.valueOf(top[i]), 498, 82, 48, 0xFFE8344F);
         line(c, 470, 110, 526, 110, 6, 0xFF3A2A5E);
         text(c, String.valueOf(low[i]), 498, 138, 48, 0xFF3A2A5E);
-        text(c, Tr.f("slices: #", cuts[i]), 498, 172, 15, 0xFF8A6AA8);
+        text(c, Tr.f("slices: #", cuts[i]), 498, 173, fit(Tr.f("slices: #", cuts[i]), 21, 118), 0xFF6A4A88);
         text(c, String.valueOf(count(i)), 440, 256, 44, 0xFFB0402E);
         okay(c, 532, 262, 100, 84);
     }

@@ -36,12 +36,15 @@ public final class Sfx {
     public static final String[] TRACK = {"elbow_room", "table_tornado", "goose_on_the_loose", "midnight_arcade", "boss_on_the_table", "snow_day", "lounge_lizard", "surf_crab",
             "ghost_elevator", "disco_octopus", "samba_de_moss", "dust_and_donuts", "korobeiniki", "mountain_king", "can_can", "turkish_march", "shchedryk", "new_year",
             "nightfall", "neon_mile", "black_lab", "star_hunters",
-            "lanterns", "mine_cart", "stadium", "sky_aces", "last_gate"};
+            "lanterns", "mine_cart", "stadium", "sky_aces", "last_gate",
+            "pixel_duel", "paper_carnival", "cable_town", "crown_of_static", "firefly_square", "coupon_king", "hero_in_socks"};
     public static final String[] TRACK_NAME = {"Oisha Room", "Table Tornado", "Goose on the Loose", "Midnight Arcade", "Boss on the Table", "Snow Day", "Lounge Lizard",
             "Surf Crab", "Ghost Elevator", "Disco Octopus", "Samba de Moss", "Dust and Donuts", "Korobeiniki", "Mountain King", "Can-Can", "Turkish March", "Shchedryk",
-            "New Year", "Nightfall", "Neon Mile", "Black Lab", "Star Hunters", "Lanterns", "Mine Cart", "Stadium", "Sky Aces", "Last Gate"};
+            "New Year", "Nightfall", "Neon Mile", "Black Lab", "Star Hunters", "Lanterns", "Mine Cart", "Stadium", "Sky Aces", "Last Gate",
+            "Pixel Duel", "Paper Carnival", "Cable Town", "Crown of Static", "Firefly Square", "Coupon King", "Hero in Socks"};
     public static final int THEME = 0, TORNADO = 1, GOOSE = 2, ARCADE = 3, BOSS = 4, SNOWDAY = 5, LOUNGE = 6, SURF = 7, GHOST = 8, DISCO = 9, SAMBA = 10, WESTERN = 11,
-            KOROBEINIKI = 12, MOUNTAIN = 13, CANCAN = 14, TURKISH = 15, SHCHEDRYK = 16, NEWYEAR = 17, NIGHT = 18, NEON = 19, LAB = 20, STARS = 21, CRYPT = 22, MINE_CART = 23, STADIUM = 24, SKY = 25, SIEGE = 26;
+            KOROBEINIKI = 12, MOUNTAIN = 13, CANCAN = 14, TURKISH = 15, SHCHEDRYK = 16, NEWYEAR = 17, NIGHT = 18, NEON = 19, LAB = 20, STARS = 21, CRYPT = 22, MINE_CART = 23, STADIUM = 24, SKY = 25, SIEGE = 26,
+            DUEL = 27, CARNIVAL = 28, CABLE = 29, CROWN = 30, FIREFLY = 31, COUPON = 32, HERO = 33;
 
     /** What the player picked: AUTO lets every game choose its own tune. */
     public static final int AUTO = -1, MINE = 100;

@@ -965,7 +965,7 @@ public class BlackLab extends BigGame {
     @Override
     protected void view(Canvas c, int q, float w, float h) {
         long began = System.nanoTime();
-        int i = seat[q], bw = Math.round(w / (RS * coarse)), bh = Math.round(h / (RS * coarse));
+        int i = seat[q], bw = Math.round(w / (RS * coarse())), bh = Math.round(h / (RS * coarse()));
         if (SCREEN[q] == null || SCREEN[q].getWidth() != bw || SCREEN[q].getHeight() != bh) {
             SCREEN[q] = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
             PIX[q] = new int[bw * bh];

@@ -1,4 +1,4 @@
-"""The soundtrack of Elbow Room. Sixteen original tunes, and six arrangements of melodies that are in
+"""The soundtrack of Elbow Room. Twenty-eight original tunes, and six arrangements of melodies that are in
 the public domain: Korobeiniki (Russian folk song, 1861), Grieg's Mountain King (1875), Offenbach's
 Can-Can (1858), Mozart's Turkish March (1783), Leontovych's Shchedryk (1916) and, for New Year,
 "V lesu rodilas yolochka" (Bekman, 1905) with "Jingle Bells" (Pierpont, 1857)."""
@@ -802,9 +802,209 @@ def last_gate():
     return s
 
 
+def pixel_duel():
+    """Two heroes, one screen, no time to read the manual."""
+    s = Song('pixel_duel', 152, 40, seed=41)
+    sq, saw, bas, gtr, sts, bel = s.part(0, 80, 84, 60, 35), s.part(1, 81, 66, 74, 40), s.part(2, 37, 108), s.part(3, 29, 62, 40, 30), s.part(4, 50, 58, 84, 55), s.part(5, 98, 56, 90, 60)
+    I = 'Am:4 Am:4 F:4 G:4'
+    A = 'Am:4 F:4 G:4 Em:4 Am:4 F:4 E7:4 E7:4'
+    B = 'F:4 G:4 Am:4 C:4 F:4 G:4 Bb:4 E7:4'
+    a = ('E5:.5 C5 A4 E5 -:.5 D5 C5:1 | F5:.75! E5:.25 C5:.5 A4 C5:1 F5 | D5:.5 B4 G4 D5 -:.5 G5 F5:.5 D5 | E5:1.5! B4:.5 G4:1 B4 |'
+         ' A5:.5 E5 C5 A5 -:.5 G5 E5:1 | F5:.75! G5:.25 A5:.5 F5 C5:1 A4 | G#4:.5 B4 D5 E5 G#5:1! E5 | D5:.5 B4 G#4 B4 E4:1 -:1 |')
+    b = ('C6:1.5! A5:.5 F5:1 A5 | B5:1 G5:.5 B5 D6:1 B5 | C6:.5 B5 A5 E5 A5:1! C6 | G5:3 E5:1 | F5:.5 A5 C6 A5 F5:1 C6 | D6:1! B5 G5 B5 | Bb5:.5 F5 D5 F5 Bb5:1 D6 | B5:.5 G#5 E5 G#5 B5:1! E6 |')
+    for b0, p in ((0, I), (4, A), (12, B), (20, A), (28, B), (36, I)):
+        s.bass(bas, b0, p, 'R:.5 R:.5 R8:.5 R:.5 5:.5 R:.5 R8:.5 L:.5', 102, 2, .7)
+        s.comp(gtr, b0, p, 'x..x..x.x..x..x.', 68, 45, .5)
+        s.comp(sts, b0, p, 'x---------------', 54, 60, .95)
+    s.arp(bel, 0, I, (0, 1, 2, 3, 4, 3, 2, 1), .25, 60, 60, .6)
+    s.arp(bel, 36, I, (0, 1, 2, 3, 4, 3, 2, 1), .25, 62, 60, .6)
+    s.mel(sq, 4, a, 92, gate=.85)
+    s.mel(sq, 12, b, 92, gate=.9)
+    s.mel(sq, 20, a, 94, gate=.85, double=(saw, -12))
+    s.arp(bel, 20, A, (5, 4, 3, 4, 2, 3, 1, 2), .25, 52, 67, .6)
+    s.mel(saw, 28, b, 96, gate=.9, double=(sq, 0))
+    s.drums(0, 40, 98, kick='X..x..X...x..x..', snare='....X.......X..g', hat='x.x.x.x.x.x.x.x.')
+    s.drums(12, 8, 84, open='..x...x...x...x.')
+    s.drums(28, 8, 88, open='..x...x...x...x.', clap='....x.......x...')
+    for b0 in (3, 11, 19, 27, 35, 39):
+        s.drums(b0, 1, 96, snare='........x.xxxxxx', tom2='x.x.....x.......', tom3='....x.x.........')
+    for b0 in (0, 4, 12, 20, 28, 36):
+        s.drums(b0, 1, 94, crash='X...............')
+    return s
+
+
+def paper_carnival():
+    """The merry-go-round turns at night, and nobody is steering it."""
+    s = Song('paper_carnival', 138, 40, swing=.08, seed=42)
+    acc, cla, bas, pno, mus, org = s.part(0, 21, 88, 50, 45), s.part(1, 71, 80, 80, 45), s.part(2, 32, 104), s.part(3, 3, 74, 44, 40), s.part(4, 10, 66, 88, 70), s.part(5, 19, 40, 64, 70)
+    A = 'Dm:4 Dm:4 Gm:4 A7:4 Dm:4 Bb:4 Gm:2 A7:2 Dm:4'
+    B = 'Gm:4 C7:4 F:4 Bb:4 Gm:4 Dm:4 E7:4 A7:4'
+    a = ('D5:.5 F5 A5 F5 D5:1 A4 | C#5:.5 D5 F5 D5 A4:1 F4 | G4:.5 Bb4 D5 G5 F5:1! D5 | E5:.5 C#5 A4 C#5 E5:1 -:1 |'
+         ' A5:.5 G#5 A5 F5 D5:1 F5 | Bb5:.5 A5 F5 D5 Bb4:1 D5 | G5:.5 F5 D5 Bb4 A4 C#5 E5 G5 | D5:1! A4 D4 -:1 |')
+    b = ('Bb5:1.5! A5:.5 G5:1 D5 | C6:1.5 Bb5:.5 G5:1 E5 | A5:1 F5:.5 A5 C6:1 A5 | D6:2! Bb5:1 F5 | G5:.5 Bb5 A5 G5 D5:1 G5 | F5:.5 A5 G5 F5 D5:1 A4 | G#4:.5 B4 D5 E5 G#5:1 B5 | A5:1! E5 C#5 A4 |')
+    for b0, p in ((0, A), (8, B), (16, A), (24, B), (32, A)):
+        s.bass(bas, b0, p, 'R:1 5:1 R:1 5:1', 102, 2, .7)
+        s.comp(pno, b0, p, '..x...x...x...x.', 78, 55, .4)
+    s.mel(cla, 0, a, 90)
+    s.mel(acc, 8, b, 88)
+    s.mel(acc, 16, a, 92, double=(mus, 12))
+    s.mel(cla, 24, b, 92, double=(acc, -12))
+    s.mel(acc, 32, a, 94, double=(cla, 0))
+    s.comp(org, 24, B, 'x---------------', 56, 48, .95)
+    s.arp(mus, 24, B, (0, 2, 4, 3, 1, 3, 4, 2), .5, 62, 67, .8)
+    s.drums(0, 40, 86, kick='x.......x.......', rim='....x.......x...', shaker='x.x.x.x.x.x.x.x.')
+    s.drums(8, 32, 84, snare='..o...o...o...o.', tamb='....x.......x...')
+    for b0 in (7, 15, 23, 31, 39):
+        s.drums(b0, 1, 90, snare='x..x..x.x.x.xxxx', wood1='..x..x..........')
+    for b0 in (0, 8, 16, 24, 32):
+        s.drums(b0, 1, 84, crash='x...............')
+    return s
+
+
+def cable_town():
+    """Neon signs, wet asphalt, and a phone that rings in another dimension."""
+    s = Song('cable_town', 124, 36, swing=.14, seed=43)
+    ld, ep, bas, clv, pad, br = s.part(0, 80, 78, 72, 40), s.part(1, 5, 78, 48, 50), s.part(2, 38, 110), s.part(3, 7, 74, 90, 30), s.part(4, 90, 50, 64, 70), s.part(5, 62, 80, 40, 45)
+    A = 'Fm7:4 Db:4 Eb:4 Cm7:4'
+    B = 'Db:4 Eb:4 Fm7:4 Ab:4 Db:4 Eb:4 C7:4 C7:4'
+    a = ('-:.5 C5 Eb5 F5 -:.5 Ab5 F5 Eb5 | F5:.5! - Db5 F5 Ab5:1 F5 | -:.5 Bb4 Eb5 G5 -:.5 Bb5 G5 F5 | Eb5:1.5! C5:.5 Bb4:1 G4 |'
+         ' -:.5 C5 Eb5 F5 -:.5 C6 Ab5 F5 | Db6:.5! - Ab5 F5 Db5:1 F5 | G5:.5 Bb5 G5 Eb5 G5 Eb5 Bb4 G4 | C5:2! -:2 |')
+    b = ('Ab5:1.5! F5:.5 Db5:1 F5 | G5:1.5 Eb5:.5 Bb4:1 G5 | Ab5:.5 G5 F5 C5 F5:1 Ab5 | C6:3! -:1 | Db6:1 Ab5:.5 F5 Db5:1 Ab5 | Bb5:1 G5:.5 Eb5 Bb5:1 Db6 | C6:.5 Bb5 G5 E5 C5 E5 G5 Bb5 | C6:1! -:1 E5 G5 |')
+    for b0, p in ((0, A), (4, A + ' ' + A), (12, B), (20, A + ' ' + A), (28, B)):
+        s.bass(bas, b0, p, 'R:.75 R:.25 -:.5 R8:.5 R:.5 5:.5 -:.5 L:.5', 106, 2, .7)
+        s.comp(clv, b0, p, 'x..x..x.x..x.xx.', 66, 60, .4)
+        s.comp(pad, b0, p, 'x---------------', 54, 55, .95)
+    s.mel(ld, 4, a, 88, gate=.8)
+    s.mel(ep, 12, b, 92)
+    s.mel(ld, 20, a, 90, gate=.8, double=(ep, 0))
+    s.mel(ld, 28, b, 92, double=(ep, -12))
+    s.comp(br, 12, B, '......x.......x.', 84, 58, .5)
+    s.comp(br, 28, B, 'x.....x...x...x.', 86, 58, .5)
+    s.drums(0, 36, 98, kick='X.....x...X..x..', snare='....X..g....X...', hat='x.xxx.xxx.xxx.xx')
+    s.drums(12, 24, 84, clap='....x.......x...', open='..............x.')
+    for b0 in (3, 11, 19, 27, 35):
+        s.drums(b0, 1, 92, snare='........x..x.xxx', cow='x..x..x.........')
+    for b0 in (0, 4, 12, 20, 28):
+        s.drums(b0, 1, 90, crash='X...............')
+    return s
+
+
+def crown_of_static():
+    """The last one behind the curtain. It has been waiting for a challenger."""
+    s = Song('crown_of_static', 166, 44, seed=44)
+    ld, org, gtr, bas, cho, pno = s.part(0, 81, 78, 70, 35), s.part(1, 19, 62, 50, 60), s.part(2, 30, 66, 40, 30), s.part(3, 34, 108), s.part(4, 52, 58, 64, 70), s.part(5, 0, 84, 84, 40)
+    I = 'Em:4 Em:4 C:4 B7:4'
+    A = 'Em:4 G:4 A:4 C:4 Em:4 D:4 C:4 B7:4'
+    B = 'C:4 D:4 G:4 Em:4 Am:4 Em:4 F#7:4 B7:4'
+    a = ('B4:.5 E5 F#5 G5 -:.5 F#5 E5:1 | D5:.5 G5 B5 G5 D5:1! B4 | C#5:.5 E5 A5 E5 C#5:1 A5 | G5:1.5! E5:.5 C5:1 E5 |'
+         ' B5:.5 G5 E5 B5 -:.5 A5 G5:1 | F#5:.5 A5 D6 A5 F#5:1! D5 | E5:.5 G5 C6 G5 E5 C5 E5 G5 | F#5:1! D#5 B4 -:1 |')
+    b = ('G5:2! E5:1 C5 | A5:2 F#5:1 D5 | B5:1.5! A5:.5 G5:1 D5 | E5:3 -:1 | C6:1.5! B5:.5 A5:1 E5 | B5:1.5 A5:.5 G5:1 E5 | A#5:1 C#6:.5 A#5 F#5:1 A#5 | B5:.5 F#5 D#5 F#5 B5:1! D#6 |')
+    for b0, p in ((0, I), (4, A), (12, B), (20, A), (28, B), (36, A)):
+        s.bass(bas, b0, p, 'R:.5 R:.5 R:.5 R8:.5 R:.5 R:.5 5:.5 L:.5', 102, 2, .7)
+        s.comp(gtr, b0, p, 'x.xxx.xxx.xxx.xx', 66, 43, .5)
+        s.comp(org, b0, p, 'x---------------', 58, 55, .95)
+    s.arp(pno, 0, I, (0, 2, 3, 4, 3, 2, 4, 5), .25, 72, 55, .7)
+    s.mel(ld, 4, a, 92, gate=.85)
+    s.arp(pno, 12, B, (0, 2, 4, 5, 4, 2, 3, 1), .25, 70, 55, .7)
+    s.mel(ld, 12, b, 90)
+    s.mel(pno, 20, a, 96, double=(ld, 0))
+    s.mel(ld, 28, b, 94, double=(pno, 12))
+    s.comp(cho, 28, B, 'x---------------', 66, 57, 1)
+    s.comp(cho, 36, A, 'x-------x-------', 68, 57, 1)
+    s.mel(ld, 36, a, 98, gate=.85, double=(pno, 12))
+    s.drums(0, 44, 100, kick='X.x..xX.X.x..xX.', snare='....X.......X...', hat='x.x.x.x.x.x.x.x.')
+    s.drums(12, 8, 86, ride='x.x.x.x.x.x.x.x.')
+    s.drums(28, 16, 88, ride='x.x.x.x.x.x.x.x.')
+    for b0 in (3, 11, 19, 27, 35, 43):
+        s.drums(b0, 1, 98, snare='x.x.xxxxxxxxxxxx', tom1='....x...........', tom3='............x.x.')
+    for b0 in (0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40):
+        s.drums(b0, 1, 94, crash='X...............')
+    return s
+
+
+def firefly_square():
+    """A small town after the adventure. Somebody left the lights on for us."""
+    s = Song('firefly_square', 92, 28, swing=.06, seed=45)
+    mus, gtr, bas, flu, sts, ep = s.part(0, 10, 84, 74, 70), s.part(1, 24, 80, 46, 50), s.part(2, 32, 90), s.part(3, 73, 74, 84, 65), s.part(4, 49, 50, 64, 75), s.part(5, 4, 60, 40, 55)
+    I = 'F:4 C:4 Dm:4 Bb:4'
+    A = 'F:4 C:4 Dm:4 Bb:4 F:4 Am:4 Gm:2 C7:2 F:4'
+    B = 'Bb:4 C:4 Am:4 Dm:4 Gm:4 C7:4 F:4 C7:4'
+    a = ('C5:1 F5:.5 G5 A5:1.5 G5:.5 | E5:1 G5:.5 E5 C5:2 | F5:1 A5:.5 F5 D5:1 A4 | Bb4:1 D5:.5 F5 D5:2 | C5:1 F5:.5 A5 C6:1.5 A5:.5 | G5:1 E5:.5 C5 E5:2 | D5:.5 G5 Bb5:1 E5:.5 G5 Bb5:1 | A5:1.5 G5:.5 F5:2 |')
+    b = ('D5:1.5 F5:.5 Bb5:1 A5 | G5:1.5 E5:.5 C5:2 | C5:1 E5 A5 G5 | F5:3 -:1 | Bb5:1.5 A5:.5 G5:1 D5 | E5:.5 G5 Bb5:1 G5:2 | A5:1 C6:.5 A5 F5:1 C5 | G5:2 E5 |')
+    for b0, p in ((0, I), (4, A), (12, B), (20, A)):
+        s.arp(gtr, b0, p, (0, 2, 3, 4, 3, 2, 1, 2), .5, 76, 50, .95)
+        s.bass(bas, b0, p, 'R:2 5:1 R:1', 88)
+    s.mel(mus, 4, a, 88)
+    s.mel(flu, 12, b, 84)
+    s.mel(mus, 20, a, 90, double=(flu, 0))
+    s.comp(sts, 12, B, 'x---------------', 54, 55, 1)
+    s.comp(sts, 20, A, 'x---------------', 52, 55, 1)
+    s.comp(ep, 4, A, '....x.......x...', 54, 60, .8)
+    s.drums(4, 24, 62, kick='x.........x.....', rim='....x.......x...', shaker='x.x.x.x.x.x.x.x.')
+    return s
+
+
+def coupon_king():
+    """Everything must go. The shopkeeper dances better than he counts."""
+    s = Song('coupon_king', 112, 36, swing=.16, seed=46)
+    org, bas, gtr, sax, vib, tpt = s.part(0, 16, 78, 44, 40), s.part(1, 36, 112), s.part(2, 28, 78, 90, 35), s.part(3, 66, 82, 60, 45), s.part(4, 11, 72, 80, 60), s.part(5, 59, 74, 40, 45)
+    A = 'Bb7:4 Bb7:4 Eb7:4 Bb7:4 Gm7:4 C7:4 Cm7:2 F7:2 Bb7:4'
+    B = 'Eb:4 Eb:4 Dm7:4 G7:4 Cm7:4 F7:4 Bb7:4 F7:4'
+    a = ('F4:.5 Bb4 D5 F5 -:.5 Ab5 G5 F5 | D5:.5! - Bb4 D5 F5:1 -:1 | G5:.5 Bb5 G5 Eb5 -:.5 Db5 Eb5 G5 | F5:1.5! D5:.5 Bb4:2 | Bb4:.5 D5 G5 F5 D5:1 Bb4 | C5:.5 E5 G5 Bb5 A5 G5 E5 C5 | Eb5:.5 G5 Bb5 G5 A5 F5 C5 Eb5 | D5:.5! - D5! - Bb4:1 -:1 |')
+    b = ('G5:1.5! Bb5:.5 G5:1 Eb5 | Bb4:.5 Eb5 G5 Bb5 C6:1 Bb5 | A5:1.5! F5:.5 D5:1 A5 | B5:1 G5 F5 D5 | Eb5:.5 G5 Bb5 G5 C6:1 G5 | A5:.5 C6 Eb6 C6 A5:1 F5 | D6:1! Bb5 F5 D5 | C5:.5 Eb5 F5 A5 C6:1! -:1 |')
+    for b0, p in ((0, 'Bb7:4 Bb7:4 Eb7:4 F7:4'), (4, A), (12, B), (20, A), (28, B)):
+        s.bass(bas, b0, p, 'R:.75 R:.25 R8:.5 -:.5 5:.5 L:.5 R:.5 -:.5', 106, 2, .6)
+        s.comp(gtr, b0, p, '..xx..x...xx..x.', 72, 60, .35)
+        s.comp(org, b0, p, '......x.......x.', 74, 57, .5)
+    s.mel(org, 4, a, 88, gate=.85)
+    s.mel(sax, 12, b, 88)
+    s.mel(vib, 20, a, 92, double=(org, 0))
+    s.mel(sax, 28, b, 90, double=(tpt, 0))
+    s.drums(0, 36, 92, kick='X..x....X.x.....', snare='....X..g.g..X..g', hat='xoxoxoxoxoxoxoxo')
+    s.drums(12, 8, 80, cow='x...x...x...x...')
+    s.drums(20, 16, 80, conga1='...x.......x....', conga3='......xx......x.', tamb='....x.......x...')
+    for b0 in (3, 11, 19, 27, 35):
+        s.drums(b0, 1, 90, snare='........x.x.xxxx', tom2='x..x............')
+    for b0 in (4, 12, 20, 28):
+        s.drums(b0, 1, 86, crash='X...............')
+    return s
+
+
+def hero_in_socks():
+    """Not tall, not strong, not even awake. Still going."""
+    s = Song('hero_in_socks', 146, 40, seed=47)
+    sq, tpt, bas, sts, bel, hrn = s.part(0, 80, 78, 56, 40), s.part(1, 56, 84, 78, 50), s.part(2, 33, 104), s.part(3, 48, 70, 64, 55), s.part(4, 9, 58, 92, 55), s.part(5, 60, 78, 44, 60)
+    I = 'D:4 A:4 Bm:4 G:4'
+    A = 'D:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:2 A:2 D:4'
+    B = 'G:4 A:4 F#m:4 Bm:4 Em:4 G:4 A:4 A7:4'
+    a = ('A4:.5 D5 F#5:1! E5:.5 D5 F#5:1 | E5:1.5! C#5:.5 A4:1 E5 | D5:.5 F#5 B5:1 A5:.5 F#5 D5:1 | C#5:2! A4:1 C#5 | B4:.5 D5 G5:1! F#5:.5 D5 G5:1 | A5:1.5 F#5:.5 D5:1 F#5 | G5:.5 E5 B4 E5 A5 G5 E5 C#5 | D5:1! A4 D5 -:1 |')
+    b = ('B5:1.5! G5:.5 D5:1 G5 | C#6:1.5 A5:.5 E5:1 A5 | A5:1 C#6:.5 A5 F#5:1 C#5 | D5:.5 F#5 B5 F#5 D5:1 B4 | E5:1 G5 B5:1.5! A5:.5 | G5:1 D5 G5 B5 | A5:.5 C#6 E6 C#6 A5:1 E5 | G5:.5 E5 C#5 E5 A5:1! C#6 |')
+    for b0, p in ((0, I), (4, A), (12, B), (20, A), (28, B), (36, I)):
+        s.bass(bas, b0, p, 'R:.5 R:.5 5:.5 R:.5 R8:.5 R:.5 5:.5 L:.5', 98, 2, .75)
+        s.comp(sts, b0, p, 'x.xxx.xxx.xxx.xx', 60, 55, .5)
+    for b0 in (0, 36):
+        s.mel(hrn, b0, '[D4,F#4,A4]:1! [D4,F#4]:.5 [D4,F#4] [F#4,A4]:2 | [C#4,E4,A4]:1! [C#4,E4]:.5 [C#4,E4] [E4,A4]:2 | [D4,F#4,B4]:1! [D4,F#4]:.5 [D4,F#4] [F#4,B4]:2 | [D4,G4,B4]:3! -:1 |', 90)
+    s.mel(sq, 4, a, 90, gate=.85)
+    s.mel(tpt, 12, b, 90)
+    s.arp(bel, 12, B, (4, 3, 2, 3, 1, 2, 3, 2), .5, 60, 74, .7)
+    s.mel(sq, 20, a, 92, gate=.85, double=(tpt, 0))
+    s.arp(bel, 20, A, (4, 3, 2, 3, 1, 2, 3, 2), .5, 60, 74, .7)
+    s.mel(tpt, 28, b, 94, double=(sq, 0))
+    s.mel(hrn, 28, b, 78, up=-12)
+    s.drums(0, 40, 92, kick='X...x...X..xx...', snare='....X.......X...', hat='x.x.x.x.x.x.x.xx')
+    s.drums(12, 8, 80, ride='x...x...x...x...', tamb='....x.......x...')
+    s.drums(28, 8, 84, open='..x...x...x...x.')
+    for b0 in (3, 11, 19, 27, 35, 39):
+        s.drums(b0, 1, 94, snare='x..xx.xxx.xxxxxx', tom2='..x..x..........')
+    for b0 in (0, 4, 12, 20, 28, 36):
+        s.drums(b0, 1, 92, crash='X...............')
+    return s
+
+
 ALL = [elbow_room, table_tornado, goose_on_the_loose, midnight_arcade, boss_on_the_table, snow_day, lounge_lizard, surf_crab, ghost_elevator,
        disco_octopus, samba_de_moss, dust_and_donuts, korobeiniki, mountain_king, can_can, turkish_march, shchedryk, new_year, nightfall, neon_mile, black_lab, star_hunters,
-       lanterns, mine_cart, stadium, sky_aces, last_gate]
+       lanterns, mine_cart, stadium, sky_aces, last_gate,
+       pixel_duel, paper_carnival, cable_town, crown_of_static, firefly_square, coupon_king, hero_in_socks]
 
 if __name__ == '__main__':
     for f in ALL:
