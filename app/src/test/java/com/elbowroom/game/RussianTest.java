@@ -16,6 +16,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
@@ -67,26 +70,49 @@ public class RussianTest {
     }
 
     @Test
-    public void everyBigGameIsTranslated() {
+    public void everyBigGameIsTranslated0() {
+        bigGames(0);
+    }
+
+    @Test
+    public void everyBigGameIsTranslated1() {
+        bigGames(1);
+    }
+
+    @Test
+    public void everyBigGameIsTranslated2() {
+        bigGames(2);
+    }
+
+    private static void bigGames(int part) {
         Canvas wide = new Canvas(Bitmap.createBitmap(144, 72, Bitmap.Config.ARGB_8888));
         wide.scale(0.1f, 0.1f);
-        for (int id = Games.COUNT; id < Games.ALL; id++) for (int lv = 0; lv < Games.LEVEL[id - Games.COUNT].length; lv++) {
-            assertTrue(Tr.RU.containsKey(Games.LEVEL[id - Games.COUNT][lv]));
-            BigGame g = BigGamesTest.start(id, lv, 4, lv % 2 == 0 ? 0 : 4, true, 5 + lv);
-            for (int k = 0; k < 60 * 150 && !g.done; k++) {
-                if (k % 40 == 0) BigGamesTest.wild(g, k);
-                g.step(1 / 60f);
-                if (k % 50 == 0) {
-                    g.render(wide);
-                    g.overlay(wide, true);
+        for (int id = Games.COUNT + part; id < Games.ALL; id += 3) {
+            String[] levels = Games.LEVEL[id - Games.COUNT], stages = Games.STAGE[id - Games.COUNT];
+            for (int k = 0; k < Math.max(levels.length, stages.length); k++) {
+                BigGame g = BigGamesTest.start(id, k % levels.length, k % stages.length, 4, k % 2 == 0 ? 0 : 4, true, 5 + k);
+                for (int q = 0; q < 60 * 150 && !g.done; q++) {
+                    if (q % 40 == 0) BigGamesTest.wild(g, q);
+                    g.step(1 / 60f);
+                    if (q % 50 == 0) {
+                        g.render(wide);
+                        g.overlay(wide, true);
+                    }
                 }
+                g.summary();
+                g.scoreText(0);
             }
-            g.summary();
-            g.scoreText(0);
         }
         nothingMissing("a big game");
-        for (String[] t : new String[][]{com.elbowroom.game.Guns.NAME, Look.ANIMAL_NAME, Look.HAT_NAME, Look.EXTRA_NAME, Look.EYES_NAME, Look.FUR_NAME, Look.WEAR_NAME})
-            for (String word : t) assertTrue(word, Tr.RU.containsKey(word));
+    }
+
+    @Test
+    public void everyChoiceIsTranslated() {
+        List<String[]> all = new ArrayList<>(Arrays.asList(Guns.NAME, Look.ANIMAL_NAME, Look.HAT_NAME, Look.EXTRA_NAME, Look.EYES_NAME, Look.FUR_NAME, Look.WEAR_NAME, Progress.STAT, Progress.TASK, Games.LEVEL_IS, Games.STAGE_IS));
+        all.addAll(Arrays.asList(Games.LEVEL));
+        all.addAll(Arrays.asList(Games.STAGE));
+        for (Object[] t : Progress.TROPHY) all.add(new String[]{(String) t[0], (String) t[1]});
+        for (String[] t : all) for (String word : t) assertTrue(word, Tr.RU.containsKey(word));
     }
 
     @Test
@@ -95,12 +121,13 @@ public class RussianTest {
         phone.numbers.put("language", 2);
         Shell s = new Shell(phone, 5);
         Sfx.choice = Sfx.AUTO;
-        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA}) {
+        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES}) {
             s.go(screen);
             for (int k = 0; k < 90; k++) {
                 s.frame(1 / 60f);
                 s.screens.part = k % 7;
                 s.screens.arena.door = k / 5 % (Games.ALL - Games.COUNT);
+                s.screens.trophies.tab = k / 5 % 3;
                 if (k % 5 == 0) s.draw(c);
             }
         }

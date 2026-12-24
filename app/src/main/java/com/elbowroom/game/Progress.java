@@ -68,8 +68,14 @@ public final class Progress {
         bought = big("bought");
         seen = big("seen");
         seenBig = h.get("seenBig", 0);
+        wake();
+    }
+
+    /** Looks at the calendar: the app may stay open past midnight. */
+    void wake() {
         Calendar c = Calendar.getInstance();
-        today(c.get(Calendar.YEAR) * 366 + c.get(Calendar.DAY_OF_YEAR));
+        int d = c.get(Calendar.YEAR) * 366 + c.get(Calendar.DAY_OF_YEAR);
+        if (d != day) today(d);
     }
 
     private long big(String key) {

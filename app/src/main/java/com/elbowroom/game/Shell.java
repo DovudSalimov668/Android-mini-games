@@ -260,6 +260,7 @@ public final class Shell {
             wipeX = ui.clickX == 0 ? W / 2 : ui.clickX;
             wipeY = ui.clickX == 0 ? H / 2 : ui.clickY;
         }
+        if (s == MENU) progress.wake();
         screens.entered(s);
         music();
     }

@@ -64,7 +64,7 @@ public class TowerSiege extends BigGame {
 
     protected void init() {
         theme = -1;
-        hard = new float[]{0.72f, 1, 1.4f}[stage] * (0.7f + 0.3f * n);
+        hard = new float[]{0.6f, 1, 1.75f}[stage] * (0.7f + 0.3f * n);
         float k0 = W / 1440;
         way = new float[ROAD[level].length][];
         for (int k = 0; k < way.length; k++) {
@@ -118,7 +118,7 @@ public class TowerSiege extends BigGame {
             leg[k] = 1;
             ex[k] = way[road[k]][0];
             ey[k] = kind == WINGS ? rr(140, H - 140) : way[road[k]][1] + rr(-14, 14);
-            emax[k] = ehp[k] = G_HP[kind] * (0.6f + 0.4f * hard) * 1.15f * (float) Math.pow(1.19, wave - 1);
+            emax[k] = ehp[k] = G_HP[kind] * (0.6f + 0.4f * hard) * 1.15f * (float) Math.pow(1.165 + stage * 0.028, wave - 1);
             cold[k] = stun[k] = hit[k] = along[k] = 0;
             act[k] = rr(1, 3);
             return;

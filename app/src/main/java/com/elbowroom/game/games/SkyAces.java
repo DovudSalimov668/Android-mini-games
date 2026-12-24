@@ -644,9 +644,14 @@ public class SkyAces extends BigGame {
         aim(c, i, q, w, hh, f);
     }
 
+    /** Four small windows do not need the whole horizon. */
+    private float far() {
+        return views > 2 ? 1750 : 2450;
+    }
+
     private int see(int m, int id, float x0, float y0, int q, float ca, float sa) {
         float ddx = wrap(x0 - camX[q]), ddy = wrap(y0 - camY[q]), d = ddx * ca + ddy * sa;
-        if (d < 60 || d > 2450 || m >= 258 || Math.abs(ddy * ca - ddx * sa) > d * 1.25f + 200) return m;
+        if (d < 60 || d > far() || m >= 258 || id >= 600 && d > far() * 0.45f || Math.abs(ddy * ca - ddx * sa) > d * 1.25f + 200) return m;
         depth[m] = d;
         what[m] = id;
         return m + 1;
@@ -671,7 +676,7 @@ public class SkyAces extends BigGame {
     }
 
     private void thing(Canvas c, int id, float d, int q, float w, float hz, float f, float ca, float sa, int me) {
-        float s = f / d, fade = clamp((2450 - d) / 500, 0, 1);
+        float s = f / d, fade = clamp((far() - d) / 500, 0, 1);
         if (id < 100) {
             float px = side(dx0[id], dy0[id], q, ca, sa, w, s), base = hz + camZ[q] * s, top = base - dh[id] * s, ww = (dh[id] > 200 ? 100 : dh[id] * 0.8f) * s;
             if (px < -ww || px > w + ww) return;
@@ -695,7 +700,7 @@ public class SkyAces extends BigGame {
             if (r > 3) line(c, px, py + r, px, py + r * 2.1f, Math.max(1, 2.5f * s), 0xFF6A5A50);
             circ(c, px, py, r + Math.max(1, 2.5f * s), INK);
             circ(c, px, py, r, col);
-            circ(c, px - r * 0.3f, py - r * 0.35f, r * 0.25f, 0xAAFFFFFF);
+            if (r > 5) circ(c, px - r * 0.3f, py - r * 0.35f, r * 0.25f, 0xAAFFFFFF);
             if (r > 7) {
                 if (ak[k] == 1) {
                     line(c, px - r * 0.45f, py, px + r * 0.45f, py, r * 0.28f, WHITE);
@@ -729,7 +734,7 @@ public class SkyAces extends BigGame {
             float ox0 = bx[k] - bvx[k] * 0.028f, oy0 = by0[k] - bvy[k] * 0.028f, oz0 = bz[k] - bvz[k] * 0.028f, ddx = wrap(ox0 - camX[q]), ddy = wrap(oy0 - camY[q]), d2 = ddx * ca + ddy * sa;
             if (d2 < 50) return;
             float s2 = f / d2, qx = side(ox0, oy0, q, ca, sa, w, s2), qy = hz - (oz0 - camZ[q]) * s2;
-            line(c, px, py, qx, qy, Math.max(2, 5 * s), 0xAAFFB02E);
+            if (views < 3 || d < 600) line(c, px, py, qx, qy, Math.max(2, 5 * s), 0xAAFFB02E);
             line(c, px, py, qx, qy, Math.max(1, 2.4f * s), 0xFFFFF6C0);
             return;
         }

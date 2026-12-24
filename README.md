@@ -1,6 +1,6 @@
 # Elbow Room
 
-**64 party games and 6 big ones. One phone. Up to four players. In English and Russian.**
+**64 party games and 11 big ones. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -8,16 +8,20 @@ A party game for Android in which two, three or four people play on the same pho
 Put it on the table, take a corner each, and go. Missing friends are replaced by robots, so it also
 works alone.
 
-- **6 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter and a space shooter.
+- **11 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter, a space shooter,
+  a dungeon adventure, a digging game, football, 3D dogfights and a tower defence. Each has several maps and modes: 144 combinations in all.
 - **64 party games**, most of them under a minute long.
 - **1 to 4 people on one phone**, plus robots with three levels of brains.
 - **English and Russian.** The app follows the phone's language, or you choose in the settings.
-- **16 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon) and a wardrobe
-  with 14 colours, 8 kinds of fur, 12 outfits, 28 hats, 14 extras and 7 kinds of eyes. Give everybody a name.
-- **22 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
+- **24 animals** (fox, cat, capybara, raccoon, panda, red panda, wolf, shiba, tiger, bunny, bear, frog, axolotl, penguin, owl, dragon, lion, koala,
+  hedgehog, crocodile, shark, unicorn, elephant, alien) and a wardrobe with 14 colours, 8 kinds of fur, 16 outfits, 40 hats, 18 extras and 7 kinds of eyes.
+  Give everybody a name.
+- **Coins, levels, 35 trophies and three new tasks every day.** Coins are only earned by playing and buy animals, hats and clothes. There is no real money in it.
+- **Game controllers** over Bluetooth or USB, for up to four players.
+- **27 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 14 MB, no libraries, no ads, no internet permission.
+- **Offline**: 17 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
@@ -29,11 +33,15 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 3 installs over the older ones and keeps your crowns, colours and hats.
+Version 4 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
-- **Big games**: choose a game, a track or difficulty, people and robots, and start. Every level keeps its own record.
+- **Big games**: choose a game, a map or difficulty, a mode, people and robots, and start. Every combination keeps its own record.
+- **Coins and trophies**: tap the badge in the corner of the menu for the tasks of the day, trophies and numbers. Tap something with a price
+  in the wardrobe to try it on; buying is a second tap.
+- **Controllers**: connect them in the phone's Bluetooth settings. The first one belongs to player 1, the next to player 2; SELECT hands it on.
+  In menus and in games made for fingers the stick moves a pointer and A taps.
 - **Party**: 5, 10, 15 or all 64 games in random order. Win points every round; the last round counts double.
 - **Twists**: some party rounds come with an earthquake, a turbo, a time warp, a curtain, an upside-down world,
   a goose parade, double points, or a very annoying fly.
@@ -53,16 +61,23 @@ picture is turned towards their seat. Robots fill the empty places.
 
 | Game | По-русски | What it is |
 | --- | --- | --- |
-| **Nightfall** | Наступает ночь | Co-op survival. Torches throw real light and shadows, monsters come in waves, everybody picks one of 15 upgrades after each wave, and every fifth wave brings a boss. |
-| **Neon Grand Prix** | Неоновые гонки | 3D kart racing with 8 drivers, 4 tracks and a cup. Drift to charge a boost; rockets, oil, shields and nitro. Split screen. |
-| **Black Lab** | Чёрная лаборатория | First-person arena shooter: 3 maps, 8 weapons, exploding barrels. First to 15. Split screen. |
-| **Zero Zone** | Нулевая зона | Battle royale: 16 animals on one island, houses to loot, bushes to hide in, a shrinking ring. Split screen. |
-| **Claw Clash** | Битва когтей | Platform fighter on 4 stages. The more damage, the further you fly. Special moves depend on your animal. |
-| **Starfall** | Звездопад | Co-op space shooter: 5 sectors, 5 bosses, and then again, faster. |
+| **Nightfall** | Наступает ночь | Co-op survival on 3 maps. Torches throw real light and shadows, monsters come in waves, everybody picks one of 21 upgrades after each wave, and every fifth wave brings one of 3 bosses. |
+| **Neon Grand Prix** | Неоновые гонки | 3D kart racing with 8 drivers, 8 tracks, 2 cups and 3 speeds. Drift to charge a boost; rockets, oil, shields, nitro, and a goose that flies to whoever leads. Split screen. |
+| **Black Lab** | Чёрная лаборатория | First-person arena shooter: 5 maps, 8 weapons, exploding barrels. All against all, two teams, or a race through all weapons. Split screen. |
+| **Zero Zone** | Нулевая зона | Battle royale: 16 animals on one island, houses to loot, bushes to hide in, a shrinking ring. Alone or in squads of four. Split screen. |
+| **Claw Clash** | Битва когтей | Platform fighter on 6 stages in 4 modes. The more damage, the further you fly. Special moves depend on your animal. |
+| **Starfall** | Звездопад | Co-op space shooter: 5 sectors, 5 bosses, and then again, faster. Or only bosses, or survival. |
+| **Depths** | Глубины | Co-op dungeon adventure. 8 kinds of heroes depending on your animal, 18 relics, 3 guardians, doors to choose from, a shop. |
+| **Deep Dig** | Копай глубже | Dig for gems on 3 planets, sell them, buy a better drill, and race to 1500 coins or to the core. Split screen. |
+| **Goal Storm** | Футбольный шторм | Three against three with keepers: passes, sliding tackles and storm shots. Stadium, beach, ice rink or street. |
+| **Sky Aces** | Небесные асы | 3D dogfights over islands, a canyon and a city. Alone, in teams, or hunting balloons. Split screen. |
+| **Tower Siege** | Осада башен | Co-op tower defence against geese: 5 kinds of towers, 3 maps, and heroes who fight beside them. |
 
 ![Choosing a big game](docs/arena.jpg)
 
 ![Wardrobe](docs/wardrobe.jpg)
+
+![Trophies](docs/trophies.jpg)
 
 ![Settings and jukebox](docs/settings.jpg)
 
@@ -175,11 +190,14 @@ The signed APK appears in `dist/`.
 
 | File | What is in it |
 | --- | --- |
-| `app/src/main/java/com/elbowroom/game/games/` | The 70 games, one class each |
+| `app/src/main/java/com/elbowroom/game/games/` | The 75 games, one class each |
 | `MiniGame.java`, `PadGame.java` | What all games share: seats, input, robots, hearts, heats, power-ups, scores |
 | `BigGame.java`, `Guns.java` | Stick, buttons and split screen of the full-size games; their weapons |
 | `Shell.java`, `Screens.java`, `Ui.java` | Party rules and twists; the screens; buttons, sliders and icons |
 | `Look.java`, `Scene.java`, `Art.java`, `Fx.java` | Characters and clothes; painted surroundings; drawing; particles |
+| `Lights.java`, `Terrain.java` | Darkness and lamps; the ground of the 3D games |
+| `Arena.java`, `Trophies.java`, `Progress.java` | Choosing a big game; tasks, trophies and numbers; coins, levels and the shop |
+| `Pads.java` | Game controllers |
 | `Sfx.java` | Sound effects and the music player |
 | `Tr.java`, `Ru.java` | Languages and the Russian texts |
 | `Games.java` | The catalogue: names, rules, controls, tunes |

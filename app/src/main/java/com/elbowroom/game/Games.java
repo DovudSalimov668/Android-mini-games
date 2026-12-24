@@ -150,7 +150,7 @@ public final class Games {
             "Take turns. Tap the upper or the lower pane. One holds, one breaks. Remember the way!",
             "Drag to run, lift to drop a bomb. Then hide! Blow up crates to find presents.",
             "Together against the dark. Survive the waves, find weapons, choose upgrades, beat the bosses.",
-            "Eight karts, four tracks, rockets and turbo. Hold DRIFT in the bends to charge a boost.",
+            "Eight karts, eight tracks, rockets and turbo. Hold DRIFT in the bends to charge a boost.",
             "First-person duel in an abandoned laboratory. Grab the big guns before the others do.",
             "Sixteen land, one leaves. Loot houses, stay inside the ring, be the last one standing.",
             "Every animal fights in its own way. Knock the others off the stage. Three lives each.",
@@ -181,7 +181,7 @@ public final class Games {
 
     /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */
     public static final String[] LEVEL_IS = {"DIFFICULTY", "TRACK", "PLACE", "DIFFICULTY", "PLACE", "DIFFICULTY", "DIFFICULTY", "GOAL", "PLACE", "PLACE", "PLACE"},
-            STAGE_IS = {"PLACE", "SPEED", "MODE", "MODE", "MODE", "MODE", "START", "PLANET", "MODE", "MODE", "DIFFICULTY"};
+            STAGE_IS = {"PLACE", "SPEED", "MODE", "MODE", "MODE", "MODE", "WAY IN", "PLANET", "MODE", "MODE", "DIFFICULTY"};
     public static final String[][] LEVEL = {
             {"EASY", "NORMAL", "HARD", "INSANE"},
             {"NEON CITY", "ICE PASS", "LAVA COAST", "SKY RING", "NEON CUP", "JUNGLE RIVER", "DESERT STORM", "CANDY LAND", "MOON BASE", "STAR CUP"},

@@ -9,6 +9,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -212,6 +213,47 @@ public class AppFlowTest {
         frames(2);
     }
 
+    private void stick(float x, float y, float turn, float trigger) {
+        MotionEvent.PointerProperties[] who = {new MotionEvent.PointerProperties()};
+        MotionEvent.PointerCoords[] at = {new MotionEvent.PointerCoords()};
+        at[0].setAxisValue(MotionEvent.AXIS_X, x);
+        at[0].setAxisValue(MotionEvent.AXIS_Y, y);
+        at[0].setAxisValue(MotionEvent.AXIS_Z, turn);
+        at[0].setAxisValue(MotionEvent.AXIS_RTRIGGER, trigger);
+        app.get().dispatchGenericMotionEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, 1, who, at, 0, 0, 1, 1, 9, 0, InputDevice.SOURCE_JOYSTICK, 0));
+    }
+
+    private void key(int code, boolean down) {
+        app.get().dispatchKeyEvent(new KeyEvent(0, 0, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, code, 0, 0, 9, 0, 0, InputDevice.SOURCE_GAMEPAD));
+    }
+
+    /** A controller as Android reports it: stick and trigger as axes, buttons and cross as keys. */
+    @Test
+    public void aControllerSteersTheRealApp() {
+        launch(1, 3);
+        shell.startBig(Games.COUNT + 2);
+        frames(260);
+        BigGame g = (BigGame) shell.game;
+        stick(0.1f, -1, 0, 1);
+        frames(2);
+        assertTrue(g.sy[0] < -0.8f);
+        assertTrue("trigger", g.a[0]);
+        stick(0, 0, 0, 0);
+        frames(2);
+        assertEquals(0, g.sy[0], 0);
+        assertFalse(g.a[0]);
+        key(KeyEvent.KEYCODE_DPAD_LEFT, true);
+        key(KeyEvent.KEYCODE_BUTTON_B, true);
+        frames(2);
+        assertEquals(-1, g.sx[0], 0);
+        assertTrue(g.b[0]);
+        assertFalse("B is not Back", app.get().isFinishing());
+        shell.pads.gone(9);
+        assertTrue("switched off: pause", shell.paused);
+        assertFalse(g.b[0]);
+        app.pause().stop().destroy();
+    }
+
     /** Menu, settings, Russian, music, wardrobe and back again, all with real taps. */
     @Test
     public void menusWorkByTouch() {
@@ -234,7 +276,7 @@ public class AppFlowTest {
         assertEquals(Shell.WARDROBE, shell.screen);
         frames(40);
         assertEquals(Look.FOX, Look.of[0].animal);
-        tap(758, 250);
+        tap(760, 182);
         assertEquals("another animal", Look.CAT, Look.of[0].animal);
         assertEquals(Look.of[0].pack(), RuntimeEnvironment.getApplication().getSharedPreferences("elbowroom", Context.MODE_PRIVATE).getInt("style0", -1));
         app.get().onBackPressed();
@@ -254,7 +296,7 @@ public class AppFlowTest {
         frames(40);
         for (int id = Games.COUNT; id < Games.ALL; id++) assertNotNull("posters are in the app", app.get().preview(id));
         // the third poster on the shelf, then START
-        tap(604, 557);
+        tap(533, 557);
         frames(10);
         tap(720, 668);
         assertEquals(Shell.PLAY, shell.screen);

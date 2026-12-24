@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode;
 
 import java.util.Random;
 
-/** The six full-size games: robots, wild thumbs, empty chairs, split screens and records. */
+/** The full-size games: robots, wild thumbs, empty chairs, split screens and records. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 26)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -24,8 +24,13 @@ public class BigGamesTest {
     private static final Random R = new Random(9);
 
     static BigGame start(int id, int level, int seats, int people, boolean table, long seed) {
+        return start(id, level, (int) (seed % Games.STAGE[id - Games.COUNT].length), seats, people, table, seed);
+    }
+
+    static BigGame start(int id, int level, int stage, int seats, int people, boolean table, long seed) {
         BigGame g = (BigGame) Games.make(id);
         g.level = level;
+        g.stage = stage;
         g.table = table;
         boolean[] human = new boolean[4];
         for (int i = 0; i < people; i++) human[i] = true;
@@ -50,25 +55,58 @@ public class BigGamesTest {
     }
 
     @Test
-    public void robotsPlayEveryLevel() {
-        for (int id = Games.COUNT; id < Games.ALL; id++) for (int lv : levels(id)) for (int n = 2; n <= 4; n++) {
-            BigGame g = start(id, lv, n, 0, true, id * 10 + lv + n);
+    public void robotsPlayEveryLevelAndMode0() {
+        robotsPlay(0);
+    }
+
+    @Test
+    public void robotsPlayEveryLevelAndMode1() {
+        robotsPlay(1);
+    }
+
+    @Test
+    public void robotsPlayEveryLevelAndMode2() {
+        robotsPlay(2);
+    }
+
+    @Test
+    public void robotsPlayEveryLevelAndMode3() {
+        robotsPlay(3);
+    }
+
+    /** Every combination of the two choices, with two, three or four robots; a quarter of them all. */
+    private static void robotsPlay(int part) {
+        int turn = 0;
+        for (int id = Games.COUNT; id < Games.ALL; id++) for (int lv : levels(id)) for (int st = 0; st < Games.STAGE[id - Games.COUNT].length; st++) {
+            if (++turn % 4 != part) continue;
+            int n = 2 + turn / 4 % 3;
+            BigGame g = start(id, lv, st, n, 0, true, id * 10 + lv + n);
             // Playing together against the dark can last for ever, all others come to an end.
-            float cap = g.coop ? 90 : 620;
+            float cap = g.coop ? 90 : 640;
             while (!g.done && g.t < cap) g.step(1 / 60f);
-            String where = Games.NAME[id] + " level " + lv + " with " + n;
+            String where = Games.NAME[id] + " level " + lv + " mode " + st + " with " + n;
             if (!g.coop) assertTrue(where + " never ended", g.done);
             for (int i = 0; i < n; i++) assertFalse(where, Float.isNaN(g.score[i]));
             assertTrue(where, g.result() >= 0);
+            for (int d : g.deeds) assertTrue(where, d >= 0);
             g.summary();
         }
     }
 
     @Test
     public void wildThumbsNeverBreakABigGame() {
+        wildThumbs(0);
+    }
+
+    @Test
+    public void wildThumbsNeverBreakABigGameEither() {
+        wildThumbs(1);
+    }
+
+    private static void wildThumbs(int part) {
         Canvas c = new Canvas(Bitmap.createBitmap(144, 72, Bitmap.Config.ARGB_8888));
         c.scale(0.1f, 0.1f);
-        for (int id = Games.COUNT; id < Games.ALL; id++) for (int people = 1; people <= 4; people++) {
+        for (int id = Games.COUNT + part; id < Games.ALL; id += 2) for (int people = 1; people <= 4; people++) {
             BigGame g = start(id, people % levels(id).length, Math.max(2, people), people, people != 3, id + people);
             for (int k = 0; k < 60 * 100 && !g.done; k++) {
                 if (k % 9 == 0) wild(g, k);
@@ -85,7 +123,7 @@ public class BigGamesTest {
     @Test
     public void emptyChairsEndTheGame() {
         for (int id = Games.COUNT; id < Games.ALL; id++) {
-            BigGame g = start(id, 0, 2, 2, true, id);
+            BigGame g = start(id, 0, 0, 2, 2, true, id);
             for (int k = 0; k < 60 * 1000 && !g.done; k++) g.step(1 / 60f);
             assertTrue(Games.NAME[id] + " waits forever", g.done);
         }

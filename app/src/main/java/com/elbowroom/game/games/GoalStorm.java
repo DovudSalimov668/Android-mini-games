@@ -214,6 +214,8 @@ public class GoalStorm extends BigGame {
         float bd = 1e9f;
         for (int j = team; j < F; j += 2) if (down[j] <= 0) {
             float d = dist(x[j], y[j], bx + bvx * 0.25f, by + bvy * 0.25f);
+            // Nobody waits for a person who has put the phone down.
+            if (j != i && human0(j) && sx[j] == 0 && sy[j] == 0) d += 260;
             if (d < bd) {
                 bd = d;
                 near = j;

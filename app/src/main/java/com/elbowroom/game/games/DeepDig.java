@@ -456,7 +456,7 @@ public class DeepDig extends BigGame {
             int gift = 40 + ty * 4;
             if (chance(0.5f)) {
                 worth[i] += gift;
-                say(i, "TREASURE! +#".replace("#", String.valueOf(gift)), GOLD);
+                say(i, Tr.f("TREASURE! +#", gift), GOLD);
             } else {
                 have[i][BOMBS] = Math.min(9, have[i][BOMBS] + 3);
                 cell[i] = 1;
@@ -885,13 +885,15 @@ public class DeepDig extends BigGame {
 
     @Override
     public int poster() {
-        return 40;
+        return 12;
     }
 
     @Override
     public boolean posing() {
         int m = 0, cx0 = (int) (x[0] / S), cy0 = (int) (y[0] / S);
         for (int j = -4; j <= 5; j++) for (int i = -8; i <= 8; i++) if (at(cx0 + i, cy0 + j) > COAL && at(cx0 + i, cy0 + j) <= DIAMOND) m++;
-        return m > 14 && cy0 > 14 && !shop[0] && dig[0] > 0;
+        boolean clear = true;
+        for (int k = 0; k < n; k++) clear &= beam[k] <= 0 && (k == 0 || dist(x[0], y[0], x[k], y[k]) > 70);
+        return m > 14 && cy0 > 7 && cy0 < 60 && !shop[0] && dig[0] > 0 && clear;
     }
 }

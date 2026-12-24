@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.hardware.input.InputManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -48,6 +49,7 @@ public final class MainActivity extends Activity implements Shell.Host {
                 : pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT) ? 2 : 1;
         view = new GameView(this, shell);
         setContentView(view);
+        ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(devices, null);
         Sfx.start(this);
     }
 
@@ -166,8 +168,24 @@ public final class MainActivity extends Activity implements Shell.Host {
         super.onPause();
     }
 
+    /** Notices when a controller is switched off. */
+    private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
+        @Override
+        public void onInputDeviceAdded(int id) {}
+
+        @Override
+        public void onInputDeviceRemoved(int id) {
+            cross.remove(id);
+            view.shell.pads.gone(id);
+        }
+
+        @Override
+        public void onInputDeviceChanged(int id) {}
+    };
+
     @Override
     protected void onDestroy() {
+        ((InputManager) getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(devices);
         if (isFinishing()) Sfx.stop();
         super.onDestroy();
     }

@@ -687,7 +687,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 3.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 4.0", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;
@@ -708,11 +708,11 @@ final class Screens {
             }
             if (ui.round(c, Ui.PLUS, jm + half + 6 - 26, y, 22, Ui.MINT)) s.host.pickSongs();
         }
-        int n = Sfx.TRACK.length, rows = (n + 1) / 2;
-        float step = (H - 28 - 190 - 12) / rows;
+        int n = Sfx.TRACK.length, rows = (n + 2) / 3;
+        float step = (H - 28 - 190 - 12) / rows, tw = (half * 2 + 12 - 20) / 3;
         for (int k = 0; k < n; k++) {
-            float x = jm + (k < rows ? -1 : 1) * (half / 2 + 6), yy = 192 + step * (k % rows + 0.5f) - 4;
-            if (tune(c, Sfx.TRACK_NAME[k], Ui.NOTE, now == k, x, yy, half, k < 12 ? 0xFF7A62D8 : 0xFF3F9FD0)) pick(k);
+            float x = jm + (k / rows - 1) * (tw + 10), yy = 192 + step * (k % rows + 0.5f) - 4;
+            if (tune(c, Sfx.TRACK_NAME[k], Ui.NOTE, now == k, x, yy, tw, k < 12 || k > 17 ? 0xFF7A62D8 : 0xFF3F9FD0)) pick(k);
         }
     }
 

@@ -113,7 +113,7 @@ final class Trophies {
         text(c, String.valueOf(p.level()), bl - 26, 48, 29, WHITE);
         String xp = p.xp - Progress.need(p.level() - 1) + " / " + (Progress.need(p.level()) - Progress.need(p.level() - 1));
         text(c, xp, (bl + br) / 2, 48, 19, WHITE);
-        text(c, "LEVEL", 212, 48, 24, 0xFFE6D9FF);
+        text(c, "LEVEL", 186, 48, fit("LEVEL", 24, 150), 0xFFE6D9FF);
         purse(c, W - 30, 48, true);
         int was = tab;
         tab = ui.tabs(c, new String[]{"DAILY TASKS", Tr.f("TROPHIES # / #", p.trophyCount(), Progress.TROPHY.length), "NUMBERS"}, tab, 110, 122, W - 150, 50);

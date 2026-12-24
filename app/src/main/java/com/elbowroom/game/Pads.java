@@ -39,8 +39,11 @@ public final class Pads {
     /** A controller was switched off. */
     public void gone(int dev) {
         for (int k = 0; k < MAX; k++) if (device[k] == dev) {
+            boolean busy = was[k];
             letGo(k);
             device[k] = -1;
+            // Its player needs a moment to find new batteries, or the glass.
+            if (busy && s.screen == Shell.PLAY && !s.paused) s.setPaused(true);
         }
     }
 
