@@ -100,7 +100,7 @@ public class RussianTest {
             for (int k = 0; k < 90; k++) {
                 s.frame(1 / 60f);
                 s.screens.part = k % 7;
-                s.screens.door = k / 5 % 6;
+                s.screens.arena.door = k / 5 % (Games.ALL - Games.COUNT);
                 if (k % 5 == 0) s.draw(c);
             }
         }

@@ -7,7 +7,7 @@ public final class Games {
     private Games() {}
 
     /** Party games come first, the full-size games after them. */
-    public static final int COUNT = 64, ALL = 70;
+    public static final int COUNT = 64, ALL = 75;
 
     public static final String[] NAME = {
             "Bumper Blobs",
@@ -80,6 +80,7 @@ public final class Games {
             "Zero Zone",
             "Claw Clash",
             "Starfall",
+            "Depths", "Deep Dig", "Goal Storm", "Sky Aces", "Tower Siege",
     };
 
     /** One sentence that is enough to start playing. */
@@ -154,12 +155,17 @@ public final class Games {
             "Sixteen land, one leaves. Loot houses, stay inside the ring, be the last one standing.",
             "Every animal fights in its own way. Knock the others off the stage. Three lives each.",
             "Fly together through five sectors. Power up your ship and take down the giants.",
+            "Go down together, room after room. Every animal is a different hero. Collect relics, beat the guardians.",
+            "Dig for gems, sell them, buy a better drill, and go deeper than the others dare.",
+            "Three against three. HIT passes and shoots, hold it for a storm shot. SLIDE takes the ball away.",
+            "Dogfight in the clouds. Pull tight turns, get behind them, and fire.",
+            "Hold the gate together. Build towers, upgrade them, and fight beside them.",
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
     public static final int[] KIND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
             0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1,
-            4, 4, 4, 4, 4, 4};
+            4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -170,15 +176,36 @@ public final class Games {
             Sfx.LOUNGE, Sfx.TURKISH, Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.KOROBEINIKI, Sfx.TURKISH, Sfx.MOUNTAIN, Sfx.SURF, Sfx.KOROBEINIKI,
             Sfx.CANCAN, Sfx.MOUNTAIN, Sfx.LOUNGE, Sfx.TORNADO, Sfx.BOSS, Sfx.SURF, Sfx.WESTERN, Sfx.GHOST, Sfx.ARCADE, Sfx.TURKISH, Sfx.WESTERN, Sfx.BOSS, Sfx.GHOST, Sfx.SAMBA,
             Sfx.NIGHT, Sfx.NEON, Sfx.LAB, Sfx.BOSS, Sfx.TORNADO, Sfx.STARS,
+            Sfx.CRYPT, Sfx.MINE_CART, Sfx.STADIUM, Sfx.SKY, Sfx.SIEGE,
     };
 
-    /** Choices offered before a full-size game: tracks, stages or how hard it is. */
+    /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */
+    public static final String[] LEVEL_IS = {"DIFFICULTY", "TRACK", "PLACE", "DIFFICULTY", "PLACE", "DIFFICULTY", "DIFFICULTY", "GOAL", "PLACE", "PLACE", "PLACE"},
+            STAGE_IS = {"PLACE", "SPEED", "MODE", "MODE", "MODE", "MODE", "START", "PLANET", "MODE", "MODE", "DIFFICULTY"};
     public static final String[][] LEVEL = {
             {"EASY", "NORMAL", "HARD", "INSANE"},
-            {"NEON CITY", "ICE PASS", "LAVA COAST", "SKY RING", "WHOLE CUP"},
-            {"LAB", "REACTOR", "SEWERS"},
+            {"NEON CITY", "ICE PASS", "LAVA COAST", "SKY RING", "NEON CUP", "JUNGLE RIVER", "DESERT STORM", "CANDY LAND", "MOON BASE", "STAR CUP"},
+            {"LAB", "REACTOR", "SEWERS", "FROZEN VAULT", "TEMPLE OF GOLD"},
             {"EASY", "NORMAL", "HARD"},
-            {"ROOFTOP", "TEMPLE", "SPACE DOCK", "VOLCANO"},
+            {"ROOFTOP", "TEMPLE", "SPACE DOCK", "VOLCANO", "PIRATE SHIP", "ICEBERG"},
+            {"EASY", "NORMAL", "HARD"},
+            {"EASY", "NORMAL", "HARD"},
+            {"1500 COINS", "TO THE CORE", "5 MINUTES"},
+            {"STADIUM", "BEACH", "ICE RINK", "STREET"},
+            {"ISLANDS", "RED CANYON", "SUNSET CITY"},
+            {"MEADOW PASS", "DESERT FORT", "FROZEN BRIDGE"},
+    };
+    public static final String[][] STAGE = {
+            {"FOREST ROAD", "OLD GRAVEYARD", "SNOW VILLAGE"},
+            {"CRUISE", "FAST", "TURBO"},
+            {"ALL AGAINST ALL", "TWO TEAMS", "GUN GAME"},
+            {"ALL AGAINST ALL", "SQUADS"},
+            {"3 LIVES", "2 MINUTES", "TWO TEAMS", "SUDDEN DEATH"},
+            {"CAMPAIGN", "BOSS RUSH", "SURVIVAL"},
+            {"CRYPT", "MUSHROOM CAVES", "FORGE"},
+            {"EARTH", "MOON", "FIRE PLANET"},
+            {"3 MINUTES", "FIRST TO 5", "GOLDEN GOAL"},
+            {"ALL AGAINST ALL", "TWO TEAMS", "BALLOON HUNT"},
             {"EASY", "NORMAL", "HARD"},
     };
 
@@ -254,6 +281,11 @@ public final class Games {
             case 67: return new ZeroZone();
             case 68: return new ClawClash();
             case 69: return new Starfall();
+            case 70: return new Depths();
+            case 71: return new DeepDig();
+            case 72: return new GoalStorm();
+            case 73: return new SkyAces();
+            case 74: return new TowerSiege();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

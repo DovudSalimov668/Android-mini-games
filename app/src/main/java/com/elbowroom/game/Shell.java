@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -61,9 +61,10 @@ public final class Shell {
     private static final String[] NAMES = Art.NAME.clone();
 
     /** Choice and record of every full-size game. */
-    final int[] level = new int[Games.ALL - Games.COUNT];
-    /** Best results, one for every track, stage and difficulty. */
-    final int[][] record = new int[Games.ALL - Games.COUNT][5];
+    final int[] level = new int[Games.ALL - Games.COUNT], stage = new int[Games.ALL - Games.COUNT];
+    /** Best results, one for every pair of choices. */
+    final int[][][] record = new int[Games.ALL - Games.COUNT][10][4];
+    public final Progress progress;
     boolean newRecord;
 
     // party
@@ -128,10 +129,13 @@ public final class Shell {
         }
         for (int i = 0; i < Games.COUNT; i++) crown[i] = h.get("crown" + i, 0);
         for (int i = 0; i < level.length; i++) {
-            level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, i == 0 || i == 3 || i == 5 ? 1 : 0));
-            for (int k = 0; k < 5; k++) record[i][k] = h.get("record" + i + "_" + k, 0);
+            boolean hard = Games.LEVEL_IS[i].equals("DIFFICULTY"), later = Games.STAGE_IS[i].equals("DIFFICULTY");
+            level[i] = Math.min(Games.LEVEL[i].length - 1, h.get("level" + i, hard ? 1 : 0));
+            stage[i] = Math.min(Games.STAGE[i].length - 1, h.get("stage" + i, later ? 1 : 0));
+            for (int k = 0; k < Games.LEVEL[i].length; k++) for (int q = 0; q < Games.STAGE[i].length; q++) record[i][k][q] = h.get(recordKey(i, k, q), 0);
         }
         speak();
+        progress = new Progress(h);
         Calendar now = Calendar.getInstance();
         int month = now.get(Calendar.MONTH), day = now.get(Calendar.DAY_OF_MONTH);
         festive = month == Calendar.DECEMBER && day >= 15 || month == Calendar.JANUARY && day <= 14;
@@ -139,6 +143,11 @@ public final class Shell {
         fixCounts();
         screens = new Screens(this);
         music();
+    }
+
+    /** The first stage uses the names of version 3, so old records stay. */
+    private static String recordKey(int game, int level, int stage) {
+        return "record" + game + "_" + level + (stage == 0 ? "" : "_" + stage);
     }
 
     void speak() {
@@ -233,7 +242,7 @@ public final class Shell {
         Sfx.hurry(false);
         if (screen == PLAY || screen == INTRO) Sfx.tune(Games.TUNE[gameId]);
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
-        else if (screen == WARDROBE) Sfx.tune(Sfx.LOUNGE);
+        else if (screen == WARDROBE || screen == TROPHIES) Sfx.tune(Sfx.LOUNGE);
         else if (screen == ARENA) Sfx.tune(Sfx.NEON);
         else if (screen != RESULT) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
     }
@@ -294,6 +303,7 @@ public final class Shell {
         gameId = id;
         for (int i = 0; i < 4; i++) total[i] = 0;
         host.put("level" + (id - Games.COUNT), level[id - Games.COUNT]);
+        host.put("stage" + (id - Games.COUNT), stage[id - Games.COUNT]);
         play();
     }
 
@@ -340,7 +350,8 @@ public final class Shell {
         if (game instanceof BigGame) {
             BigGame g = (BigGame) game;
             g.level = level[gameId - Games.COUNT];
-            g.record = record[gameId - Games.COUNT][level[gameId - Games.COUNT]];
+            g.stage = stage[gameId - Games.COUNT];
+            g.record = record[gameId - Games.COUNT][g.level][g.stage];
             g.table = table;
         }
         game.setup(seats(), humanMask(), W, H, new float[]{0.3f, 0.62f, 0.92f}[brain], rnd.nextLong(), false, table && humans > 1);
@@ -373,9 +384,13 @@ public final class Shell {
         newRecord = false;
         if (big()) {
             int k = gameId - Games.COUNT, v = ((BigGame) game).result();
-            newRecord = v > record[k][level[k]];
-            if (newRecord) host.put("record" + k + "_" + level[k], record[k][level[k]] = v);
+            newRecord = v > record[k][level[k]][stage[k]];
+            if (newRecord) host.put(recordKey(k, level[k], stage[k]), record[k][level[k]][stage[k]] = v);
         }
+        boolean won = false;
+        for (int i = 0; i < humans; i++) won |= place[i] == 0 && worst > 0;
+        if (big() && ((BigGame) game).coop) won = newRecord;
+        progress.finished(gameId, won, humans, game.t, newRecord, big() ? ((BigGame) game).deeds : null);
         for (int i = n - 1; i >= 0; i--) if (place[i] == 0) Sfx.voice(i);
         Sfx.play(Sfx.WIN);
         go(RESULT);
@@ -385,6 +400,7 @@ public final class Shell {
     void next() {
         round++;
         if (round >= list.length) {
+            progress.partyOver();
             go(PODIUM);
             Sfx.play(Sfx.FANFARE);
             Sfx.play(Sfx.APPLAUSE);

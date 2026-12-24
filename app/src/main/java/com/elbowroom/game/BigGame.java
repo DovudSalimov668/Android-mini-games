@@ -17,8 +17,8 @@ public abstract class BigGame extends MiniGame {
     public boolean split;
     /** Everybody plays together against the game. */
     public boolean coop;
-    /** Track, stage or difficulty picked in the menu. */
-    public int level;
+    /** The two choices of the menu: see {@link Games#LEVEL} and {@link Games#STAGE}. */
+    public int level, stage;
     /** Players sit around the table; otherwise all on one side. */
     public boolean table;
     /** Labels under the two buttons. */
@@ -218,6 +218,14 @@ public abstract class BigGame extends MiniGame {
     }
 
     // ---------------------------------------------------------------- results
+
+    /** Deeds of the people at the table, for coins and trophies: see {@link Progress}. */
+    public final int[] deeds = new int[Progress.STATS];
+
+    /** Player i did something worth counting. Robots do not collect trophies. */
+    protected final void deed(int i, int what, int count) {
+        if (i >= 0 && i < n && human[i]) deeds[what] += count;
+    }
 
     /** Number that is worth remembering: waves, kills, a time. Higher is better. */
     public int result() {

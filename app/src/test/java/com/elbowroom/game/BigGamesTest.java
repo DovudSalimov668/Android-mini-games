@@ -175,9 +175,9 @@ public class BigGamesTest {
         for (int k = 0; k < 60 * 500 && s.screen != Shell.RESULT; k++) s.frame(1 / 60f);
         assertEquals(Shell.RESULT, s.screen);
         int v = ((BigGame) s.game).result();
-        assertEquals(v, s.record[4][2]);
-        assertEquals(0, s.record[4][0]);
-        assertEquals(v, new Shell(phone, 5).record[4][2]);
+        assertEquals(v, s.record[4][2][0]);
+        assertEquals(0, s.record[4][0][0]);
+        assertEquals(v, new Shell(phone, 5).record[4][2][0]);
         s.back();
         assertEquals(Shell.ARENA, s.screen);
         s.back();

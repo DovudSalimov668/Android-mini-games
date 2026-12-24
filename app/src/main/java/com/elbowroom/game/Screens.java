@@ -23,7 +23,9 @@ final class Screens {
     private float scroll, scrollV;
     private int filter = -1;
     private final Bitmap[] thumb = new Bitmap[Games.COUNT];
-    private boolean thumbMade;
+    boolean thumbMade;
+    final Arena arena;
+    final Trophies trophies;
     // wardrobe
     int wardrobeFrom = Shell.MENU;
     int who, part;
@@ -34,6 +36,8 @@ final class Screens {
     Screens(Shell shell) {
         s = shell;
         ui = shell.ui;
+        arena = new Arena(shell);
+        trophies = new Trophies(shell);
     }
 
     void entered(int screen) {
@@ -42,6 +46,8 @@ final class Screens {
     }
 
     void dragged(float dx, float dy) {
+        if (s.screen == Shell.ARENA) arena.drag(dx);
+        if (s.screen == Shell.TROPHIES) trophies.drag(dy);
         if (s.screen != Shell.GRID && s.screen != Shell.CREDITS) return;
         scroll -= dy;
         scrollV = scrollV * 0.6f - dy * 60 * 0.4f;
@@ -52,6 +58,8 @@ final class Screens {
         for (int i = 0; i < 4; i++) jump[i] = Math.max(0, jump[i] - dt * 1.7f);
         honk = Math.max(0, honk - dt * 1.6f);
         spin = Math.max(0, spin - dt * 2.4f);
+        arena.step(dt);
+        trophies.step(dt);
         gooseX += dt * 62;
         if (gooseX > s.W + 1400) gooseX = -200;
         if (s.screen == Shell.GRID || s.screen == Shell.CREDITS) {
@@ -71,10 +79,12 @@ final class Screens {
             case Shell.WARDROBE: wardrobe(c); break;
             case Shell.SETTINGS: settings(c); break;
             case Shell.CREDITS: credits(c); break;
-            case Shell.ARENA: arena(c); break;
+            case Shell.ARENA: arena.draw(c); break;
+            case Shell.TROPHIES: trophies.draw(c); break;
             default: podium(c);
         }
         s.fx.draw(c);
+        trophies.news(c);
         if (s.wipe > 0) {
             float k = 1 - s.wipe, r = k * k * s.W * 1.1f;
             ring(c, s.wipeX, s.wipeY, r + s.W * 1.2f, s.W * 2.4f, 0xFF24153F);
@@ -226,7 +236,7 @@ final class Screens {
         else if (ui.button(c, "ALL GAMES", Ui.GRID, x - off, 636, sw, 80, Ui.MINT)) s.go(Shell.GRID);
         else if (ui.button(c, "WARDROBE", Ui.HANGER, x + off, 636, sw, 80, Ui.AMBER)) dressing(0, Shell.MENU);
         else if (ui.round(c, Ui.GEAR, W - 62, 62, 36, Ui.BLUE)) s.go(Shell.SETTINGS);
-        badge(c, 92, 58, s.crowns() + " / " + Games.COUNT);
+        else if (trophies.badge(c, 30, 34)) s.go(Shell.TROPHIES);
     }
 
     private void badge(Canvas c, float x, float y, String t) {
@@ -400,96 +410,12 @@ final class Screens {
         }
     }
 
-    // ---------------------------------------------------------------- full-size games
-
-    int door;
-    private final Bitmap[] poster = new Bitmap[Games.ALL - Games.COUNT];
-    private static final int[] HUE = {0xFF6A4BFF, 0xFFFF3F9A, 0xFF2FD08A, 0xFFFF8A2E, 0xFFE8344F, 0xFF2FA8FF};
-
-    private void arena(Canvas c) {
-        float W = s.W, x = W / 2;
-        int m = poster.length, id = Games.COUNT + door, hue = HUE[door];
-        bg(c, W, H, mix(hue, 0xFF120A24, 0.55f), 0xFF0C0718);
-        rays(c, W * 0.36f, 330, W * 0.8f, time * 4, 0x12FFFFFF);
-        for (int k = 0; k < m; k++) if (poster[k] == null && !thumbMade) {
-            thumbMade = true;
-            poster[k] = s.host.preview(Games.COUNT + k);
-            if (poster[k] == null) poster[k] = bigPicture(Games.COUNT + k, 1440, 0.4f);
-        }
-        if (ui.round(c, Ui.BACK, 54, 46, 32, Ui.GREY)) {
-            s.go(Shell.MENU);
-            return;
-        }
-        // the poster of the chosen game
-        float pw = Math.min(W * 0.56f, 796), ph = pw / 2, pl = 30, pt = 90;
-        glow(c, pl + pw / 2, pt + ph / 2, pw * 0.75f, alpha(hue, 0.5f));
-        box(c, pl - 7, pt - 7, pl + pw + 7, pt + ph + 11, 24, INK);
-        if (poster[door] != null) image(c, poster[door], pl, pt, pl + pw, pt + ph);
-        gbox(c, pl, pt + ph * 0.55f, pl + pw, pt + ph, 0, 0x000C0718, 0xD80C0718);
-        frame(c, pl - 2, pt - 2, pl + pw + 2, pt + ph + 2, 18, 6, light(hue, 0.3f));
-        String nm = Games.NAME[id];
-        title(c, nm, pl + pw / 2, pt + ph - 48, Math.min(62, 62 * (pw - 60) / titleWidth(nm, 62)), WHITE);
-        // what it is and how it goes
-        float rl = pl + pw + 30, rw = W - rl - 26, rx = rl + rw / 2;
-        Ui.panel(c, rl, pt - 4, rl + rw, pt + ph + 4);
-        float y = pt + 34;
-        y += para(c, Games.RULE[id], rx, y, Math.min(20, rw / 23), rw - 36, 0xFFE6D9FF) + 2;
-        int best = s.record[door][s.level[door]];
-        String rec = door == 0 ? Tr.f("RECORD: WAVE #", best) : door == 1 ? Tr.f("RECORD: TIME #", com.elbowroom.game.games.NeonGp.clock((10000 - best) / 10f))
-                : door == 3 ? Tr.f("RECORD: PLACE #", best >= 16 ? 1 : 16 - best) : door == 5 ? Tr.f("RECORD: SECTOR #", best) : Tr.f("RECORD: #", best);
-        if (best > 0) text(c, rec, rx, y + 4, fit(rec, 21, rw - 40), GOLD);
-        String[] lv = Games.LEVEL[door];
-        float ly = pt + ph - 178, tw = rw - 36;
-        text(c, door == 1 ? "TRACK" : door == 2 || door == 4 ? "PLACE" : "DIFFICULTY", rx, ly - 38, 19, 0xFFBBA6E8);
-        if (lv.length > 4) {
-            // two rows when there are many choices
-            int a = s.level[door];
-            int u = ui.tabs(c, java.util.Arrays.copyOfRange(lv, 0, 2), a < 2 ? a : -1, rl + 18, ly, tw, 42), q = ui.tabs(c, java.util.Arrays.copyOfRange(lv, 2, lv.length), a >= 2 ? a - 2 : -1, rl + 18, ly + 50, tw, 42);
-            if (u >= 0 && (a >= 2 || u != a)) s.level[door] = u;
-            if (q >= 0 && (a < 2 || q != a - 2)) s.level[door] = q + 2;
-        } else s.level[door] = ui.tabs(c, lv, s.level[door], rl + 18, ly + 14, tw, 46);
-        text(c, "PLAYERS", rx, ly + 88, 19, 0xFFBBA6E8);
-        int was = s.humans * 100 + s.bots;
-        float half = tw * 0.48f;
-        Ui.icon(c, Ui.PEOPLE, rl + 32, ly + 122, 13, 0xFFCDB9F5);
-        s.humans = 1 + ui.tabs(c, new String[]{"1", "2", "3", "4"}, s.humans - 1, rl + 54, ly + 122, half - 40, 42);
-        s.fixCounts();
-        int least = s.humans == 1 ? 1 : 0;
-        Ui.icon(c, Ui.ROBOT, rl + 18 + half + 24, ly + 122, 13, 0xFFCDB9F5);
-        if (s.humans < 4) {
-            String[] rb = new String[5 - s.humans - least];
-            for (int k = 0; k < rb.length; k++) rb[k] = String.valueOf(k + least);
-            s.bots = least + ui.tabs(c, rb, Math.min(s.bots, 4 - s.humans) - least, rl + 18 + half + 46, ly + 122, tw - half - 46, 42);
-        } else text(c, "0", rl + 18 + half + 80, ly + 122, 22, 0xFFCBB8E8);
-        s.fixCounts();
-        if (was != s.humans * 100 + s.bots) s.save();
-        // the shelf
-        float cw = (W - 60 - 14 * (m - 1)) / m, ch = Math.min(94, cw * 0.46f), cy = 557;
-        for (int k = 0; k < m; k++) {
-            float cx = 30 + cw / 2 + k * (cw + 14), up = k == door ? 7 : 0;
-            box(c, cx - cw / 2 - 5, cy - ch / 2 - 5 - up, cx + cw / 2 + 5, cy + ch / 2 + 9 - up, 15, k == door ? light(HUE[k], 0.35f) : INK);
-            if (poster[k] != null) {
-                c.save();
-                c.clipRect(cx - cw / 2, cy - ch / 2 - up, cx + cw / 2, cy + ch / 2 - up);
-                image(c, poster[k], cx - cw / 2, cy - cw / 4 - up, cx + cw / 2, cy + cw / 4 - up);
-                c.restore();
-            }
-            if (k != door) rect(c, cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2, 0x66100820);
-            otext(c, Games.NAME[Games.COUNT + k], cx, cy + ch / 2 - 13 - up, fit(Games.NAME[Games.COUNT + k], 19, cw - 12), WHITE);
-            if (k != door && ui.tap(cx, cy, cw, ch + 12, Sfx.CARD)) door = k;
-        }
-        for (int i = 0; i < s.seats(); i++) critter(c, i, W - 250 + i * 62, 50, 21, 0, 0, s.isHuman(i) ? HAPPY : CALM);
-        if (ui.button(c, "START", Ui.PLAY, x, 668, Math.min(420, W * 0.4f), 74, mix(hue, WHITE, 0.12f))) {
-            Sfx.play(Sfx.OPEN);
-            s.save();
-            s.startBig(id);
-        }
-    }
-
     /** A moment from a full-size game played by robots. */
     static Bitmap bigPicture(int id, float w, float scale) {
         BigGame g = (BigGame) Games.make(id);
-        g.level = id == Games.COUNT + 1 || id == Games.COUNT + 2 ? 0 : 1;
+        int lv = id - Games.COUNT;
+        g.level = Games.LEVEL_IS[lv].equals("DIFFICULTY") ? 1 : 0;
+        g.stage = Games.STAGE_IS[lv].equals("DIFFICULTY") || lv == 1 ? 1 : 0;
         g.setup(4, null, w, 720, 0.8f, 11 + id, true, false);
         for (int k = 0; k < 150 * 60 && g.overT < 0 && (g.t < g.poster() || !g.posing()); k++) g.step(Shell.STEP);
         float keep = res;

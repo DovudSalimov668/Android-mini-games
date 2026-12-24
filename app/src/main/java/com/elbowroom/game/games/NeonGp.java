@@ -138,12 +138,11 @@ public class NeonGp extends BigGame {
 
     // ---------------------------------------------------------------- the ground picture
 
-    private static int[] map;
-    private static int mapOf = -1;
+    private int[] map;
 
     private void paintMap(int k) {
-        if (mapOf == k && map != null) return;
-        mapOf = k;
+        map = Terrain.map;
+        if (map != null && Terrain.holds("neon" + k)) return;
         Bitmap b = Bitmap.createBitmap(TS, TS, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         float s = TS / WORLD, keep = res;
@@ -199,9 +198,7 @@ public class NeonGp extends BigGame {
             c.restore();
         }
         res = keep;
-        if (map == null) map = new int[TS * TS];
-        b.getPixels(map, 0, TS, 0, 0, TS, TS);
-        b.recycle();
+        map = Terrain.keep(b, "neon" + k);
     }
 
     private void stripe(Canvas c, float w, int col, int from, int step) {
