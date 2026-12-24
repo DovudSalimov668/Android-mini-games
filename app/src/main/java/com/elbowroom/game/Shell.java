@@ -311,21 +311,16 @@ public final class Shell {
         }
         if (learn > 0) {
             // Russian is for those who read the menus in Russian.
-            int[] pool = lessons(Tr.ru ? 3 : 0);
+            int[] pool = lessons(Tr.ru ? -1 : 0);
             for (int q = learn == 1 ? 1 : 0, m = 0; q < want; q += learn == 1 ? 2 : 1, m++) list[q] = pool[m % pool.length];
         }
         intro(list[0]);
     }
 
-    /** Learning games in random order: of one page of the School, or of the first two together (3). */
+    /** Learning games in random order: of one page of the School, or of all subjects together (-1). */
     private int[] lessons(int page) {
-        int[] a = Games.page(page == 3 ? 0 : page).clone();
-        if (page == 3) {
-            int[] b = Games.page(1), both = new int[a.length + b.length];
-            System.arraycopy(a, 0, both, 0, a.length);
-            System.arraycopy(b, 0, both, a.length, b.length);
-            a = both;
-        }
+        int[] a = page >= 0 ? Games.page(page).clone() : new int[Games.END - Games.LEARN];
+        if (page < 0) for (int k = 0; k < a.length; k++) a[k] = Games.LEARN + k;
         for (int i = a.length - 1; i > 0; i--) {
             int j = rnd.nextInt(i + 1), v = a[i];
             a[i] = a[j];
@@ -408,7 +403,7 @@ public final class Shell {
 
     /** The page of the School on which the present lesson is found, and the lesson after it. */
     int lessonPage() {
-        return third ? 2 : Games.russian(gameId) ? 1 : 0;
+        return third ? 2 : gameId >= Games.ENGLISH ? 3 : Games.russian(gameId) ? 1 : 0;
     }
 
     int nextLesson() {

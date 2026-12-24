@@ -21,6 +21,10 @@ All tracks are played on the instruments of **FluidR3 GM** by Frank Wen, MIT lic
 
 The music of commercial games such as Undertale and Deltarune (Toby Fox) is copyrighted and is not included. Songs that a player adds in the settings stay on that player's phone.
 
+## English voice
+
+The recordings in `assets/say` were spoken by [Flite](https://github.com/festvox/flite) 2.2 with its voice "slt", Carnegie Mellon University, under a BSD-style licence that allows free use, also commercially, with this notice: *Copyright (c) 1999-2016 Carnegie Mellon University. This software is provided "as is" without warranty of any kind.* They are made by `tools/audio/say.sh`. If the phone has an English voice of its own, that one is used.
+
 ## Sounds
 
 Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.

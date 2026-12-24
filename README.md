@@ -1,6 +1,6 @@
 # Oisha Room
 
-**64 party games, 11 big ones, and 36 for learning maths and Russian. One phone. Up to four players. In English and Russian.**
+**64 party games, 11 big ones, and 48 for learning maths, Russian and English. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -11,7 +11,7 @@ works alone.
 - **11 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter, a space shooter,
   a dungeon adventure, a digging game, football, 3D dogfights and a tower defence. Each has several maps and modes: 144 combinations in all.
 - **64 party games**, most of them under a minute long.
-- **A School with 36 learning games**: 17 for maths, 19 for Russian spelling and grammar, and a page of its own for the third grade. Everybody has a
+- **A School with 48 learning games**: 17 for maths, 19 for Russian spelling and grammar, 12 for English explained in Russian, and a page of its own for the third grade. Everybody has a
   grade of their own, 1 to 4, so a child and a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
   A diary keeps marks for every topic and trains the weak ones; mistakes can be read again after the lesson; "No rush" gives more time.
 - **An interrupted party goes on**: if the phone rings or closes the app, the menu offers to continue it.
@@ -25,7 +25,7 @@ works alone.
 - **27 tunes** and recorded sound effects. Let every game play its own tune, pick one for everything, or add songs from your phone.
 - **Made for the Honor 9 Lite** (Android 8 / EMUI 8, 18:9 screen). The automatic tests run on Android 8.0, 8.1 and 9.
   It installs on Android 6 and newer.
-- **Offline**: 19 MB, no libraries, no ads, no internet permission.
+- **Offline**: 24 MB, no libraries, no ads, no internet permission.
 
 ![Four players](docs/play.jpg)
 
@@ -37,12 +37,12 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 6.1 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 7 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
 - **Big games**: choose a game, a map or difficulty, a mode, people and robots, and start. Every combination keeps its own record.
-- **School**: choose maths, Russian or grade 3, set everybody's grade, and tap a game. "5 games in a row" makes a little tournament out of a page. Up to three stars for many right answers and few mistakes, for every
+- **School**: choose maths, Russian, English or grade 3, set everybody's grade, and tap a game. "5 games in a row" makes a little tournament out of a page. Up to three stars for many right answers and few mistakes, for every
   game and grade. Words that went wrong come back a little later. Learning games can also be mixed into a party.
 - **Coins and trophies**: tap the badge in the corner of the menu for the tasks of the day, trophies and numbers. Tap something with a price
   in the wardrobe to try it on; buying is a second tap.
@@ -136,6 +136,23 @@ The words were checked for spelling, stress, gender and part of speech against d
 | **Proverb Puzzle** | Собери пословицу | proverbs and what they mean |
 | **Book Shelf** | Книжная полка | the alphabet |
 | **Capital Hunt** | Большая буква | names, cities, beginnings of sentences |
+
+English for Russian speakers. Words and sentences are read aloud: by the phone's own English voice if it has one, otherwise by recordings inside the app.
+
+| Game | In Russian | What it practises, grade 1 to 4 |
+| --- | --- | --- |
+| **Photo Safari** | Фотосафари | words for things in pictures |
+| **Echo Parrot** | Попугай говорит | listening; everybody hears the same word |
+| **Letter Hive** | Пчелиный улей | spelling |
+| **Phone Lines** | Телефонная станция | words and their meaning |
+| **A or An** | A или An | articles |
+| **Grammar Keys** | Ключи грамматики | am, is, are; have, has; do, does; tenses |
+| **Two Eggs** | Один и много | plurals and their exceptions |
+| **Where Is the Cat?** | Где кот? | in, on, under, behind, between |
+| **Word Train** | Поезд из слов | word order |
+| **Colour Hunt** | Цветная охота | colours, numbers, sizes |
+| **Time Machine** | Машина времени | verbs and their past tense |
+| **Small Talk** | Разговор | replies in a conversation |
 
 ## The party games
 

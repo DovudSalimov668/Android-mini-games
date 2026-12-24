@@ -10,26 +10,28 @@ public final class Games {
     /** Party games come first, the full-size games after them. */
     public static final int COUNT = 64, ALL = 75;
     /** The learning games start at LEARN. RUSSIAN is the first one about Russian; see {@link #russian}. */
-    public static final int LEARN = 75, RUSSIAN = 82, END = 111;
+    public static final int LEARN = 75, RUSSIAN = 82, ENGLISH = 111, END = 123;
     /** What each learning game is about. */
     public static final String[] TOPIC = {
             "plus, minus, times", "number pairs", "bigger, smaller, equal", "money and change", "times table", "telling the time", "number rows",
             "жи-ши, ча-ща, чу-щу", "weak vowels and endings", "stress", "spelling words", "parts of speech", "gender of nouns", "ь and ъ", "together or apart",
             "area and perimeter", "division with a rest", "fractions", "order of operations", "written sums", "equations", "hundreds, tens, ones", "word problems", "symmetry", "times table, Roman numbers",
-            "root, prefix, suffix, ending", "cases", "silent consonants", "double consonants", "opposites and synonyms", "subject and verb", "tenses of verbs", "words with the same root", "proverbs", "alphabet", "capital letters"};
+            "root, prefix, suffix, ending", "cases", "silent consonants", "double consonants", "opposites and synonyms", "subject and verb", "tenses of verbs", "words with the same root", "proverbs", "alphabet", "capital letters",
+            "words in pictures", "listening", "spelling English words", "words and meanings", "articles", "am, is, are, have, do", "one and many", "in, on, under", "sentences", "colours and numbers", "verbs, past tense", "conversation"};
     private static final int[][] PAGE = {
             {75, 76, 77, 78, 79, 80, 81, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99},
             {82, 83, 84, 85, 86, 87, 88, 89, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110},
-            {90, 91, 92, 93, 94, 95, 97, 96, 98, 99, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 88, 84, 109}};
+            {90, 91, 92, 93, 94, 95, 97, 96, 98, 99, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 88, 84, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122},
+            {111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122}};
 
-    /** The learning games on a page of the School: 0 maths, 1 Russian, 2 the third grade. */
+    /** The learning games on a page of the School: 0 maths, 1 Russian, 2 the third grade, 3 English. */
     static int[] page(int k) {
         return PAGE[k];
     }
 
     /** A learning game about Russian. */
     static boolean russian(int id) {
-        return id >= RUSSIAN && id < 90 || id >= 100;
+        return id >= RUSSIAN && id < 90 || id >= 100 && id < ENGLISH;
     }
 
     public static final String[] NAME = {
@@ -108,6 +110,7 @@ public final class Games {
             "Letter Road", "Word Bridge", "Stress Drums", "Letter Soup", "Word Balloons", "Three Houses", "Magic Signs", "Glue or Scissors",
             "Garden Plot", "Fair Donuts", "Pizza Parts", "First Step", "Column Sums", "Safe Cracker", "Abacus", "Story Sums", "Mirror Picture", "Memory Pairs",
             "Word Bricks", "Case Lift", "Ghost Letter", "Twin Letters", "Word Threads", "Main Words", "Time Gates", "Root Apples", "Proverb Puzzle", "Book Shelf", "Capital Hunt",
+            "Photo Safari", "Echo Parrot", "Letter Hive", "Phone Lines", "A or An", "Grammar Keys", "Two Eggs", "Where Is the Cat?", "Word Train", "Colour Hunt", "Time Machine", "Small Talk"
     };
 
     /** One sentence that is enough to start playing. */
@@ -223,6 +226,7 @@ public final class Games {
             "Put the words of a Russian proverb in the right order.",
             "Put the books on the shelf in the order of the Russian alphabet.",
             "Russian spelling. Tap all words that need a capital letter.",
+            "What is in the photo? Tap the English word.", "Listen to the parrot and tap what the word means.", "Spell the English word: tap the letters in order.", "Connect every English word with its meaning.", "Which article does the word need? Tap it.", "Tap the word that is missing in the sentence.", "One thing or two? Tap the right spelling for many.", "Where is the cat? Tap the right word.", "Put the words of the English sentence in order.", "Read the words and find the right card.", "Find the English verb, or how it was yesterday.", "Read what the penguin says and tap a fitting reply."
     };
 
     /** MiniGame.BTN, STICK, PAD or TURN. */
@@ -230,7 +234,9 @@ public final class Games {
             0, 0, 1, 1, 1, 0, 1, 3, 2, 2, 0, 0, 3, 1,
             4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
             2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+    };
 
     /** The tune that suits each game. */
     public static final int[] TUNE = {
@@ -246,6 +252,7 @@ public final class Games {
             Sfx.THEME, Sfx.SNOWDAY, Sfx.DISCO, Sfx.CANCAN, Sfx.SKY, Sfx.LOUNGE, Sfx.GHOST, Sfx.TURKISH,
             Sfx.SURF, Sfx.CANCAN, Sfx.SAMBA, Sfx.ARCADE, Sfx.LOUNGE, Sfx.MOUNTAIN, Sfx.GOOSE, Sfx.THEME, Sfx.SNOWDAY, Sfx.TURKISH,
             Sfx.ARCADE, Sfx.LOUNGE, Sfx.GHOST, Sfx.DISCO, Sfx.SNOWDAY, Sfx.THEME, Sfx.STARS, Sfx.MINE_CART, Sfx.KOROBEINIKI, Sfx.LOUNGE, Sfx.GOOSE,
+            Sfx.MOUNTAIN, Sfx.SURF, Sfx.GOOSE, Sfx.LOUNGE, Sfx.CANCAN, Sfx.ARCADE, Sfx.SNOWDAY, Sfx.GHOST, Sfx.WESTERN, Sfx.SAMBA, Sfx.STARS, Sfx.DISCO
     };
 
     /** The two choices before a full-size game. LEVEL decides the first number of a record, STAGE the second. */
@@ -391,6 +398,18 @@ public final class Games {
             case 108: return new ProverbPuzzle();
             case 109: return new BookShelf();
             case 110: return new CapitalHunt();
+            case 111: return new PhotoSafari();
+            case 112: return new EchoParrot();
+            case 113: return new LetterHive();
+            case 114: return new PhoneLines();
+            case 115: return new ArticleShop();
+            case 116: return new GrammarKeys();
+            case 117: return new EggNest();
+            case 118: return new WhereCat();
+            case 119: return new WordTrain();
+            case 120: return new ColourHunt();
+            case 121: return new TimeMachine();
+            case 122: return new SmallTalk();
             default: throw new IllegalArgumentException("No game " + id);
         }
     }

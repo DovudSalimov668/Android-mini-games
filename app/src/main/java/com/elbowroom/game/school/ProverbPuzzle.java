@@ -29,9 +29,13 @@ public class ProverbPuzzle extends Quest {
     void ask(int i) {
         at[i] = bag[i].next();
         String[] e = Words3.PROVERBS[lv(i)][at[i]].split("[|]");
-        means[i] = e[1];
         // a dash belongs to the word before it
-        w[i] = e[0].replace(" –", "\u00a0–").split(" ");
+        deal(i, e[0].replace(" –", "\u00a0–").split(" "), e[1]);
+    }
+
+    final void deal(int i, String[] words, String meaning) {
+        means[i] = meaning;
+        w[i] = words;
         tile[i] = w[i].clone();
         int m = tile[i].length;
         for (int k = m - 1; k > 0; k--) {
@@ -44,7 +48,7 @@ public class ProverbPuzzle extends Quest {
             used[i][k] = false;
             bad0[i][k] = 0;
         }
-        lines[i] = flow(tile[i], size(m), 30, 440, 0, 52, x[i], y[i], d[i]);
+        lines[i] = flow(tile[i], size(m), 30, 430, 0, 52, x[i], y[i], d[i]);
         done[i] = slips[i] = 0;
     }
 
@@ -55,6 +59,9 @@ public class ProverbPuzzle extends Quest {
     float ty(int i, int k) {
         return 236 + y[i][k] - (lines[i] - 1) * 26;
     }
+
+    /** The sentence is complete, or has been shown. */
+    void spoken(int i) {}
 
     String whole(int i, int m) {
         String s = "";
@@ -71,6 +78,7 @@ public class ProverbPuzzle extends Quest {
                 if (++done[i] == w[i].length) {
                     if (slips[i] == 0) score[i]++;
                     win(i, MX, 130);
+                    spoken(i);
                 }
             } else {
                 bad0[i][k] = 1;
@@ -78,6 +86,7 @@ public class ProverbPuzzle extends Quest {
                 if (++slips[i] == 3) {
                     bag[i].again(at[i]);
                     lose(i, whole(i, w[i].length), "Это значит: " + means[i]);
+                    spoken(i);
                 }
             }
             return;

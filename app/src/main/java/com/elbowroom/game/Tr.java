@@ -7,6 +7,8 @@ public final class Tr {
     private Tr() {}
 
     public static boolean ru;
+    /** First character of a text that must not be translated. */
+    public static final char RAW = '\u0001';
     static final HashMap<String, String> RU = new HashMap<>();
 
     static {
@@ -17,6 +19,8 @@ public final class Tr {
     static java.util.Set<String> missing;
 
     public static String t(String s) {
+        // English that is being learnt stays English
+        if (s != null && s.length() > 0 && s.charAt(0) == RAW) return s.substring(1);
         if (!ru || s == null) return s;
         String r = RU.get(s);
         if (r != null) return r;

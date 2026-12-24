@@ -51,6 +51,7 @@ public final class MainActivity extends Activity implements Shell.Host {
         setContentView(view);
         ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(devices, null);
         Sfx.start(this);
+        Voice.start(this);
     }
 
     // ---------------------------------------------------------------- what the game needs from the phone
@@ -166,6 +167,7 @@ public final class MainActivity extends Activity implements Shell.Host {
         view.shell.setPaused(true);
         view.setRunning(false);
         Sfx.pause();
+        Voice.quiet();
         super.onPause();
     }
 
@@ -187,7 +189,10 @@ public final class MainActivity extends Activity implements Shell.Host {
     @Override
     protected void onDestroy() {
         ((InputManager) getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(devices);
-        if (isFinishing()) Sfx.stop();
+        if (isFinishing()) {
+            Sfx.stop();
+            Voice.stop();
+        }
         super.onDestroy();
     }
 

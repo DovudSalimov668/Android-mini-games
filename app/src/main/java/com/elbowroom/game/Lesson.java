@@ -125,6 +125,11 @@ public abstract class Lesson extends PadGame {
         return right[i] >= goal() && k >= 0.9f ? 3 : right[i] >= goal() * 0.7f && k >= 0.75f ? 2 : right[i] >= goal() * 0.4f && k >= 0.5f ? 1 : 0;
     }
 
+    /** Says an English word or sentence for the person at panel i; robots learn in silence. */
+    protected final void say(int i, String s) {
+        if (human[i] && !mute) Voice.say(s);
+    }
+
     /** Would robot i know the answer? */
     protected final boolean knows(int i) {
         return chance(0.6f + 0.37f * sk[i]);
@@ -193,6 +198,7 @@ public abstract class Lesson extends PadGame {
 
     /** Letters of a word, one by one. An underscore is a gap: empty, or filled with something. accent marks a stressed vowel. */
     protected static void spell(Canvas c, String w, float x, float y, float size, float max, int col, int fillCol, int accent, String fill) {
+        w = Tr.t(w);
         float all = 0;
         for (int k = 0; k < w.length(); k++) all += wide(w.charAt(k), size, fill);
         if (all > max) {
@@ -207,14 +213,14 @@ public abstract class Lesson extends PadGame {
                 box(c, at + size * 0.05f, y - size * 0.52f, at + d - size * 0.05f, y + size * 0.52f, size * 0.16f, alpha(fillCol, 0.22f));
                 frame(c, at + size * 0.05f, y - size * 0.52f, at + d - size * 0.05f, y + size * 0.52f, size * 0.16f, size * 0.06f, fillCol);
             } else if (ch == '_') text(c, fill, m, y, size, fillCol);
-            else if (ch != ' ') text(c, String.valueOf(ch), m, y, size, k == accent ? fillCol : col);
+            else if (ch != ' ') text(c, Tr.RAW + String.valueOf(ch), m, y, size, k == accent ? fillCol : col);
             if (k == accent) line(c, m - size * 0.03f, y - size * 0.44f, m + size * 0.09f, y - size * 0.62f, size * 0.09f, fillCol);
             at += d;
         }
     }
 
     private static float wide(char ch, float size, String fill) {
-        return ch == '_' ? fill == null ? size * 0.8f : width(fill, size) : ch == ' ' ? size * 0.32f : width(String.valueOf(ch), size);
+        return ch == '_' ? fill == null ? size * 0.8f : width(fill, size) : ch == ' ' ? size * 0.32f : width(Tr.RAW + String.valueOf(ch), size);
     }
 
     /** A thick button with a word or a number. */

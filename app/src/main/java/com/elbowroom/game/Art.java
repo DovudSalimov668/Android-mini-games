@@ -525,19 +525,20 @@ public final class Art {
 
     /** Word-wrapped, centred text. Returns the height used. */
     public static float para(Canvas c, String s, float x, float y, float size, float max, int col) {
+        String raw = String.valueOf(Tr.RAW);
         String[] words = Tr.t(s).split(" ");
         StringBuilder row = new StringBuilder();
         float yy = y;
         for (String w : words) {
-            if (row.length() > 0 && width(row + " " + w, size) > max) {
-                text(c, row.toString(), x, yy, size, col);
+            if (row.length() > 0 && width(raw + row + " " + w, size) > max) {
+                text(c, raw + row, x, yy, size, col);
                 yy += size * 1.25f;
                 row.setLength(0);
             }
             if (row.length() > 0) row.append(' ');
             row.append(w);
         }
-        text(c, row.toString(), x, yy, size, col);
+        text(c, raw + row, x, yy, size, col);
         return yy - y + size * 1.25f;
     }
 

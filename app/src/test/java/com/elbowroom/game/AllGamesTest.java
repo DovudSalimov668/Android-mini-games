@@ -33,7 +33,7 @@ public class AllGamesTest {
     public void thereAreSixtyFourDifferentGames() {
         assertEquals(64, Games.COUNT);
         assertEquals(75, Games.ALL);
-        assertEquals(111, Games.END);
+        assertEquals(123, Games.END);
         assertEquals(Games.END - Games.LEARN, Games.TOPIC.length);
         assertEquals(Games.END, Games.NAME.length);
         assertEquals(Games.END, Games.RULE.length);

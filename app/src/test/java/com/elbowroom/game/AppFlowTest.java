@@ -237,7 +237,7 @@ public class AppFlowTest {
         frames(60);
         tap(216, 148);
         assertEquals(1, shell.grade[0]);
-        tap(424, 46);
+        tap(368, 46);
         assertEquals(1, shell.screens.school.page);
         frames(60);
         // the list can be pulled up and down
@@ -251,8 +251,8 @@ public class AppFlowTest {
         assertTrue("scrolled", shell.screens.school.scroll > 100);
         assertEquals("pulling does not start a game", Shell.SCHOOL, shell.screen);
         shell.screens.school.scroll = 0;
-        tap(424 + 213, 46);
-        tap(424, 46);
+        tap(721, 46);
+        tap(368, 46);
         frames(60);
         tap(154, 280);
         assertEquals(Shell.INTRO, shell.screen);
@@ -270,7 +270,7 @@ public class AppFlowTest {
         // five games in a row on the page for the third grade
         shell.go(Shell.SCHOOL);
         frames(60);
-        tap(424 + 213, 46);
+        tap(721, 46);
         assertEquals(2, shell.screens.school.page);
         frames(60);
         tap(1129, 142);

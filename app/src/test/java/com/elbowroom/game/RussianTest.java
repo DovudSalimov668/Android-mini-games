@@ -146,7 +146,7 @@ public class RussianTest {
                 s.screens.part = k % 7;
                 s.screens.arena.door = k / 5 % (Games.ALL - Games.COUNT);
                 s.screens.trophies.tab = k / 5 % 3;
-                s.screens.school.page = k / 5 % 3;
+                s.screens.school.page = k / 5 % 4;
                 if (k % 5 == 0) s.draw(c);
             }
         }
@@ -171,6 +171,8 @@ public class RussianTest {
         for (int round = 0; round < 2; round++) {
             s.calm = round == 0;
             s.go(Shell.DIARY);
+            s.draw(c);
+            s.diary.page = 3;
             s.draw(c);
             s.go(Shell.SCHOOL);
             s.draw(c);

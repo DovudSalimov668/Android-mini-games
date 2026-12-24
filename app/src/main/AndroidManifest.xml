@@ -7,6 +7,13 @@
         android:name="android.hardware.touchscreen.multitouch.jazzhand"
         android:required="false" />
 
+    <!-- The phone's own voice, if it has one, reads English words aloud. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"

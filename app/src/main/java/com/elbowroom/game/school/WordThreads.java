@@ -29,7 +29,11 @@ public class WordThreads extends Quest {
     void ask(int i) {
         int l = lv(i), k0 = ri(l == 2 ? 3 : 2);
         kind[i] = k0;
-        String[] all = k0 == 2 ? Words3.SAYING.clone() : (k0 == 0 ? Words3.OPPOSITE : Words3.ALIKE)[l].split(" ");
+        deal(i, k0 == 2 ? Words3.SAYING.clone() : (k0 == 0 ? Words3.OPPOSITE : Words3.ALIKE)[l].split(" "));
+    }
+
+    /** Four pairs out of a list of "left=right". */
+    final void deal(int i, String[] all) {
         for (int k = 0; k < M; k++) {
             int j = k + ri(all.length - k);
             String s = all[j];
@@ -95,16 +99,27 @@ public class WordThreads extends Quest {
         if (x > MX + 20 && k >= 0 && open(i) && card[i] <= 0) tie(i, k);
     }
 
+    String reason(int i, String a, String b) {
+        return why(kind[i], a, b);
+    }
+
+    void joined(int i, String word) {}
+
+    String heading(int i) {
+        return kind[i] == 0 ? "АНТОНИМЫ: наоборот" : kind[i] == 1 ? "СИНОНИМЫ: похоже" : "ЧТО ЭТО ЗНАЧИТ?";
+    }
+
     private void tie(int i, int k) {
         int p = pick[i];
         if (p < 0) return;
         for (int q = 0; q < M; q++) if (tied[i][q] && mate[i][q] == k) return;
         pick[i] = -1;
         if (mate[i][p] != k) {
-            lose(i, a[i][p] + " – " + b[i][mate[i][p]], why(kind[i], a[i][p], b[i][mate[i][p]]));
+            lose(i, a[i][p] + " – " + b[i][mate[i][p]], reason(i, a[i][p], b[i][mate[i][p]]));
             return;
         }
         tied[i][p] = true;
+        joined(i, a[i][p]);
         snd(Sfx.ARROW);
         boolean all = true;
         for (int q = 0; q < M; q++) all &= tied[i][q];
@@ -135,7 +150,7 @@ public class WordThreads extends Quest {
     }
 
     protected void board(Canvas c, int i) {
-        String s = kind[i] == 0 ? "АНТОНИМЫ: наоборот" : kind[i] == 1 ? "СИНОНИМЫ: похоже" : "ЧТО ЭТО ЗНАЧИТ?";
+        String s = heading(i);
         text(c, s, MX, 42, fit(s, 27, 440), 0xFF9A3A5A);
         for (int k = 0; k < M; k++) {
             if (!tied[i][k] && pick[i] != k) continue;

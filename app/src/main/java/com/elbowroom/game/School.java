@@ -11,7 +11,8 @@ import android.graphics.Canvas;
 final class School {
     private static final int[] HUE = {0xFF4F8BFF, 0xFF2FB8D8, 0xFF4FB86A, 0xFFFF7FAA, 0xFF8FB83A, 0xFFFFA82E, 0xFFD8804A, 0xFF5FAF5A, 0xFF4F9BD8, 0xFFB04F9A, 0xFFFF8A3A, 0xFF4FB0F0, 0xFF8A6AD8, 0xFF6A56B8, 0xFF3FA890,
             0xFF7FA83F, 0xFFE8709A, 0xFFE88A3A, 0xFF4F6AD8, 0xFF5F8FD0, 0xFF7080A8, 0xFFC8703A, 0xFF9A6AC8, 0xFF8A70E0, 0xFF5A7AD8,
-            0xFF4F9BE0, 0xFF6A84C8, 0xFF6A5AB0, 0xFFD87A5A, 0xFFC86A7A, 0xFF4FA0C0, 0xFF5A5AC0, 0xFF5FAF50, 0xFFB07A4A, 0xFFA8764A, 0xFF5F9A5A};
+            0xFF4F9BE0, 0xFF6A84C8, 0xFF6A5AB0, 0xFFD87A5A, 0xFFC86A7A, 0xFF4FA0C0, 0xFF5A5AC0, 0xFF5FAF50, 0xFFB07A4A, 0xFFA8764A, 0xFF5F9A5A,
+            0xFF5FB04A, 0xFFF09A3A, 0xFFE8A82E, 0xFF4F8AD8, 0xFFE0609A, 0xFF5A6AD8, 0xFFF08A4A, 0xFF8A6AD8, 0xFFC8804A, 0xFF9A6AE0, 0xFF6A4FC8, 0xFF3F9AC0};
     private static final float TOP = 192;
     private final Shell s;
     private final Ui ui;
@@ -52,9 +53,11 @@ final class School {
             s.go(Shell.MENU);
             return;
         }
-        float tabs = Math.min(640, W * 0.45f);
+        float tabs = Math.min(720, W * 0.49f);
         int was = page;
-        page = ui.tabs(c, new String[]{"MATHS", "RUSSIAN", "GRADE 3"}, page, 104, 46, tabs, 54);
+        // on the tabs English stands before the third grade
+        int tab = ui.tabs(c, new String[]{"MATHS", "RUSSIAN", "ENGLISH WORDS", "GRADE 3"}, page < 2 ? page : 5 - page, 104, 46, tabs, 54);
+        page = tab < 2 ? tab : 5 - tab;
         if (was != page) {
             s.at = 0.2f;
             scroll = speed = 0;
@@ -115,7 +118,7 @@ final class School {
         text(c, "NO RUSH", bx - 78, 175, fit("NO RUSH", 15, 74), s.calm ? 0xFF9CF2B8 : 0xFFB9A9DC);
         if (ui.round(c, Ui.BOOK, bx, 134, 27, Ui.AMBER)) {
             s.save();
-            s.diary.page = page == 1 ? 1 : 0;
+            s.diary.page = page == 2 ? 0 : page;
             s.go(Shell.DIARY);
             return;
         }

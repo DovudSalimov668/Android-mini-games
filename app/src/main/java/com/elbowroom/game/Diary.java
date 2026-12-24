@@ -96,14 +96,15 @@ final class Diary {
         float tw = Math.min(240, W * 0.2f), ts = fit("DIARY", 34, tw - 50);
         text(c, "DIARY", 148 + width("DIARY", ts) / 2, 46, ts, 0xFFFFE9A8);
         float tl = 120 + tw, pw = W - 30 - tl;
-        int was = who * 2 + page;
+        int was = who * 4 + page;
         if (s.humans > 1) {
             String[] nm = new String[s.humans];
             for (int i = 0; i < nm.length; i++) nm[i] = NAME[i];
-            who = ui.tabs(c, nm, who, tl, 46, pw * 0.56f, 50);
-        } else text(c, NAME[0], tl + pw * 0.28f, 46, fit(NAME[0], 28, pw * 0.5f), light(COL[0], 0.5f));
-        page = ui.tabs(c, new String[]{"MATHS", "RUSSIAN"}, page, tl + pw * 0.6f, 46, pw * 0.4f, 50);
-        if (was != who * 2 + page) {
+            who = ui.tabs(c, nm, who, tl, 46, pw * 0.47f, 50);
+        } else text(c, NAME[0], tl + pw * 0.24f, 46, fit(NAME[0], 28, pw * 0.45f), light(COL[0], 0.5f));
+        int tab = ui.tabs(c, new String[]{"MATHS", "RUSSIAN", "ENGLISH WORDS"}, page == 3 ? 2 : page, tl + pw * 0.5f, 46, pw * 0.5f, 50);
+        page = tab == 2 ? 3 : tab;
+        if (was != who * 4 + page) {
             scroll = speed = 0;
             s.at = 0.3f;
         }

@@ -163,7 +163,12 @@ public final class Sfx {
     private static MediaPlayer mp;
     private static boolean prepared, held, hurry;
     private static int suggestion = THEME, playing = NOTHING, mineAt;
-    private static float level, goal = 1;
+    private static float level, goal = 1, hush;
+
+    /** The music makes room for a voice. */
+    static void hush(float seconds) {
+        hush = seconds;
+    }
 
     /** Says which tune fits the current screen. The player's own choice, if any, wins. */
     public static void tune(int track) {
@@ -186,6 +191,7 @@ public final class Sfx {
     /** Call once per frame: fades, and changes the track in between. */
     public static void tick(float dt) {
         if (app == null || held) return;
+        hush -= dt;
         int want = wanted();
         goal = want == playing ? 1 : 0;
         level += Math.max(-dt * 3.5f, Math.min(dt * 1.8f, goal - level));
@@ -195,7 +201,10 @@ public final class Sfx {
             if (want != NOTHING) open(want);
         }
         try {
-            if (mp != null && prepared) mp.setVolume(level * musicVol / 10f, level * musicVol / 10f);
+            if (mp != null && prepared) {
+                float v = level * musicVol / 10f * (hush > 0 ? 0.3f : 1);
+                mp.setVolume(v, v);
+            }
         } catch (IllegalStateException e) {
             close();
         }

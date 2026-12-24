@@ -296,6 +296,11 @@ public class SchoolTest {
         for (String e : Words3.SAYING) fits(WordThreads.why(2, e.split("=")[0], e.split("=")[1]));
         for (String e : WordLego.WHY) fits("Приставка: «пере». " + e);
         fits(CapitalHunt.WHY);
+        for (String e : English.RULE.values()) fits(e);
+        for (String[] l : English.PLURAL) for (String e : l) fits(English.plural(e.split("[|]")[3]));
+        for (String[] l : English.ARTICLE) for (String e : l) fits(ArticleShop.why(e.split("/")[0], e.split("/")[1]));
+        for (String[] l : English.TALK) for (String e : l) fits(e.split("[|]")[3]);
+        for (int l = 2; l < 4; l++) for (String e : English.VERB[l]) fits(TimeMachine.why(e.split("[|]")[0], e.split("[|]")[1]));
         fits(SentenceLines.why("бабушка", "успокаивает", 0));
         fits(SentenceLines.why("бабушка", "успокаивает", 1));
         // the third grade writes the texts of the maths cards in Russian as well
