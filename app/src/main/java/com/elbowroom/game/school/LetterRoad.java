@@ -93,7 +93,7 @@ public class LetterRoad extends Lesson {
                 if (pause[i] <= 0) ask(i);
                 continue;
             }
-            float sec = new float[]{4.6f, 4.2f, 4, 3.8f}[grade[i]] - Math.min(1.4f, row[i] * 0.14f);
+            float sec = new float[]{6.6f, 5.4f, 4.7f, 4.3f}[grade[i]] - Math.min(1.6f, row[i] * 0.16f);
             far[i] -= dt / sec;
             road[i] += dt * 0.7f;
             if (far[i] > 0) continue;

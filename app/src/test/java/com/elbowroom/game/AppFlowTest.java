@@ -246,7 +246,8 @@ public class AppFlowTest {
         frames(40);
         tap(120, 640);
         assertEquals(Shell.PLAY, shell.screen);
-        frames(400);
+        // three seconds to count down, five and a half for the first word
+        frames(620);
         Lesson g = (Lesson) shell.game;
         assertEquals(1, g.grade[0]);
         assertTrue("somebody has answered by now", g.right[0] + g.wrong[0] + g.right[1] + g.wrong[1] > 0);

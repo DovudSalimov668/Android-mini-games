@@ -110,12 +110,12 @@ final class School {
                 c.restore();
             }
             frame(c, x - tw / 2 + 5, y + 5, x + tw / 2 - 5, y + img + 2, 9, 4, light(hue, 0.7f));
-            otext(c, Games.NAME[id], x, y + img + 23, fit(Games.NAME[id], 23, tw - 30), WHITE);
+            otext(c, Games.NAME[id], x - 32, y + img + 23, fit(Games.NAME[id], 23, tw - 88), WHITE);
             // stars of the first player in this grade
             int have = s.star[k][s.grade[0]];
             for (int e = 0; e < 3; e++) {
-                star(c, x + tw / 2 - 74 + e * 27, y + 24, 14, 0, INK);
-                star(c, x + tw / 2 - 74 + e * 27, y + 24, 11, 0, e < have ? GOLD : 0xFF6A6488);
+                star(c, x + tw / 2 - 58 + e * 20, y + img + 23, 12, 0, INK);
+                star(c, x + tw / 2 - 58 + e * 20, y + img + 23, 9, 0, e < have ? GOLD : shade(hue, 0.25f));
             }
             if (ui.clickY > 188 && ui.hit(x, y + th / 2, tw, th)) {
                 Sfx.play(Sfx.OPEN);
