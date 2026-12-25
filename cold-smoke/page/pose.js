@@ -8,7 +8,7 @@ export class Pose{
   // a joint in the middle of a limb: from a to c with two lengths, bending towards pole
   bend(a,c,l1,l2,pole){let d=sub(c,a),L=len(d);const m=(l1+l2)*.998;if(L>m){d=mul(d,m/L);L=m}const u=nrm(d),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x)),w=nrm(sub(pole,mul(u,dot(pole,u))));return add(a,add(mul(u,x),mul(w,h)))}
   // t: {p: middle of the board on the snow, q: turn of the board, up: where his weight pulls, lean -1..1, crouch 0..1, twist, air 0..1, grab 0..1, tuck 0..1, brake 0..1, look: angle to where he goes, acc: what throws his arms about}
-  put(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);k('lean',9);k('crouch',11);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);const T=(this.T=(this.T||0)+dt);
+  put(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);k('lean',9);k('crouch',11);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);s.fly=ease(s.fly||0,t.fly||0,7,dt);const T=(this.T=(this.T||0)+dt);
     const bq=t.q,bp=t.p,fw=qrot(bq,[0,0,1]),bu=qrot(bq,[0,1,0]);
     // his own upright: between the board's and the pull of his weight
     let up=nrm(add(mul(bu,mix(.42,.8,s.air)),mul(t.up,mix(.58,.2,s.air))));const f=nrm(sub(fw,mul(up,dot(fw,up)))),bodyQ=qfrom(cross(up,f),up,f);
@@ -31,6 +31,7 @@ export class Pose{
       h=add(mul(h,.84),own(-.05+s.lean*(i?.05:.10)-.03*s.air,-.075+.05*Math.sin(T*1.7+i*2)*.4+s.air*(i?.19:.16)*(1-s.grab)-s.tuck*.10+Math.abs(s.lean)*(i?.08:.02)-s.crouch*.03,sg*(.05*s.air-.12*s.tuck-.03*s.brake)));
       const o=s[A],v=s[Vv];for(let q=0;q<3;q++){v[q]+=((-acc[q]*.014)-o[q])*95*dt-v[q]*9*dt;o[q]=clamp(o[q]+v[q]*dt,-.22,.22)}h=add(h,o);
       let H=add(S,h);if(s.grab>.01){const g=i===(t.hand||0)?add(bp,qrot(bq,t.spot||[-.135,.03,.02])):add(S,own(.10,.38,sg*.30));H=add(mul(H,1-s.grab),mul(g,s.grab))}
+      if(s.fly>.01&&t.hold)H=add(mul(H,1-s.fly),mul(t.hold(i,S),s.fly));
       const pole=add(add(mul(up,-.62),mul(cross(up,f),.45)),mul(f,sg*.25)),E=this.bend(S,H,l1,l2,pole);let D=sub(H,E);D=mul(nrm(D),l2);const W=add(E,D),q1=qmul(qarc(qrot(cq,nrm(sub(r[fa],r[u]))),nrm(sub(E,S))),cq),q2=qmul(qarc(qrot(q1,nrm(sub(r[ha],r[fa]))),nrm(D)),q1);this.set(u,q1,S);this.set(fa,q2,E);this.set(ha,q2,W)}
     return this.J}
 }

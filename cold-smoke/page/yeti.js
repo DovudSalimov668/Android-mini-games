@@ -17,7 +17,7 @@ export class Yeti{
   // somebody threw something at him
   hit(b){if(b.by===this||this.near>340||dist(b.p,this.p)>.75||b.p[1]<this.p[1]||b.p[1]>this.p[1]+2.7)return false;const R=this.R;this.met=true;if(this.friend){this.say('Hrr hrr hrr!');this.aim='you';this.wait=.5}else{this.say(['HRRR.','GRAAAH!'][R.r()*2|0]);this.aim='you';this.wait=.9;this.sore=6}R.tell('growl',{});this.state='throw';this.t=3;return true}
   target(){const R=this.R;if(this.aim==='you')return add(R.my?R.my.p:R.p,[0,1.1,0]);return this.aim?add(this.aim.s.p,[0,.9,0]):null}
-  step(dt){const R=this.R,W=R.w;this.near=R.in?1e9:dist(this.p,R.p);if(this.near>340&&!(R.job?.id==='feet'))return;this.t-=dt;this.sore=Math.max(0,this.sore-dt);const loud=R.on!=='foot'&&R.speed>7,you=Math.atan2(R.p[0]-this.p[0],R.p[2]-this.p[2]);let want=0,a=this.a;
+  step(dt){const R=this.R,W=R.w;this.near=R.in?1e9:Math.hypot(dist(this.p,R.p),R.on==='fly'?R.p[1]-this.p[1]:0);if(this.near>340&&!(R.job?.id==='feet'))return;this.t-=dt;this.sore=Math.max(0,this.sore-dt);const loud=R.on!=='foot'&&R.speed>7,you=Math.atan2(R.p[0]-this.p[0],R.p[2]-this.p[2]);let want=0,a=this.a;
     // a friend in trouble
     if(this.friend&&!(this.th>0)&&this.state!=='throw'&&this.state!=='eat')for(const u of R.units)if(dist(u.s.p,this.p)<48&&!(u.stun>0)){this.aim=u;this.state='throw';this.wait=.15;this.t=3;break}
     if(this.state==='throw'){const q=this.target();if(!q||this.t<0&&!(this.th>0)){this.state='idle';this.t=2}else{a=Math.atan2(q[0]-this.p[0],q[2]-this.p[2]);this.wait-=dt;if(this.wait<0&&!(this.th>0)&&Math.abs(turn(this.a,a))<.35)this.th=.001}}

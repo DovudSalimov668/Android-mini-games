@@ -28,7 +28,9 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - B puts on the snowboard, N the skis, anywhere outside.
 - The lodge can be entered: a fire, darts, soup, and a counter where money buys a tuned engine, race wax, a patrol scanner,
   jackets, fireworks and a golden snowmobile.
-- Six jobs, marked by yellow light, pay money. One is a race against three snowmobiles, up the valley and back.
+- A paraglider is in the backpack: V opens it on any slope, on foot, on skis or on the board, and in the air. W dives, S slows,
+  Space sinks straight down. Air rises along slopes and where birds circle. Flying low and fast pays.
+- Seven jobs, marked by yellow light, pay money. One is post by air: nine rings and a target in the snow. One is a race against three snowmobiles, up the valley and back.
 - A forest of snow-laden spruces. Hit a trunk and the snow comes down.
 - A yeti lives in the wood below the Cloud hut. He throws snowballs back, runs from engines, and becomes a friend for a soup. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
@@ -61,6 +63,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `avalanche.js` | The wall of snow |
 | `yeti.js` | What the yeti does |
+| `fly.js`, `wing.js` | How the paraglider flies; the cloth, its lines, rings and birds |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and
@@ -76,7 +79,8 @@ this and compares them: no pixel differs.
 the can't-fall mode is checked. `test/play.js` opens the real page and presses real keys.
 `test/roam.js` plays free
 roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
-the body frame by frame, `test/cost.js` counts what a picture costs. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+the body frame by frame, `test/cost.js` counts what a picture costs,
+`test/phone.js` taps the buttons on a phone screen. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 

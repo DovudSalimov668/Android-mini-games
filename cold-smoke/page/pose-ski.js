@@ -3,7 +3,7 @@ import {add,sub,mul,dot,cross,nrm,len,mix,clamp,ease,qrot,qmul,qarc,qaxis,qnrm,q
 import {B} from './rider.js';import {Pose} from './pose.js';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 export class SkiPose extends Pose{
-  put(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);k('lean',9);k('crouch',11);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);const T=(this.T=(this.T||0)+dt);
+  put(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);k('lean',9);k('crouch',11);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);s.fly=ease(s.fly||0,t.fly||0,7,dt);const T=(this.T=(this.T||0)+dt);
     const bq=t.q,q0=t.q0||bq,bp=t.p,bu=qrot(bq,Y),X0=qrot(q0,X),Z0=qrot(q0,Z),n0=qrot(q0,Y),L=s.lean,al=Math.abs(L);
     // each new turn begins with a pole on that side
     const side=L>.22?0:L<-.22?1:-1;if(side>=0&&side!==this.sideWas){this.sideWas=side;this.pl=[0,0];if(!s.air)this.pl[side]=1}this.pl=(this.pl||[0,0]).map(v=>v*Math.exp(-3.4*dt));
@@ -23,6 +23,7 @@ export class SkiPose extends Pose{
       h=add(h,own(sg*(.10*s.air-.07*s.tuck),.012*Math.sin(T*1.7+i*2)+s.air*.17*(1-s.grab)+s.tuck*.10-pl*.09+(sg*L<0?.05*al:0),-.06*s.air+.03*s.tuck+pl*.10));
       const o=s[A],v=s[Vv];for(let q=0;q<3;q++){v[q]+=((-acc[q]*.012)-o[q])*95*dt-v[q]*9*dt;o[q]=clamp(o[q]+v[q]*dt,-.18,.18)}h=add(h,o);let H=add(S,h);
       if(s.grab>.01){const g=i===1?add(F[1].A,qrot(F[1].q,[-.075,-.085,-.06])):add(S,own(.40,.26,.02));H=add(mul(H,1-s.grab),mul(g,s.grab))}
+      if(s.fly>.01&&t.hold)H=add(mul(H,1-s.fly),mul(t.hold(i,S),s.fly));
       const pole=add(add(mul(up,-.60),mul(lat,sg*.62)),mul(f,-.35)),E=this.bend(S,H,l1,l2,pole),D=mul(nrm(sub(H,E)),l2),W=add(E,D),q1=qmul(qarc(qrot(cq,nrm(sub(r[fa],r[u]))),nrm(sub(E,S))),cq),q2=qmul(qarc(qrot(q1,nrm(sub(r[ha],r[fa]))),nrm(D)),q1);this.set(u,q1,S);this.set(fa,q2,E);
       // the wrist lets the pole swing back when he flies or tucks
       this.set(ha,qnrm(qmul(qaxis(lat,.42*s.tuck+.25*s.air-pl*.75),q2)),W)}
