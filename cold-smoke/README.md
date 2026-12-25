@@ -28,7 +28,9 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - B puts on the snowboard, N the skis, anywhere outside.
 - The lodge can be entered: a fire, darts, soup, and a counter where money buys a tuned engine, race wax, a patrol scanner,
   jackets, fireworks and a golden snowmobile.
-- Four jobs, marked by yellow light, pay money. The patrol comes when you take what is not yours or knock people over: get far
+- Six jobs, marked by yellow light, pay money. One is a race against three snowmobiles, up the valley and back.
+- A forest of snow-laden spruces. Hit a trunk and the snow comes down.
+- A yeti lives in the wood below the Cloud hut. He throws snowballs back, runs from engines, and becomes a friend for a soup. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
 - Up the slope above the camp, by the blue light, a steel door leads into a bunker (blue dot on the map, or use the pause menu): break its code, repair the generator, watch the cameras, tune the
   radio, play the arcade machine.
@@ -58,6 +60,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `rider.js`, `pose.js`, `pose-ski.js` | His cloth and gear, and how he holds himself on a board and on skis |
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `avalanche.js` | The wall of snow |
+| `yeti.js` | What the yeti does |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and

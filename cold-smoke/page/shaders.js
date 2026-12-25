@@ -108,11 +108,22 @@ layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in v
 out vec3 vP,vN;out vec3 vA;vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){vP=uPos.xyz+rot(uTurn,(aP.xyz*2.-1.)*uBox*uPos.w);vN=rot(uTurn,aN.xyz*2.-1.);vA=vec3(aN.w,aL);gl_Position=uVP*vec4(vP,1.);}`;
 export const STONE_FS=HEAD+SHADOW+ROCK+SNOW+`
-in vec3 vP,vN;in vec3 vA;out vec4 o;uniform float uCap;
-void main(){vec3 V=uCam-vP;float d=length(V);V/=d;vec3 g=normalize(vN),n=g;float ao;vec3 a=stone(vP,dFdx(vP),dFdy(vP),n,ao);vec2 nh=near(vP,g);float sun=min(vA.y,1.);sun=mix(sun,min(nh.x,mix(1.,sun,.0)+0.)*smoothstep(-.02,.10,dot(g,uSun)),nh.y);float sky=vA.z*mix(1.,vA.x,.6);
-  float brk=texture(tRa,vP.xz/7.).r+texture(tRb,vP.zx/2.9).r-1.;float lie=smoothstep(.62,.80,g.y*.62+n.y*.38+brk*.22+uCap);float nl=sat(dot(n,uSun));
+in vec3 vP,vN;in vec3 vA;out vec4 o;
+#ifdef TREE
+const float uTree=1.;uniform float uThin;
+#else
+const float uTree=0.;
+#endif
+void main(){vec3 V=uCam-vP;float d=length(V);
+#ifdef TREE
+  // a tree that the eye is about to enter fades away as a whole
+  if(uThin<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=uThin)discard;
+#endif
+V/=d;vec3 g=normalize(vN),n=g;float ao;vec3 px=dFdx(vP),py=dFdy(vP),a;if(uTree>.5){ // needles: dark, with a little life at the tips
+    float f=vn(vP.xz*9.+vP.y*5.),h=vn(vP.xy*31.+vP.z*17.);a=mix(vec3(.018,.034,.021),vec3(.052,.074,.036),f*.6+h*.4)*mix(.55,1.1,vA.x);n=normalize(n+(vec3(h,vn(vP.yz*29.),f)-.5)*.9);ao=1.;}else a=stone(vP,px,py,n,ao);vec2 nh=near(vP,g);float sun=min(vA.y,1.);sun=mix(sun,min(nh.x,mix(1.,sun,.0)+0.)*smoothstep(-.02,.10,dot(g,uSun)),nh.y);float sky=vA.z*mix(1.,vA.x,.6);
+  float brk=texture(tRa,vP.xz/7.).r+texture(tRb,vP.zx/2.9).r-1.;float lie=uTree>.5?smoothstep(.22,.50,g.y*.9+brk*.75+(vA.x-.5)*.45-.10*vn(vP.xz*6.+vP.y*4.)):smoothstep(.62,.80,g.y*.62+n.y*.38+brk*.22);float nl=sat(dot(n,uSun));
   vec3 c=a/PI*(lamps(vP,n)*ao+uSunC*nl*sun+(around(n)*sky+(uSunC*.13+around(-n)*.25)*(1.-.6*sky))*ao*mix(.55,1.,vA.x))+uSunC*sun*ggx(n,V,uSun,.60,.04)*.6*ao;
-  Snow s=snowy(vP.xz+vP.y*.7,vec2(-g.x,-g.z)/max(g.y,.35),.8);if(lie>0.){c=mix(c,snowLight(normalize(mix(s.n,n,.25)),g,V,vP,sun,sky,.85,d),lie);}
+  Snow s=snowy(vP.xz+vP.y*.7,vec2(-g.x,-g.z)/max(g.y,.35),uTree>.5?.45:.8);if(lie>0.){c=mix(c,snowLight(normalize(mix(s.n,n,.25)),g,V,vP,sun,sky,.85,d),lie);}
   o=keep(haze(c,vP));}`;
 export const DEPTH_FS='void main(){}';
 // ---------- marks pressed into the snow: a strip with a groove and what it has thrown up on both sides

@@ -15,7 +15,11 @@ enum{BOARD,PELVIS,SPINE,CHEST,HEAD,UAL,FAL,HAL,UAR,FAR_,HAR,THL,SHL,FTL,THR,SHR,
 #ifdef SKI
 static const V AL{.108f,.150f,0},AR{-.108f,.150f,0},KL{.128f,.475f,.200f},KR{-.128f,.475f,.200f},HL{.095f,.800f,-.100f},HR{-.095f,.800f,-.100f},PV{0,.845f,-.115f},CH{0,1.130f,.050f},NK{0,1.335f,.145f},HD{0,1.475f,.212f};
 static const float YAW0=PI/2,YAW=PI/2;static const V FACE{0,0,1},LEFT{1,0,0};
+#ifdef YETI
+static const V SL=NK+LEFT*.235f+V{0,-.085f,.010f},SR=NK-LEFT*.235f+V{0,-.085f,.010f},EL=SL+nrm(V{.44f,-.62f,.40f})*.395f,WL=EL+nrm(V{-.16f,-.12f,.90f})*.375f,ER=SR+nrm(V{-.44f,-.62f,.40f})*.395f,WR=ER+nrm(V{.16f,-.12f,.90f})*.375f;
+#else
 static const V SL=NK+LEFT*.178f+V{0,-.050f,-.012f},SR=NK-LEFT*.178f+V{0,-.050f,-.012f},EL=SL+nrm(V{.44f,-.62f,.40f})*.312f,WL=EL+nrm(V{-.16f,-.12f,.90f})*.285f,ER=SR+nrm(V{-.44f,-.62f,.40f})*.312f,WR=ER+nrm(V{.16f,-.12f,.90f})*.285f;
+#endif
 static const V HEMN{0,.86f,-.50f},HIPS{.168f,.135f,.150f},WAIST{0,-.115f,-.012f},TOE{0,-.07f,.15f};
 #else
 static const V AL{.050f,.135f,.265f},AR{.050f,.135f,-.265f},KL{-.185f,.455f,.345f},KR{-.165f,.445f,-.290f},HL{.085f,.725f,.095f},HR{.085f,.720f,-.095f},PV{.105f,.765f,0},CH{-.010f,1.075f,.030f},NK{-.085f,1.300f,.065f},HD{-.112f,1.440f,.098f};
@@ -109,6 +113,18 @@ static float pack(V p){static Fr F=packF();V q=F.in(p);q.z-=.145f;float w=.128f-
 static float straps(V p){static Fr F=packF();V q=F.in(p);float t,l,f;float b=torso(p,.012f,t,l,f);b=uni(b,len(p-SL)-.088f,.07f);b=uni(b,len(p-SR)-.088f,.07f);float d=max(max(fabsf(b-.006f)-.0085f,fabsf(fabsf(q.x)-.098f+.25f*max(0.f,-q.z-.08f)*.4f)-.024f),max(-.17f-q.y,q.z-.13f));float chest=max(max(fabsf(b-.008f)-.006f,fabsf(q.y-.065f)-.0105f),max(q.z+.02f,fabsf(q.x)-.10f));float hip=max(max(fabsf(b-.006f)-.007f,fabsf(q.y+.205f)-.017f),0.f*q.z-1);
   // buckles, and ties for skis on the back
   float k=rbox(q-V{0,.0f,.0f},{9,9,9},0)*0+1;static Fr G=packF();V g=G.in(p);g.z-=.145f;float tie=rbox(V{fabsf(g.x)-.060f,g.y-.03f,g.z-.128f},{.010f,.205f,.0045f},.003f);float pull=rbox(V{fabsf(g.x)-.060f,g.y+.215f,g.z-.135f},{.007f,.055f,.0025f},.002f);return min(min(min(d,chest),min(hip,tie)),min(k,pull));}
+#ifdef YETI
+// all of him is one pelt: broad, shaggy, hair combed downwards
+static float shag(V p){float a=0;V q{p.x*30,p.y*9,p.z*30};a+=.55f*fabsf(noise3(q,3))+.45f*fabsf(noise3(q*2.1f+V{3,1,7},5));return a;}
+static float pelt(V p){float t,l,f,d=torso(p,.095f,t,l,f);d=uni(d,ell(p-(CH+V{0,.075f,-.035f}),{.375f,.250f,.270f}),.10f);d=uni(d,ell(p-(NK+V{0,-.045f,-.075f}),{.300f,.155f,.180f}),.09f);d=uni(d,ell(p-(PV+V{0,.03f,.035f}),{.300f,.270f,.270f}),.10f);for(int s=0;s<2;s++){V S=s?SR:SL,E=s?ER:EL,W=s?WR:WL,H=s?HR:HL,K=s?KR:KL,A=s?AR:AL,G=nrm(W-E);d=uni(d,ell(p-S,{.165f,.160f,.165f}),.06f);d=uni(d,uni(cone(p,S,E,.150f,.115f),uni(cone(p,E,mixv(E,W,.45f),.118f,.128f),cone(p,mixv(E,W,.45f),W,.128f,.088f),.03f),.04f),.07f);float leg=uni(cone(p,H,K,.165f,.130f),cone(p,K,A+V{0,.02f,0},.130f,.125f),.05f),cut=sst(.70f,.60f,p.y);leg=max(leg,(s?p.x:-p.x)+.010f-.06f*(1-cut));d=uni(d,leg,mixf(.07f,.003f,cut));d=uni(d,ell(p-(W+G*.085f),{.088f,.078f,.105f}),.03f);d=uni(d,ell(p-(A+V{s?-.012f:.012f,-.085f,.070f}),{.096f,.062f,.185f}),.03f);}
+  Fr F=headF();V q=F.in(p);float h=ell(q-V{0,.050f,-.020f},{.150f,.178f,.160f});h=uni(h,ell(q-V{0,-.085f,.045f},{.135f,.095f,.120f}),.06f);h=uni(h,ell(q-V{0,.062f,.115f},{.112f,.030f,.045f}),.03f);d=uni(d,uni(h,cone(p,NK-V{0,.05f,0},HD,.19f,.14f),.06f),.07f);
+  // the face stays bare
+  float face=ell(q-V{0,-.022f,.150f},{.100f,.108f,.085f});d=max(d,-face);float hair=1-.92f*sst(.05f,.0f,fabsf(face));d=d-.036f*shag(p)*hair+.012f;return max(d,.011f-fabsf(p.x)-.05f*sst(.60f,.70f,p.y));}   // hair or not, the legs never meet
+static float mug(V p){Fr F=headF();V q=F.in(p);float d=ell(q-V{0,-.022f,.080f},{.108f,.116f,.078f});
+  d=uni(d,ell(q-V{0,.048f,.140f},{.078f,.016f,.024f}),.018f);d=uni(d,ell(q-V{0,-.018f,.152f},{.034f,.022f,.022f}),.018f);d=uni(d,ell(q-V{0,-.066f,.135f},{.064f,.036f,.040f}),.025f);for(int s=-1;s<2;s+=2){d=uni(d,ell(q-V{s*.062f,-.012f,.118f},{.026f,.022f,.024f}),.02f);d=max(d,-ell(q-V{s*.013f,-.026f,.172f},{.0065f,.005f,.012f}));d=max(d,-ell(q-V{s*.038f,.019f,.158f},{.020f,.015f,.017f}));}d=max(d,-ell(q-V{0,-.073f+.35f*q.x*q.x*8,.178f},{.050f,.0065f,.022f}));
+  return d+.0035f*noise3(p*46.f,2)+.004f*sat(sinf(q.y*150))*sst(.03f,.06f,q.y);}
+static float eyes(V p){Fr F=headF();V q=F.in(p);return min(len(q-V{.038f,.017f,.139f})-.0150f,len(q-V{-.038f,.017f,.139f})-.0150f);}
+#endif
 struct Out{vector<V>p,n;vector<float>ao;vector<uint8_t>mat;vector<int>t;vector<std::array<float,NBONE>>w;};
 
 static vector<f32>UG;static V UO{-.62f,-.02f,-.92f};static const float UC=.012f;static const int UX=104,UY=140,UZ=154;       // all of him, coarsely, to find what shades what
@@ -127,7 +143,11 @@ template<class F>static void sew(Out&m,F f,V a,V b,float c,int mat,vector<int>bs
   for(int i=base;i<n;i++){V p=m.p[i];float e=c*.7f;V N=nrm({f(p+V{e,0,0})-f(p-V{e,0,0}),f(p+V{0,e,0})-f(p-V{0,e,0}),f(p+V{0,0,e})-f(p-V{0,0,e})});m.n[i]=N;Rng R(i);float open=0;const int Q=40;for(int q=0;q<Q;q++){float g=R.f()*2*PI,z=1-2*R.f(),r=sqrtf(max(0.f,1-z*z));V d=nrm(N*1.02f+V{r*cosf(g),z,r*sinf(g)});float t=.016f,v=1;while(t<.45f){float h=allOf(p+N*.004f+d*t);if(h<-.002f){v=t/.45f*.5f;break;}t+=max(.008f,h*.8f);}open+=v;}m.ao[i]=open/Q;
     auto&W=m.w[i];W.fill(0);float s=0;for(int b:bs){
 #ifdef SKI
-      if(mat==1&&p.y<.74f&&((p.x>0&&(b==THR||b==SHR))||(p.x<0&&(b==THL||b==SHL))))continue;
+      if((mat==1
+#ifdef YETI
+        ||mat==0
+#endif
+        )&&p.y<.74f&&((p.x>0&&(b==THR||b==SHR))||(p.x<0&&(b==THL||b==SHL))))continue;
 #endif
       float t;float d=seg(p,BONE[b][0],BONE[b][1],t);float rr=b==PELVIS||b==SPINE||b==CHEST?.10f:.055f;float w=1/powf(max(.012f,d-rr*.6f)+soft,5.f);W[b]=w;s+=w;}for(int b:bs)W[b]/=s;
 #ifdef SKI
@@ -155,19 +175,34 @@ static const int GEAR=8;
 #endif
 int main(int c,char**v){string o=v[1];bones();UG.resize((size_t)UX*UY*UZ);
   #pragma omp parallel for schedule(dynamic,1)
-  for(int k=0;k<UZ;k++)for(int j=0;j<UY;j++)for(int i=0;i<UX;i++){V p=UO+V{(float)i,(float)j,(float)k}*UC;float d=min(min(jacket(p),pants(p)),min(pack(p),min(helmet(p),mask(p))));for(int s=0;s<2;s++)d=min(d,min(bootS(p,s),min(glove(p,s),bindS(p,s))));UG[((size_t)k*UY+j)*UX+i]=d;}
+  for(int k=0;k<UZ;k++)for(int j=0;j<UY;j++)for(int i=0;i<UX;i++){V p=UO+V{(float)i,(float)j,(float)k}*UC;
+#ifdef YETI
+    UG[((size_t)k*UY+j)*UX+i]=min(pelt(p),mug(p));continue;
+#endif
+    float d=min(min(jacket(p),pants(p)),min(pack(p),min(helmet(p),mask(p))));for(int s=0;s<2;s++)d=min(d,min(bootS(p,s),min(glove(p,s),bindS(p,s))));UG[((size_t)k*UY+j)*UX+i]=d;}
   
 #ifdef SKI
-  const V JA{-.46f,.55f,-.42f},JB{.46f,1.52f,.66f},PA{-.32f,.08f,-.38f},PB{.32f,.98f,.42f},KA{-.36f,.75f,-.52f},KB{.36f,1.60f,.36f};const string NAME="/skier";
+  const V JA{-.46f,.55f,-.42f},JB{.46f,1.52f,.66f},PA{-.32f,.08f,-.38f},PB{.32f,.98f,.42f},KA{-.36f,.75f,-.52f},KB{.36f,1.60f,.36f};
+#ifdef YETI
+  const string NAME="/yeti";
+#else
+  const string NAME="/skier";
+#endif
+
 #else
   const V JA{-.50f,.55f,-.72f},JB{.34f,1.46f,.76f},PA{-.36f,.08f,-.46f},PB{.30f,.88f,.50f},KA{-.35f,.75f,-.42f},KB{.52f,1.52f,.30f};const string NAME="/rider";
 #endif
   Out m;float C=c>2?atof(v[2]):.0052f;
+#ifdef YETI
+  sew(m,pelt,{-.74f,-.02f,-.58f},{.74f,1.78f,1.08f},C*1.35f,0,{PELVIS,SPINE,CHEST,HEAD,UAL,FAL,UAR,FAR_,THL,SHL,FTL,THR,SHR,FTR},.02f);{V a=HD-V{.21f,.21f,.21f},b=HD+V{.21f,.21f,.24f};sew(m,mug,a,b,C*.7f,10,{HEAD},.01f);sew(m,eyes,a,b,C*.45f,6,{HEAD},.01f);}
+#else
   sew(m,jacket,JA,JB,C,0,{PELVIS,SPINE,CHEST,UAL,FAL,UAR,FAR_},.012f);
   sew(m,pants,PA,PB,C,1,{PELVIS,THL,SHL,THR,SHR},.012f);
   for(int s=0;s<2;s++){int F=s?FTR:FTL,S=s?SHR:SHL;V A=s?AR:AL;(void)S;sew(m,[s](V p){return bootS(p,s);},A+V{-.30f,-.14f,-.22f},A+V{.18f,.34f,.30f},C,2,{F},.01f);sew(m,[s](V p){return bindS(p,s);},A+V{-.30f,-.14f,-.27f},A+V{.18f,.34f,.30f},C*.62f,GEAR,{F},.01f);
     V W=s?WR:WL;sew(m,[s](V p){return glove(p,s);},W-V{.17f,.17f,.19f},W+V{.17f,.17f,.19f},C*.72f,3,{s?HAR:HAL},.01f);}
   V a=HD-V{.21f,.21f,.21f},b=HD+V{.21f,.21f,.21f};sew(m,helmet,a,b,C*.8f,4,{HEAD},.01f);sew(m,strapH,a,b,C*.55f,5,{HEAD},.01f);sew(m,[](V p){return gogS(p,false);},a,b,C*.55f,5,{HEAD},.01f);sew(m,[](V p){return gogS(p,true);},a,b,C*.6f,6,{HEAD},.01f);sew(m,mask,a,b,C*.9f,10,{HEAD,CHEST},.01f);
   sew(m,pack,KA,KB,C,7,{CHEST},.01f);sew(m,straps,KA,KB,C*.62f,8,{CHEST},.01f);board(m);
+#endif
+
   FILE*f=fopen((o+NAME+".mesh").c_str(),"wb");int n=m.p.size(),t=m.t.size();fwrite(&n,4,1,f);fwrite(&t,4,1,f);fwrite(m.p.data(),12,n,f);fwrite(m.n.data(),12,n,f);fwrite(m.ao.data(),4,n,f);vector<uint8_t>bw(n*8);for(int i=0;i<n;i++){auto w=m.w[i];float s=0;int id[4];float q[4];for(int k=0;k<4;k++){int b=std::max_element(w.begin(),w.end())-w.begin();id[k]=b;q[k]=w[b];s+=w[b];w[b]=-1;}int r=255;for(int k=3;k>=0;k--){int x=k?(int)(max(0.f,q[k])/s*255+.5f):r;r-=x;bw[i*8+k]=max(0.f,q[k])>0||k==0?id[k]:0;bw[i*8+4+k]=x;}}fwrite(bw.data(),1,bw.size(),f);fwrite(m.mat.data(),1,n,f);fwrite(m.t.data(),4,t,f);fclose(f);
   f=fopen((o+NAME+".json").c_str(),"w");fprintf(f,"{\"bones\":[");for(int i=0;i<NBONE;i++)fprintf(f,"%s[[%f,%f,%f],[%f,%f,%f]]",i?",":"",BONE[i][0].x,BONE[i][0].y,BONE[i][0].z,BONE[i][1].x,BONE[i][1].y,BONE[i][1].z);fprintf(f,"]}\n");fclose(f);printf("%d points %d triangles\n",n,t/3);}

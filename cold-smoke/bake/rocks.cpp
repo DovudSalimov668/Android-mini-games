@@ -4,9 +4,10 @@
 // ./rocks light out       -> stone light for every placed stone, for the thinned meshes in stone_K.thin
 #include "common.h"
 struct Kind{const char*n;V half;float cell;float base;};      // half the size of the box in metres, distance of the samples, how far the box reaches below the snow
-static const Kind KIND[]={{"tower",{11,21,11},.30f,8},{"fin",{17,13,8},.29f,5},{"block",{5.5f,4.5f,5.f},.105f,2},{"ledge",{17,5.5f,11},.26f,3},{"arch",{25,20,10},.34f,7},{"spire",{8,27,8},.32f,9},{"boulder",{2.6f,2.2f,2.4f},.055f,.9f}};const int NK=7;
+static const Kind KIND[]={{"tower",{11,21,11},.30f,8},{"fin",{17,13,8},.29f,5},{"block",{5.5f,4.5f,5.f},.105f,2},{"ledge",{17,5.5f,11},.26f,3},{"arch",{25,20,10},.34f,7},{"spire",{8,27,8},.32f,9},{"boulder",{2.6f,2.2f,2.4f},.055f,.9f},{"spruce",{2.5f,4.7f,2.5f},.075f,.7f},{"slim",{1.8f,5.3f,1.8f},.075f,.7f},{"young",{1.35f,1.9f,1.35f},.042f,.4f}};const int NK=10,TREE=7;   // from TREE on they are spruces
 static float box(V p,V b,float r){V q{fabsf(p.x)-b.x+r,fabsf(p.y)-b.y+r,fabsf(p.z)-b.z+r};V m{max(q.x,0.f),max(q.y,0.f),max(q.z,0.f)};return len(m)+min(max(q.x,max(q.y,q.z)),0.f)-r;}
 static float uni(float a,float b,float k){float h=sat(.5f+.5f*(b-a)/k);return mixf(b,a,h)-k*h*(1-h);}
+static float cone3(V p,V a,V b,float r0,float r1){V d=b-a;float t=sat(dot(p-a,d)/dot(d,d));return len(p-a-d*t)-mixf(r0,r1,t);}
 static V turnY(V p,float a){float c=cosf(a),s=sinf(a);return{c*p.x+s*p.z,p.y,-s*p.x+c*p.z};}
 static float body(int k,V p){ // p.y is measured from the snow
   switch(k){
@@ -17,7 +18,17 @@ static float body(int k,V p){ // p.y is measured from the snow
   case 4:{float s=1.f+.08f*sinf(p.x*.3f);float out=box(p-V{0,-2,0},{20.5f,25.5f*s,6.6f},6.5f);V h=p-V{-.8f,-3.f,0};float e=sqrtf(h.x*h.x/(14.2f*14.2f)+h.y*h.y/(18.6f*18.6f));float hole=(e-1)*14.5f;float d=max(out,-hole);float b=box(turnY(p,.5f)-V{-17.5f,-2,1},{5,10,6.4f},1.6f);return uni(d,b,1.5f);}
   case 5:{float t=sat((p.y+9)/50),r=mixf(6.3f,1.3f,powf(t,.95f));V q=turnY(p,.7f);q.x+=1.6f*sinf(p.y*.10f);q.z+=1.0f*sinf(p.y*.13f+2);float a=box(q-V{0,7,0},{r,28,r*.8f},1.f);float b=box(turnY(p,-.4f)-V{-3.2f,-1,1.6f},{2.6f,12,2.4f},.9f);return uni(a,b,1.2f);}
   default:{float a=box(turnY(p,.8f),{1.85f,1.5f,1.6f},.8f);return a;}}}
-static float shape(int k,V p){float S=KIND[k].half.y/21,s=sqrtf(S);uint32_t id;float f1,f2;                       // sizes of the breaks go with the size of the stone
+// a spruce under a winter of snow. every bough is its own: they climb the trunk in a spiral, sag, and end in a ragged fan
+static float spruce(int k,V p){static const float H[]={8.4f,9.8f,3.3f},RM[]={2.25f,1.50f,1.20f};static const int N[]={104,104,46};int q=k-TREE;float h=H[q],rm=RM[q];
+  V w{.09f*noise3(p*.8f,k),0,.09f*noise3(p*.8f+V{5,3,1},k)};p=p+w;float rho=sqrtf(p.x*p.x+p.z*p.z),phi=atan2f(p.z,p.x),d=cone3(p,{0,-1,0},{0,h*.985f,0},.16f*h/8.4f,.030f);
+  // the dark heart of the tree, so that no sky shows through the middle
+  float env=rm*powf(sat(1-p.y/h),.85f)*.40f;d=min(d,max(rho-env,max(h*.10f-p.y,p.y-h*.93f))*.7f);
+  for(int i=0;i<N[q];i++){float t=(i+.6f*h01(hsh(i*7+k)))/(float)N[q],y0=h*(.09f+.89f*powf(t,.90f)),L=rm*powf(1-t,.82f)*(.70f+.55f*h01(hsh(i*11+k*3)))+.13f;if(p.y>y0+.55f||p.y<y0-.95f*L-.4f||rho>L+.6f)continue;
+    float da=phi-(i*2.39996f+.7f*(h01(hsh(i*13+k*5))-.5f));da-=2*PI*floorf(da/(2*PI)+.5f);if(fabsf(da)>1.5f&&rho>.35f)continue;float u=rho*cosf(da),lat=rho*sinf(da),s=sat(u/L),sag=.30f+.34f*h01(hsh(i*17+k))+.12f*(1-t);
+    float yc=y0+.16f*L*s-sag*L*powf(s,1.9f)-.55f*lat*lat/max(.25f,L*.5f),fan=sinf(PI*min(1.f,.10f+s*.78f)),wd=(.07f+.24f*L*fan)*(1+.22f*sinf(u*19+i*2.f))+.03f,th=.055f+.060f*L*(1-.55f*s);
+    V e{max(0.f,u-L)+max(0.f,-u),p.y-yc,lat};float dl=sqrtf((e.z/wd)*(e.z/wd)+(e.y/th)*(e.y/th)+(e.x/th)*(e.x/th));d=uni(d,(dl-1)*min(wd,th)*.75f,.045f);}
+  return d+.050f*fbm3(p*3.6f,3,k*7)*sat(rho*2)+.020f*noise3(p*10.f,k);}
+static float shape(int k,V p){if(k>=TREE)return spruce(k,p);float S=KIND[k].half.y/21,s=sqrtf(S);uint32_t id;float f1,f2;                       // sizes of the breaks go with the size of the stone
   V w{fbm3(p*(.09f/s),3,1),fbm3(p*(.09f/s)+V{9,2,4},3,5),fbm3(p*(.09f/s)+V{3,8,1},3,9)};V q=p+w*(1.9f*s);float d=body(k,q);if(d>5*s+1)return d;
   // blocks: every cell of the rock stands out by its own amount, and the joints between them have opened
   V c=turnY(q,.35f);c.y+=.30f*c.x-.16f*c.z;V cs{4.6f*s,3.1f*s,3.8f*s};voro3({c.x/cs.x,c.y/cs.y,c.z/cs.z},f1,f2,id,k);float e=f2-f1;d+=(h01(hsh(id^5))-.55f)*1.35f*s*sst(0,.22f,e);d+=.62f*s*(1-sst(.0f,.13f,e));
@@ -64,7 +75,9 @@ static vector<Place> choose(const Grid&H){vector<Place>L;Rng R(2024);auto put=[&
   // boulders in the way
   const float B[][3]={{610,-7,1.2f},{790,8,1.3f},{905,-9,1.1f},{1160,12,1.6f},{1345,-20,1.5f},{1470,-14,1.7f},{1575,14,1.3f},{1720,-12,1.6f},{1735,16,1.2f},{1850,10,1.4f},{2000,-13,1.5f},{2085,13,1.3f},{2290,-9,1.4f},{2430,9,1.0f},{2610,-10,1.1f},{2880,-18,1.7f},{2960,22,1.6f},{3060,4,1.5f},{3155,26,1.7f},{3200,-28,1.5f}};
   for(auto&b:B){put(6,b[0],b[1],b[2],R.f(0,6.28f),.55f,.25f);if(R.f()<.6f)put(6,b[0]+R.f(-5,5),b[1]+R.f(4,8)*(R.f()<.5f?-1:1),b[2]*R.f(.4f,.7f),R.f(0,6.28f),.5f,.25f);}
-  return L;}
+  // the forest begins where the air grows thicker: in groups, never on the run, never on a doorstep
+  int trees=0;vector<V>T;for(int i=0;i<9000&&trees<270;i++){float z,x;bool camp=trees<95;if(camp){V c=siteAt(0);float a=R.f()*6.283f,r=R.f(SITES[0].r+7,SITES[0].r+85);x=c.x+r*cosf(a);z=c.z+r*sinf(a);}else{z=R.f(2330,3620);Key K=keyAt(z);float d=(R.f()<.5f?-1:1)*(K.w+4+powf(R.f(),1.5f)*95),q=courseDX(z);x=cx(z)+d*sqrtf(1+q*q);}if(z>3690||z<2300)continue;float q=courseDX(z),side=(x-cx(z))/sqrtf(1+q*q);if(z<3440&&fabsf(side)<keyAt(z).w+3.5f)continue;float y=H.smooth(x,z);if(y>2560||y<1985)continue;float gx=(H.smooth(x+2,z)-H.smooth(x-2,z))/4,gz=(H.smooth(x,z+2)-H.smooth(x,z-2))/4;if(gx*gx+gz*gz>.62f)continue;if(fbm2(x*.021f,z*.021f,2,640)<(camp?-.22f:-.05f)+.5f*sst(2420,2560,y))continue;bool ok=true;for(int k=0;k<NSITE&&ok;k++){V c=siteAt(k);if(hypotf(c.x-x,c.z-z)<SITES[k].r+(k==0?8:5))ok=false;}for(V t:T)if(ok&&hypotf(t.x-x,t.z-z)<3.4f)ok=false;for(auto&p:L)if(ok&&p.k<TREE&&hypotf(p.p.x-x,p.p.z-z)<KIND[p.k].half.x*p.s+1.5f)ok=false;if(!ok)continue;int k=R.f()<.24f?9:R.f()<.45f?8:7;float s=k==9?R.f(.7f,1.35f):R.f(.72f,1.28f);T.push_back({x,y,z});L.push_back({k,{x,y-.12f*s,z},s,R.f(0,6.283f),R.f(-.03f,.03f),R.f(-.03f,.03f)});trees++;}
+  {V c=siteAt(0);int n=0;for(V t:T)n+=hypotf(t.x-c.x,t.z-c.z)<SITES[0].r+90;printf("%d trees, %d round the camp (radius %.0f)\n",trees,n,SITES[0].r);}return L;}
 int main(int c,char**v){string m=v[1],o=v[2];
   if(m=="shapes"){for(int k=0;k<NK;k++){Sdf s;s.make(k,false);Mesh g=nets(s,k);saveSdf(o+"/stone_"+std::to_string(k)+".sdf",s);FILE*f=fopen((o+"/stone_"+std::to_string(k)+".mesh").c_str(),"wb");int a=g.p.size(),b=g.t.size();fwrite(&a,4,1,f);fwrite(&b,4,1,f);fwrite(g.p.data(),12,a,f);fwrite(g.n.data(),12,a,f);fwrite(g.ao.data(),4,a,f);fwrite(g.t.data(),4,b,f);fclose(f);printf("%s %d points %d triangles\n",KIND[k].n,a,b/3);}return 0;}
   Grid h(NN,NC,NX0,NZ0),s=h;h.load(o+"/near_h.f32");Sdf S[NK];for(int k=0;k<NK;k++)loadSdf(o+"/stone_"+std::to_string(k)+".sdf",S[k]);
@@ -73,7 +86,7 @@ int main(int c,char**v){string m=v[1],o=v[2];
     Grid R(NN,NC,NX0,NZ0,0);for(auto&P:L){const Kind&K=KIND[P.k];float r=(K.half.x+3)*P.s+9;int i0=(P.p.x-r-NX0)/NC,i1=(P.p.x+r-NX0)/NC,j0=(P.p.z-r-NZ0)/NC,j1=(P.p.z+r-NZ0)/NC;Q4 q=qc(turn(P));
       #pragma omp parallel for
       for(int j=max(0,j0);j<=min(NN-1,j1);j++)for(int i=max(0,i0);i<=min(NN-1,i1);i++){float x=NX0+i*NC,z=NZ0+j*NC,g=H.at(i,j);V l=qr(q,V{x,g+.4f,z}-P.p)*(1/P.s);float d=S[P.k].in(l)?S[P.k].s(l)*P.s:max(0.f,S[P.k].s(l)*P.s)+len(l-V{clampf(l.x,-K.half.x,K.half.x),clampf(l.y,-K.base,K.half.y*2),clampf(l.z,-K.half.z,K.half.z)})*P.s;
-          float up=min(1.7f,.35f*K.half.x*P.s*.4f)*expf(-max(d,0.f)/(1.6f+.10f*K.half.x*P.s));s.at(i,j)+=up*(P.k==4?.4f:1);
+          float up=(P.k>=TREE?.8f:1.f)*min(P.k>=TREE?.45f:1.7f,.35f*K.half.x*P.s*.4f)*expf(-max(d,0.f)/(1.6f+.10f*K.half.x*P.s));s.at(i,j)+=up*(P.k==4?.4f:1);
           // how high it stands here
           float top=0;for(float y=K.half.y*2*P.s;y>0;y-=S[P.k].c*P.s*1.5f){V a=qr(q,V{x,P.p.y+y,z}-P.p)*(1/P.s);if(S[P.k].in(a)&&S[P.k].s(a)<0){top=P.p.y+y;break;}}if(top>0&&P.k!=4)R.at(i,j)=max(R.at(i,j),top-(h.at(i,j)+s.at(i,j)));}}
     // houses throw their shadow too, and the page is told where they are
