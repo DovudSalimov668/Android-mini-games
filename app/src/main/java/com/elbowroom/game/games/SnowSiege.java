@@ -161,13 +161,7 @@ public class SnowSiege extends MiniGame {
             }
             float s = f[2];
             shadow(c, f[0], f[1] + s * 0.9f, s * 1.25f);
-            circ(c, f[0], f[1], s + 3.5f, 0xFF6F93BC);
-            gcirc(c, f[0], f[1], s, WHITE, 0xFFC2DAF2);
-            circ(c, f[0], f[1] - s * 0.7f, s * 0.62f + 3.5f, 0xFF6F93BC);
-            gcirc(c, f[0], f[1] - s * 0.7f, s * 0.62f, WHITE, 0xFFCFE3F6);
-            for (int q = -1; q <= 1; q += 2) circ(c, f[0] + q * s * 0.2f, f[1] - s * 0.8f, 3, INK);
-            poly(c, 0xFFFF9440, f[0] - 2, f[1] - s * 0.72f, f[0] - 2, f[1] - s * 0.58f, f[0] + s * 0.42f, f[1] - s * 0.6f);
-            for (int q = 0; q < 2; q++) circ(c, f[0], f[1] - s * 0.1f + q * s * 0.36f, 3, INK);
+            Scene.snowman(c, f[0], f[1], s);
         }
         drawGoods(c);
         for (int k = 0; k < M; k++) if (bl[k] > 0) {

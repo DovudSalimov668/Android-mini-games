@@ -20,6 +20,10 @@ public class KartAstrophe extends MiniGame {
     final int[] ik = new int[ITEMS];
     float total;
 
+    protected boolean sameScenery() {
+        return false;
+    }
+
     protected void init() {
         theme = Scene.CITY;
         limit = 60;

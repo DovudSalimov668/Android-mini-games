@@ -148,6 +148,7 @@ public class FeedTheBeast extends MiniGame {
         }
         float bo = sin(time * 3) * 2;
         dot(c, x, y, 100 + bo, 0xFF8A62E8);
+        Scene.hide(c, x, y, 98 + bo, 98 + bo, false, 0xFF8A62E8);
         for (int k = 0; k < 7; k++) circ(c, x + cos(k * 0.9f + 2) * 74, y + sin(k * 0.9f + 2) * 74, 9 - k % 3 * 2, 0x55FFFFFF);
         for (int s = -1; s <= 1; s++) {
             dot(c, x + s * 48, y - 90 + Math.abs(s) * 16, 22, WHITE);

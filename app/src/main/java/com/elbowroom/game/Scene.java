@@ -1,6 +1,7 @@
 package com.elbowroom.game;
 
 import static com.elbowroom.game.Art.*;
+import static com.elbowroom.game.MiniGame.clamp;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -28,7 +29,7 @@ public final class Scene {
     // ---------------------------------------------------------------- props
 
     /** Props are painted in detail once and then copied, whatever their size. */
-    private static final int TREE = 0, PINE = 1, WHITE_PINE = 2, BUSH = 3, PALM = 4, ROCK = 5, CLOUD = 6, CACTUS = 7, HOUSE = 8, WHITE_HOUSE = 9, CRATE = 10;
+    private static final int TREE = 0, PINE = 1, WHITE_PINE = 2, BUSH = 3, PALM = 4, ROCK = 5, CLOUD = 6, CACTUS = 7, HOUSE = 8, WHITE_HOUSE = 9, CRATE = 10, GOOSE = 11, LOUD_GOOSE = 12, SNOWMAN = 13, FLEECE = 14, SCALES = 15, WARTS = 16;
     private static final int SHELF = 26, PL = 112, PT = 158, PW0 = 224, PH0 = 200;
     private static final Bitmap[] PROP = new Bitmap[SHELF];
     private static final long[] PROP_OF = new long[SHELF], PROP_AT = new long[SHELF];
@@ -45,7 +46,7 @@ public final class Scene {
         }
         if (at < 0) {
             at = old;
-            float z = fine ? 1.7f : 1.15f, keep = res;
+            float z = (fine ? 1.7f : 1.15f) * (kind == GOOSE || kind == LOUD_GOOSE ? 1.5f : 1), keep = res;
             boolean was = lite;
             int w = Math.round(PW0 * z), h = Math.round(PH0 * z);
             if (PROP[at] == null || PROP[at].getWidth() != w) PROP[at] = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -110,6 +111,34 @@ public final class Scene {
 
     public static void crate(Canvas c, float x, float y, float s) {
         prop(c, CRATE, 0, 0, x, y, s / 40);
+    }
+
+    /** The goose, r is half of its body. */
+    static void goose(Canvas c, float x, float y, float r, float dir, boolean open) {
+        c.save();
+        c.translate(x, y);
+        c.scale(dir, 1);
+        prop(c, open ? LOUD_GOOSE : GOOSE, 0, 0, 0, r / 3, r / 60);
+        c.restore();
+    }
+
+    /** A snowman; s is the radius of the lower ball around x, y. */
+    public static void snowman(Canvas c, float x, float y, float s) {
+        prop(c, SNOWMAN, 0, 0, x, y, s / 32);
+    }
+
+    /** The wool of a sheep. */
+    public static void fleece(Canvas c, float x, float y, float r, int col) {
+        prop(c, FLEECE, col, 0, x, y + r * 0.9f, r / 40);
+    }
+
+    /** Scales, or warts, over an oval that has been painted. */
+    public static void hide(Canvas c, float x, float y, float rx, float ry, boolean scales, int col) {
+        c.save();
+        c.translate(x, y);
+        c.scale(1, ry / rx);
+        prop(c, scales ? SCALES : WARTS, col, 0, 0, rx * 58 / 90, rx / 90);
+        c.restore();
     }
 
     private static float cos(double a) {
@@ -311,6 +340,115 @@ public final class Scene {
                 }
                 break;
             }
+            case GOOSE:
+            case LOUD_GOOSE: {
+                float gp = kind == LOUD_GOOSE ? 12 : 1.8f, y0 = -20;
+                int cool = 0xFFC4CCE8;
+                float[] tail = {-52, y0 + 6, -78, y0 - 10, -70, y0 + 4, -80, y0 + 10, -66, y0 + 14, -72, y0 + 24, -48, y0 + 30};
+                opoly(c, WHITE, 5, tail, 7);
+                for (int k = 0; k < 2; k++) {
+                    float g = k == 0 ? 4 : 0;
+                    int cc = k == 0 ? INK : 0xFFF6F8FF;
+                    oval(c, -12, y0 + 21, 51 + g, 33 + g, cc);
+                    line(c, 24, y0 + 14, 30, y0 - 46, 22 + g * 2, cc);
+                    circ(c, 33, y0 - 57, 19 + g, cc);
+                }
+                gbox(c, 20, y0 - 44, 26, y0 + 8, 3, 0x66FFFFFF, 0x00FFFFFF);
+                line(c, 38, y0 - 38, 35, y0 + 6, 5, 0x449FAEDC);
+                lit(c, -12, y0 + 21, 51, 33);
+                lit(c, 33, y0 - 57, 19, 19);
+                // down on the breast, then the wing with three rows of feathers
+                for (int k = 0; k < 60; k++) {
+                    float x = rr(r, -54, 36), y = y0 + rr(r, -4, 50), dx = (x + 12) / 47, dy = (y - y0 - 21) / 29;
+                    if (dx * dx + dy * dy < 1) arc(c, x, y, 3.4f, 20, 130, 1.2f, 0x669FAAD0);
+                }
+                float[] wing = {-46, y0 + 6, -20, y0 - 2, 6, y0 + 6, 12, y0 + 18, 0, y0 + 32, -30, y0 + 38, -62, y0 + 26};
+                opoly(c, cool, 1.4f, wing, 7);
+                gpoly(c, WHITE, 0xFFD8DFF4, wing, 7);
+                for (int row = 0; row < 3; row++) for (int k = 0; k < 7 - row; k++) {
+                    float x = -48 + k * 8.4f + row * 3, y = y0 + 27 - row * 8 - k * 0.6f;
+                    oval(c, x, y, 7, 4.6f, 0xFFB4BEDE);
+                    oval(c, x + 1.2f, y - 1.2f, 6.4f, 4, row == 0 ? 0xFFE4E9F8 : WHITE);
+                }
+                // neck feathers, cheek, eye
+                for (int k = 0; k < 14; k++) arc(c, 27 + k % 3 * 5 - 3, y0 - 40 + k * 3.6f, 3, 30, 120, 1.1f, 0x669FAAD0);
+                glow(c, 34, y0 - 50, 9, 0x66FF9AA8);
+                circ(c, 37, y0 - 61, 6, INK);
+                circ(c, 35.4f, y0 - 63, 2.1f, WHITE);
+                float bx = 48, by = y0 - 57;
+                poly(c, INK, bx - 3, by - 13 - gp, bx + 38, by - gp * 1.8f, bx - 3, by + 3 - gp * 0.4f);
+                poly(c, INK, bx - 3, by + 13 + gp, bx + 35, by + gp * 1.8f, bx - 3, by - 3 + gp * 0.4f);
+                if (kind == LOUD_GOOSE) poly(c, 0xFFE8506A, bx, by - 5, bx + 20, by - 3, bx + 20, by + 4, bx, by + 6);
+                float[] up = {bx, by - 8.4f - gp, bx + 30, by - gp * 1.8f, bx, by - gp * 0.4f}, low = {bx, by + 8.4f + gp, bx + 27, by + gp * 1.8f, bx, by + gp * 0.4f};
+                gpoly(c, 0xFFFFC05A, 0xFFF07A1E, up, 3);
+                gpoly(c, 0xFFF08A2A, 0xFFC85A14, low, 3);
+                circ(c, bx + 9, by - 4.5f - gp, 1.3f, 0xFF8A3A0A);
+                break;
+            }
+            case SNOWMAN: {
+                glow(c, 5, 30, 50, 0x55102040);
+                for (int k = 0; k < 2; k++) {
+                    float y = k == 0 ? 0 : -23, q = k == 0 ? 32 : 20;
+                    circ(c, 0, y, q + 3, 0xFF6F93BC);
+                    gcirc(c, 0, y, q, WHITE, 0xFFB4CFEE);
+                    Grain.lay(c, Grain.SNOW, -q, y - q, q, y + q, q, 90, 0x885A8AC8, 0xAAFFFFFF);
+                    lit(c, 0, y, q, q);
+                    sparkle(c, -q * 0.6f, y - q * 0.7f, q * 0.6f, y + q * 0.5f, 9, r);
+                    // scarf between the two
+                    if (k == 0) {
+                        obox(c, -17, -14, 17, -5, 4, 0xFFE8485A);
+                        obox(c, 7, -10, 15, 11, 3, 0xFFE8485A);
+                        for (int q0 = 0; q0 < 5; q0++) line(c, -13 + q0 * 7, -13, -13 + q0 * 7, -6, 2.2f, 0xFFFFE0E0);
+                    }
+                }
+                obox(c, -17, -14, 17, -6, 4, 0xFFE8485A);
+                for (int k = 0; k < 5; k++) line(c, -13 + k * 6.5f, -13, -13 + k * 6.5f, -7, 2, 0xFFFFD8D8);
+                for (int k = -1; k <= 1; k += 2) {
+                    line(c, k * 28, -2, k * 45, -17, 5, INK);
+                    line(c, k * 28, -2, k * 45, -17, 2.6f, 0xFF8A5A34);
+                    line(c, k * 39, -11, k * 46, -8, 2.6f, 0xFF8A5A34);
+                    circ(c, k * 7, -28, 3.2f, INK);
+                    circ(c, k * 7 - 1, -29, 1, WHITE);
+                }
+                float[] nose = {-2, -25, -2, -18, 17, -20};
+                opoly(c, 0xFFFF9440, 2, nose, 3);
+                for (int k = 0; k < 4; k++) circ(c, -7 + k * 4.4f, -14.5f - (k == 0 || k == 3 ? 1.6f : 0), 1.4f, INK);
+                for (int k = 0; k < 2; k++) dot(c, 0, 4 + k * 12, 3, 0xFF3A3450);
+                break;
+            }
+            case FLEECE: {
+                float[] p = new float[42];
+                for (int k = 0; k < 14; k++) {
+                    p[k * 3] = cos(k * 0.449) * 27;
+                    p[k * 3 + 1] = -36 + sin(k * 0.449) * 19;
+                    p[k * 3 + 2] = 18;
+                }
+                for (int k = 0; k < 14; k++) circ(c, p[k * 3], p[k * 3 + 1], 21, edge(a));
+                for (int k = 0; k < 14; k++) circ(c, p[k * 3], p[k * 3 + 1], 18, shade(a, 0.18f));
+                // curls, light ones on top
+                for (int k = 0; k < 150; k++) {
+                    float an = rr(r, 0, 6.283f), d = (float) Math.sqrt(r.nextFloat()), x = cos(an) * d * 39, y = -36 + sin(an) * d * 31, sun = clamp(0.62f - cos(an) * d * 0.3f - sin(an) * d * 0.42f, 0, 1);
+                    circ(c, x, y, 5, shade(a, 0.22f * (1 - sun)));
+                    arc(c, x, y, 3.2f, rr(r, 0, 360), 250, 1.5f, sun > 0.6f ? light(a, 0.7f) : shade(a, 0.3f));
+                }
+                break;
+            }
+            case SCALES:
+            case WARTS:
+                if (kind == SCALES) for (int j = -9; j < 10; j++) for (int i = -8; i < 9; i++) {
+                    float x = i * 12 + (j & 1) * 6, y = -58 + j * 9.6f;
+                    if (x * x + (y + 58) * (y + 58) > 82 * 82) continue;
+                    float sun = clamp(0.5f - x / 230 - (y + 58) / 170, 0, 1);
+                    arc(c, x, y, 6.2f, 10, 160, 1.7f, alpha(shade(a, 0.55f), 0.55f));
+                    arc(c, x, y - 1.6f, 5.2f, 25, 130, 1.1f, alpha(light(a, 0.6f), 0.5f * sun));
+                }
+                else for (int k = 0; k < 90; k++) {
+                    float an = rr(r, 0, 6.283f), d = (float) Math.sqrt(r.nextFloat()) * 84, x = cos(an) * d, y = -58 + sin(an) * d, z = rr(r, 1.5f, 5.5f);
+                    circ(c, x + 0.8f, y + 1.2f, z, alpha(shade(a, 0.5f), 0.45f));
+                    circ(c, x, y, z * 0.86f, alpha(light(a, 0.12f), 0.8f));
+                    circ(c, x - z * 0.3f, y - z * 0.3f, z * 0.32f, alpha(WHITE, 0.45f));
+                }
+                break;
             default: { // CRATE, 80 units wide
                 glow(c, 4, 42, 62, 0x66081020);
                 obox(c, -40, -40, 40, 40, 5, 0xFFC98F55);
@@ -459,6 +597,11 @@ public final class Scene {
                 py = ny;
             }
         }
+    }
+
+    /** Earth or rock of one square in a big picture. */
+    public static void earth(Canvas c, float l, float t, float s, boolean stone) {
+        Grain.tile(c, stone ? Grain.ROCK : Grain.DIRT, l, t, s, 330, 0x88201008, 0x44FFF0D8);
     }
 
     /** The surface of a real road. */

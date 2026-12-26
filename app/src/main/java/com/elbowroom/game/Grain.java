@@ -131,13 +131,22 @@ final class Grain {
         return PHOTO[k];
     }
 
+    /** One tile out of a surface that goes on behind its neighbours. */
+    static void tile(Canvas c, int k, float l, float t, float s, float size, int dark, int light) {
+        still = true;
+        lay(c, k, l, t, l + s, t + s, 0, size, dark, light);
+        still = false;
+    }
+
+    private static boolean still;
+
     /** Lays the relief of a photograph over a painted surface. size is the width of one tile in units. */
     static void lay(Canvas c, int k, float l, float t, float r, float b, float rad, float size, int dark, int light) {
         BitmapShader[] s = photo(k);
         if (s == null || s.length == 0) return;
         for (int e = 0; e < 2; e++) {
             M.setScale(size / WIDE[k], size / WIDE[k]);
-            M.postTranslate(l * 0.37f, t * 0.61f);
+            if (!still) M.postTranslate(l * 0.37f, t * 0.61f);
             s[e].setLocalMatrix(M);
             P.setShader(s[e]);
             P.setColor(e == 0 ? dark : light);

@@ -18,6 +18,10 @@ public class OrbitHoppers extends MiniGame {
     float comX = -999, comY, comVX, comVY, comIn = 8;
     static final int[] PC = {0xFFFF8FA3, 0xFF8FD3FF, 0xFFB9F27C, 0xFFFFD27A, 0xFFD3A4FF, 0xFF7FF0D0, 0xFFFFB07A, 0xFFE6E6FA};
 
+    protected boolean sameScenery() {
+        return false;
+    }
+
     protected void init() {
         theme = Scene.SPACE;
         rushes = true;

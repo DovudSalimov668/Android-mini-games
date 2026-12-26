@@ -745,7 +745,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 7.3", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 7.4", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

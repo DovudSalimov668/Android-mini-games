@@ -622,6 +622,7 @@ public class DeepDig extends BigGame {
             rect(c, l, t0, l + S, t0 + S, light(col, h0 % 5 * 0.014f));
             circ(c, l + h0 % 37 + 5, t0 + h0 / 5 % 37 + 5, 4 + h0 % 4, shade(col, 0.13f));
             circ(c, l + h0 / 7 % 37 + 5, t0 + h0 / 11 % 37 + 5, 3, light(col, 0.15f));
+            Scene.earth(c, l, t0, S, k == STONE || k == ROCK || k == BED);
             // grit; bevelled edges for stone
             int seed = h0 * 31 + 7;
             for (int q = 0; q < 16; q++) {

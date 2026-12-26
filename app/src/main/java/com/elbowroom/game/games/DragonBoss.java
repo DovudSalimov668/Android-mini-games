@@ -333,6 +333,7 @@ public class DragonBoss extends MiniGame {
             float[] w = {x0 + e * 40, y0 - 22, x0 + e * 92, y0 - 96 - fl, x0 + e * 172, y0 - 78 - fl, x0 + e * 148, y0 - 34 - fl * 0.6f, x0 + e * 116, y0 - 42 - fl * 0.4f, x0 + e * 98, y0 - 4, x0 + e * 72, y0 - 14};
             opoly(c, 0xFFE8604F, 9, w, 7);
             gpoly(c, 0xFFFF9A7A, 0xFFB8384A, w, 7);
+            for (int k = 0; k < 3; k++) line(c, x0 + e * 95, y0 - 92 - fl, x0 + e * (148 - k * 22), y0 - 38 - fl * 0.5f, 4, 0x88901F34);
             line(c, x0 + e * 42, y0 - 20, x0 + e * 96, y0 - 92 - fl, 9, dk);
         }
         for (int e = -1; e <= 1; e += 2) {
@@ -342,6 +343,7 @@ public class DragonBoss extends MiniGame {
         }
         oval(c, x0, y0 + 14, 78, 72, edge(g));
         oval(c, x0, y0 + 14, 74, 68, g);
+        Scene.hide(c, x0, y0 + 14, 74, 68, true, 0xFF3FA86A);
         lit(c, x0, y0 + 14, 74, 68);
         for (int k = 0; k < 4; k++) oval(c, x0, y0 + 30 + k * 12, 44 - k * 5, 9, k % 2 == 0 ? 0xFFFFE9A8 : 0xFFF0CF7A);
         // head
@@ -351,6 +353,7 @@ public class DragonBoss extends MiniGame {
             opoly(c, CREAM, 7, h, 3);
         }
         dot(c, hx, hy, 50, g);
+        Scene.hide(c, hx, hy, 50, 50, true, 0xFF3FA86A);
         oval(c, hx, hy + 20, 38, 24, edge(g));
         oval(c, hx, hy + 19, 34, 20, light(g, 0.25f));
         for (int e = -1; e <= 1; e += 2) {

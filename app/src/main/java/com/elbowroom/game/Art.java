@@ -665,21 +665,6 @@ public final class Art {
 
     /** A goose. dir -1 faces left, 1 faces right. */
     public static void goose(Canvas c, float x, float y, float r, float dir, boolean open) {
-        for (int k = 0; k < 2; k++) {
-            float g = k == 0 ? 4 : 0;
-            int cc = k == 0 ? INK : WHITE;
-            oval(c, x - dir * r * 0.2f, y + r * 0.35f, r * 0.85f + g, r * 0.55f + g, cc);
-            line(c, x + dir * r * 0.4f, y + r * 0.2f, x + dir * r * 0.5f, y - r * 0.8f, r * 0.36f + g * 2, cc);
-            circ(c, x + dir * r * 0.55f, y - r * 0.95f, r * 0.32f + g, cc);
-        }
-        lit(c, x - dir * r * 0.2f, y + r * 0.35f, r * 0.85f, r * 0.55f);
-        lit(c, x + dir * r * 0.55f, y - r * 0.95f, r * 0.32f, r * 0.32f);
-        float bx = x + dir * r * 0.8f, by = y - r * 0.95f, gp = open ? r * 0.2f : r * 0.03f;
-        poly(c, INK, bx - dir * 3, by - r * 0.22f - gp, bx + dir * (r * 0.55f + 5), by - gp * 1.8f, bx - dir * 3, by + 3 - gp * 0.4f);
-        poly(c, INK, bx - dir * 3, by + r * 0.22f + gp, bx + dir * (r * 0.5f + 5), by + gp * 1.8f, bx - dir * 3, by - 3 + gp * 0.4f);
-        poly(c, 0xFFFF9A3C, bx, by - r * 0.14f - gp, bx + dir * r * 0.5f, by - gp * 1.8f, bx, by - gp * 0.4f);
-        poly(c, 0xFFFF9A3C, bx, by + r * 0.14f + gp, bx + dir * r * 0.45f, by + gp * 1.8f, bx, by + gp * 0.4f);
-        circ(c, x + dir * r * 0.62f, y - r * 1.02f, r * 0.09f, INK);
-        arc(c, x - dir * r * 0.3f, y + r * 0.3f, r * 0.35f, 20, 140, 4, 0xFFC9C2D6);
+        Scene.goose(c, x, y, r, dir, open);
     }
 }

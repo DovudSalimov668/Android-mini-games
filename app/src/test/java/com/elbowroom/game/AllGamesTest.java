@@ -188,4 +188,26 @@ public class AllGamesTest {
             assertTrue(Games.NAME[id] + " looks blank", colours.size() > 6);
         }
     }
+
+    /** The background of the preview is used again for the game: it has to be the very same picture. */
+    @Test
+    public void sharedBackgroundsAreEqual() {
+        for (int id = 0; id < Games.END; id++) {
+            if (id >= Games.COUNT && id < Games.LEARN || !Games.make(id).sameScenery()) continue;
+            int first = 0;
+            for (int k = 0; k < 3; k++) {
+                MiniGame g = Games.make(id);
+                g.setup(4, null, 1440, 720, 0.5f, 100 + k * 977, true, false);
+                android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(180, 90, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c = new android.graphics.Canvas(b);
+                c.scale(0.125f, 0.125f);
+                g.scenery(c);
+                int[] px = new int[180 * 90];
+                b.getPixels(px, 0, 180, 0, 0, 180, 90);
+                int h = java.util.Arrays.hashCode(px);
+                if (k == 0) first = h;
+                assertEquals(Games.NAME[id], first, h);
+            }
+        }
+    }
 }

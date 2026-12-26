@@ -17,6 +17,10 @@ public class CannonKings extends MiniGame {
     float wind, windGoal, windIn = 6;
     float[] ground;
 
+    protected boolean sameScenery() {
+        return false;
+    }
+
     protected void init() {
         hearts(4);
         limit = 72;

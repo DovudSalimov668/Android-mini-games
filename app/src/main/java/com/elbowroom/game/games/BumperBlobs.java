@@ -162,6 +162,13 @@ public class BumperBlobs extends MiniGame {
             float[] p = {bx - s * 1.2f, by + s * 0.4f, bx - s * 0.6f, by - s * 0.5f, bx, by - s, bx + s * 0.5f, by - s * 0.4f, bx + s * 1.2f, by + s * 0.4f};
             opoly(c, 0xFFE6F8FF, 6, p, 5);
             gpoly(c, WHITE, 0xFF9CCFEA, p, 5);
+            java.util.Random z = new java.util.Random(k);
+            for (int e = 0; e < 9; e++) {
+                float ex = bx + (z.nextFloat() - 0.6f) * s, ey = by + s * (0.35f - z.nextFloat() * 0.8f);
+                if (Math.abs(ex - bx) < (ey - by + s) * 0.7f) line(c, ex, ey, ex + s * 0.16f, ey - s * 0.2f, 1.8f, e % 2 == 0 ? 0xAAFFFFFF : 0x664A9CD0);
+            }
+            poly(c, 0xCCFFFFFF, bx - s * 0.6f, by - s * 0.5f, bx, by - s, bx - s * 0.12f, by - s * 0.42f);
+            oval(c, bx, by + s * 0.42f, s * 1.25f, 4, 0x99FFFFFF);
             poly(c, 0x443A8FC0, bx, by - s, bx + s * 0.5f, by - s * 0.4f, bx + s * 1.2f, by + s * 0.4f, bx + s * 0.2f, by + s * 0.4f);
         }
     }

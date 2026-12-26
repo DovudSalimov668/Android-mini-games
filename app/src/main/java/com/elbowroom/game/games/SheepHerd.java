@@ -172,9 +172,7 @@ public class SheepHerd extends MiniGame {
             int wool = ram[k] ? 0xFF7A68A0 : 0xFFFFFFFF;
             shadow(c, sxx[k], syy[k] + r, r * 1.2f);
             for (int s = -1; s <= 1; s += 2) for (int q = -1; q <= 1; q += 2) line(c, sxx[k] + s * r * 0.45f + q * 3, y0 + r * 0.5f, sxx[k] + s * r * 0.45f + q * 4 + hop * s * 0.6f, syy[k] + r * 0.98f, 5, 0xFF3F3350);
-            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.6f, y0 + sin(q * 0.9f) * r * 0.46f, r * 0.55f + 3, edge(wool));
-            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.6f, y0 + sin(q * 0.9f) * r * 0.46f, r * 0.55f, shade(wool, 0.13f));
-            for (int q = 0; q < 7; q++) circ(c, sxx[k] + cos(q * 0.9f) * r * 0.55f - 2, y0 + sin(q * 0.9f) * r * 0.4f - 4, r * 0.43f, wool);
+            Scene.fleece(c, sxx[k], y0, r, wool);
             dot(c, hx, hy, r * 0.42f, ram[k] ? GOLD : 0xFF5A4A66);
             for (int s = -1; s <= 1; s += 2) {
                 oval(c, hx + s * r * 0.42f, hy - 2, r * 0.2f, r * 0.12f, ram[k] ? 0xFFB98A2A : 0xFF3F3350);

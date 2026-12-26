@@ -454,11 +454,30 @@ public abstract class MiniGame {
 
     private static final int EDGE = 16;
     private static final Bitmap[] PLATE = new Bitmap[2];
-    private static final MiniGame[] USER = new MiniGame[2];
+    /** What each picture shows, see {@link #place}. */
+    private static final String[] SHOWS = new String[2];
     private static int turnPlate;
     private static final RectF WHOLE = new RectF();
     private static final Paint COPY = new Paint(Paint.FILTER_BITMAP_FLAG);
     private int plate = -1;
+
+    private String place;
+
+    /** Does every game of this kind play in front of the same picture? Then the one of the preview serves the game as well. */
+    protected boolean sameScenery() {
+        return true;
+    }
+
+    private String place() {
+        StringBuilder b = new StringBuilder(getClass().getName()).append(n).append('/').append(W);
+        if (this instanceof PadGame) {
+            // the panels turn towards the people
+            for (int i = 0; i < n; i++) b.append(human[i] ? '+' : '-').append(upsideDown(i) ? '^' : '_');
+            if (this instanceof Lesson) for (int i = 0; i < n; i++) b.append(((Lesson) this).grade[i]);
+        }
+        if (!sameScenery()) b.append('#').append(System.identityHashCode(this));
+        return b.toString();
+    }
 
     /** Everything that never moves. Painted once per game, so it may be detailed. */
     protected void scenery(Canvas c) {
@@ -471,9 +490,14 @@ public abstract class MiniGame {
     public final void backdrop(Canvas c) {
         // Full-size games paint their own world.
         if (this instanceof BigGame) return;
-        if (plate < 0 || USER[plate] != this) {
+        if (place == null) place = place();
+        if (plate < 0 || !place.equals(SHOWS[plate])) {
+            plate = place.equals(SHOWS[0]) ? 0 : place.equals(SHOWS[1]) ? 1 : -1;
+            if (plate >= 0) turnPlate = plate;
+        }
+        if (plate < 0) {
             plate = turnPlate = 1 - turnPlate;
-            USER[plate] = this;
+            SHOWS[plate] = place;
             float s = Math.min(Art.fine ? 1.5f : 1, Art.res), keep = Art.res;
             int pw = Math.round((W + EDGE * 2) * s), ph = Math.round((H + EDGE * 2) * s);
             if (PLATE[plate] == null || PLATE[plate].getWidth() != pw || PLATE[plate].getHeight() != ph) PLATE[plate] = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
@@ -499,7 +523,7 @@ public abstract class MiniGame {
 
     /** Forgets the painted scenery, for example when a player changed colour. */
     public static void repaint() {
-        USER[0] = USER[1] = null;
+        SHOWS[0] = SHOWS[1] = null;
     }
 
     // ---------------------------------------------------------------- geometry of the seats
