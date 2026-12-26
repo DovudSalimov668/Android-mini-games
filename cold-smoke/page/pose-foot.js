@@ -69,6 +69,10 @@ export class FootPose extends Pose{
       // palms towards the thighs, not towards the sky
       const tn=qaxis(nrm(D),(i?-1:1)*mix(.55,.20,run*go)*(1-sit)*(1-(i===1?wave:0)));this.set(u,q1,S);this.set(fa,qnrm(qmul(qslerp(ONE,tn,.5),q2)),E);this.set(ha,qnrm(qmul(tn,q2)),W)}
     return this.J}
+  // he comes back to his feet somewhere else: no old steps
+  anew(p0,yaw,v,V){const p=mul(p0,1/(this.b.big||1)),m=this.m;this.F=null;this.on=false;this.inAir=false;this.holds=null;this.drop=0;if(m){m.p=[...p];m.y=p[1];m.yaw=yaw;m.v=v;m.V=[...V];m.w=0;m.push=0;m.bank=0}}
+  // what he stands on has moved, and his feet with it
+  carry(d0){const d=mul(d0,1/(this.b.big||1)),m=this.m;if(m){m.p=add(m.p,d);m.y+=d[1]}for(const o of this.F||[]){o.p=add(o.p,d);o.from.p=add(o.from.p,d);if(o.goal)o.goal.p=add(o.goal.p,[d[0],0,d[2]])}for(const h of this.holds||[]){h.p=add(h.p,d);if(h.from)h.from=add(h.from,d)}}
   // ---- what he is doing, taken from where he was: speed, turning, pushing off or braking, the lie of the land
   motion(t,dt,free){const m=this.m||(this.m={v:0,w:0,push:0,bank:0,slope:0,vy:0,dy:0,V:[0,0,0],yaw:t.yaw,p:[...t.p],y:t.p[1]}),D=sub(t.p,m.p),far=Math.hypot(D[0],D[2])>1.6||Math.abs(D[1])>2.5||!this.F,sp=Math.abs(t.speed||0),dir=[sin(t.yaw),0,cos(t.yaw)];m.D=D;m.p=[...t.p];
     if(far||!(dt>0)){if(this.F&&far)for(const o of this.F){o.p=add(o.p,D);o.from.p=add(o.from.p,D);if(t.h&&free&&!t.air)o.p[1]=t.h(o.p[0],o.p[2])}m.yaw=t.yaw;m.y=t.p[1];m.dy=0;if(far)this.holds=null}

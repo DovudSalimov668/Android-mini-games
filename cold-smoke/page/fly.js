@@ -16,7 +16,7 @@ export class Flight{
   // where the air goes up, and how fast
   lift(p){const W=this.R.w,h=W.h(p[0],p[2]),up=Math.max(0,p[1]-h),n=W.n(p[0],p[2]);let v=5*clamp(n[2]/n[1],0,.8)*Math.exp(-up/55);for(const w of this.warm){const d=dist(p,w.p);if(d<95)v+=6.4*Math.exp(-d*d/1500)*(1-sst(330,430,up))*sst(0,18,up)-.5*sst(38,60,d)*(1-sst(60,95,d))}return v}
   // ---- off he goes. on the ground it takes a slope; in the air nothing at all
-  open(){const R=this.R,W=R.w,b=R.on==='board',g=R.g;if(R.on==='sled')return R.tell('note','Get off the machine first');if(b&&g.down>0)return;const p=b?[...g.p]:[...R.p],v=b?[...g.v]:[R.v[0],R.air?R.vy:0,R.v[2]],hs=Math.hypot(v[0],v[2]),up=p[1]-W.h(p[0],p[2]);let a=hs>3?Math.atan2(v[0],v[2]):R.cy;
+  open(){const R=this.R,W=R.w,b=R.on==='board',g=R.g;if(R.on==='sled')return R.tell('note','Get off the machine first');R.moves.act=null;if(b&&g.down>0)return;const p=b?[...g.p]:[...R.p],v=b?[...g.v]:[R.v[0],R.air?R.vy:0,R.v[2]],hs=Math.hypot(v[0],v[2]),up=p[1]-W.h(p[0],p[2]);let a=hs>3?Math.atan2(v[0],v[2]):R.cy;
     if(up<2.5){let m=-1e9,k=a;for(const o of[0,.3,-.3,.6,-.6,.95,-.95]){const e=24,q=[p[0]+Math.sin(a+o)*e,p[2]+Math.cos(a+o)*e],f=W.h(p[0],p[2])-W.h(...q)-Math.abs(o)*1.2,s=R.solid.at([q[0],W.h(...q)+3,q[1]]);if(s>3&&f>m){m=f;k=a+o}}if(m<3.4){R.tell('note','Too flat to take off. Look down a slope');return}a=k}
     this.gear=b?(g.ski?'ski':'board'):'';if(b)g.run=false;R.sit=R.scope=null;R.on='fly';R.air=false;R.th=0;this.p=[p[0],p[1]+.15,p[2]];this.yaw=a;this.v=Math.max(11,hs);this.vy=up<2.5?3.4:Math.max(v[1],-14);this.bank=this.pit=0;this.k=0;this.t=0;this.br=0;this.climb=0;this.landed=null;this.low=0;R.p=this.p;R.a=a;if(hs>3||up<2.5)R.cy=a;this.cam=R.cam?.e?{e:[...R.cam.e],at:[...R.cam.at],fov:R.cam.fov}:null;R.cut();R.tell('flap');if(!this.told){this.told=true;R.tell('note',R.coarse?'Up dives, back slows, Down sinks':'W dive, S slow, A D turn, Space straight down')}}
   // the wing goes back into the pack
@@ -36,7 +36,7 @@ export class Flight{
     const v=this.vel();for(let i=0;i<3;i++)p[i]+=v[i]*dt;R.v=v;R.a=this.yaw;R.p=p;this.climb=ease(this.climb,this.vy,2,dt);
     this.beat=(this.beat||0)-dt;if(this.climb>.4&&this.beat<0){this.beat=.62/(1+this.climb*.32);R.tell('vario',this.climb)}
     // stone, wood and walls
-    const c=add(p,[0,.8,0]),s=R.solid.at(c);if(this.t>.4&&(s<.55||wall(R.t,p[0],p[2],p[1]+.3,.5)))return this.crash();{const q=add(p,qrot(this.q(),[0,5,0]));if(this.k>.9&&R.solid.at(q)<.7&&R.solid.hit&&R.solid.hit.k<7)return this.crash()}
+    const c=add(p,[0,.8,0]),s=R.solid.at(c);if(this.t>.4&&(s<.55||wall(R.t,p[0],p[2],p[1]+.3,.5)||R.south.B.at(add(p,[0,1.0,0]),.3)))return this.crash();{const q=add(p,qrot(this.q(),[0,5,0]));if(this.k>.9&&R.solid.at(q)<.7&&R.solid.hit&&R.solid.hit.k<7)return this.crash()}
     // low and fast pays
     if(gnd<8&&this.v>19&&this.t>3)this.low+=dt;else{if(this.low>1.3){const n=Math.round(this.low*9/5)*5;R.pay(n);R.tell('note',`Low flying: $${n}`)}this.low=0}
     const h=W.h(p[0],p[2]);if(p[1]<=h+.02&&this.t>.35){p[1]=h;const n=W.n(p[0],p[2]),hit=-dot(v,n);this.landed={d:dist(p,this.target),hit,v:this.v,t:R.T};R.tell('thud',{hit:Math.min(11,2+hit*1.2),p:[...p]});if(!this.gear&&(hit>6.8||this.v>23||n[1]<.70)||hit>12){R.hurtMe(mul(v,.55),hit>13);return}if(this.t>5){const soft=hit<2.4&&this.v<13;R.tell('note',soft?'Soft landing: $15':hit>4.6?'That was hard':'Landed');if(soft)R.pay(15)}this.leave(false)}}

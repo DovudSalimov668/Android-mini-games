@@ -1,8 +1,8 @@
 # Cold Smoke
 
 A run down one long mountain above a sea of clouds, on a snowboard or on skis, with near-photographic snow, rock and light.
-Plain JavaScript modules and WebGL 2, no build step, and no libraries but one small decoder. Everything the page needs is in `page/` (25 MB, of which
-one visit loads about 20).
+Plain JavaScript modules and WebGL 2, no build step, and no libraries but one small decoder. Everything the page needs is in `page/` (32 MB, of which
+one visit loads 20, and free roam 7 more).
 
 ## Play it here
 
@@ -51,7 +51,30 @@ need a decoder, which is fetched from jsDelivr (three.js 0.186.1) only then.
 
 ## Free roam
 
-A small open world on the same mountain. A camp of log houses lies at the bottom, four huts stand higher up, and people live there.
+An open world of two mountains with a sea of clouds between them. A camp of log houses lies at the foot of the run, four huts stand higher
+up, and people live there. A cable car goes from the camp over the clouds to the second mountain.
+
+**The second mountain**, drawn as finely as the first (4 km by 4 km at two metres to a point):
+
+- *Highgate*, a town of flat roofs, a rope bridge, a water tower and a crane; *The Wall*, a cliff of 325 m; *Mirror Lake* under the peak;
+  *The Mast* on the highest point, 48 m of ladder.
+- Two hot-air balloons, one there and one at the camp: climb in, fly up, step out whenever you like.
+- Two lines to slide down, one from the crane, one 1.6 km long from the top of the mast.
+
+**What a body can do**
+
+- *Parkour*: Shift runs over crates and low walls by itself. Space at a wall runs up it and grabs the edge, Space along a wall runs along
+  it, Space again jumps off. On an edge he hangs, moves sideways, climbs up or lets go. C slides, downhill for as long as it goes down.
+  C or Space just before landing rolls, which saves falls of up to 30 m. Roofs, containers and boulders can be stood on.
+- *Rope*: Q throws a hook at anything within 75 m, a wall, a tree, a rock, a cable. Swing, Space pulls up, C lets out, Q lets go. On the
+  board or on skis the rope pulls him forward.
+- *Cables*: E hangs on, also on those of the cable car. S brakes.
+- *Free fall* begins by itself on a long fall: W dives head first (270 km/h), S slows, Space spreads a wingsuit, V opens the paraglider.
+  Flying close past the snow pays. If he forgets to open his wing, the pack does it.
+- *Slow motion*: Z, for seven seconds, then it fills up again.
+- *Map*: M shows both mountains. Click a place to go there or to jump from the sky above it, or put a mark of your own anywhere.
+
+And on both mountains:
 
 - Walk, run and jump; take a snowmobile and drive anywhere; strap in and ride from wherever you stand.
 - B puts on the snowboard, N the skis, anywhere outside.
@@ -64,7 +87,8 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
   whoever walks, drives or rides over them, and are still there next time.
 - A paraglider is in the backpack: V opens it on any slope, on foot, on skis or on the board, and in the air. W dives, S slows,
   Space sinks straight down. Air rises along slopes and where birds circle. Flying low and fast pays.
-- Eight jobs, marked by yellow light, pay money. One is post by air: nine rings and a target in the snow. One is a race against three snowmobiles, up the valley and back.
+- Eleven jobs, marked by yellow light, pay money. Among them post by air through nine rings, a race against three snowmobiles, a run over the
+  roofs against the clock, rings to fall through, and a lamp to change on top of the mast.
 - A forest of snow-laden spruces. Hit a trunk and the snow comes down.
 - A yeti lives in the wood below the Cloud hut. He throws snowballs back, runs from engines, and becomes a friend for a soup. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
@@ -73,7 +97,9 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - Small things: sit by the fire, look through the telescope, switch the lights, knock on doors, talk, build and break snowmen,
   practise with snowballs, sleep until the sky has changed.
 
-W A S D moves and drives, the mouse looks round, Shift runs, C walks slowly, L opens Customise, E uses, F or a click throws, H is the horn, R the radio, G a firework.
+W A S D moves and drives, the mouse looks round, Shift runs, Space jumps and climbs, C slides, rolls or walks slowly, Q is the rope, Z slow motion,
+M the map, L opens Customise, E uses, F or a click throws, H is the horn, R the radio, G a firework. On a gamepad the stick clicks are slow motion and
+rope, the triggers duck and run, and Back opens the map.
 
 ## How the picture is made
 
@@ -81,12 +107,12 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 
 | Program | What it makes |
 | --- | --- |
-| `world.cpp` | The mountain: ridges cut by running water, crags, then snow that falls and slides until it lies still |
+| `world.cpp` | Both mountains: ridges cut by running water, crags, then snow that falls and slides until it lies still |
 | `rocks.cpp`, `thin.mjs` | Seven sculpted stones, 239 of them placed along the run, each with its own baked light |
 | `light.cpp` | Sun and open sky for every point of the ground |
 | `sky.cpp` | The sky, high cloud, the cloud sea and the far ranges, as one picture for each of the four skies. The sun, or the moon, always stands in the same place, so the baked shadows fit them all |
 | `rider.cpp`, `thin-rider.mjs` | The rider: every garment with its own folds, tied to seventeen bones. Built with `-DSKI` he stands on skis |
-| `props.cpp`, `thin-props.mjs` | Log houses, the snowmobile, the bunker inside and out, and small things |
+| `props.cpp`, `thin-props.mjs` | Log houses, the snowmobile, the bunker inside and out, the town, cable car, crane and balloons, and small things |
 | `pack.py` | Packs all of it into `page/data` |
 
 | Page module | What is in it |
@@ -102,6 +128,8 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `yeti.js` | What the yeti does |
 | `wood.js`, `make.js` | The axe, falling trees and the splitting block; building |
 | `fly.js`, `wing.js` | How the paraglider flies; the cloth, its lines, rings and birds |
+| `south.js`, `blocks.js`, `cords.js`, `atlas.js` | The second mountain: town, cable car, balloons, mast, lake, jobs; what can be stood on; ropes, cables, ice and the wingsuit's cloth; the big map |
+| `moves.js`, `pose-free.js` | Parkour, rope, cables, free fall, slow motion; how he holds himself meanwhile |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and
@@ -118,6 +146,8 @@ the can't-fall mode is checked. `test/play.js` opens the real page and presses r
 `test/roam.js` plays free
 roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
 the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` says what they have to reach), `test/cost.js` counts what a picture costs,
+`test/abilities.js` plays every new ability, the three jobs of the second mountain and the map, and checks that no limb jumps between two
+pictures, `test/view.js` takes pictures from anywhere,
 `test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
 `test/mirror.js` photographs it. `test/rig.js` says which bones it finds in a character file, `test/own.js` brings files into the real page and
 plays with them. The characters used for this are other people's work and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
