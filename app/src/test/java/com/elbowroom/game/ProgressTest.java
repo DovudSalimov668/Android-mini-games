@@ -155,7 +155,7 @@ public class ProgressTest {
         // The pointer starts in the middle; from there to PARTY
         s.pads.key(5, Pads.Y, false);
         for (int k = 0; k < 20; k++) {
-            s.pads.axes(5, 0.55f, 1, 0);
+            s.pads.axes(5, -0.35f, 1, 0);
             run(s, 1);
         }
         s.pads.axes(5, 0, 0, 0);
