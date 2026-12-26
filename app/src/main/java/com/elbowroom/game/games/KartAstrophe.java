@@ -199,11 +199,19 @@ public class KartAstrophe extends MiniGame {
             float x = r.nextFloat() * W, y = r.nextFloat() * H;
             for (int q = -1; q <= 1; q++) line(c, x, y, x + q * 4, y - 9, 2.6f, 0x662F7A35);
         }
+        Scene.grass(c, 0, 0, W, H, 60, 0xFF6FBC5E, r);
+        Scene.skin(c, Scene.GRASS, 0, 0, W, H, 0);
         for (int k = 0; k < S; k += 8) glow(c, tx[k], ty[k] + 14, HALF + 40, 0x44000000);
         road(c, HALF * 2 + 34, 0xFF33264F);
         for (int k = 0; k < S; k += 3) line(c, tx[k], ty[k], tx[k + 3], ty[k + 3], HALF * 2 + 24, k / 3 % 2 == 0 ? 0xFFFF5F6D : WHITE);
         road(c, HALF * 2 + 4, 0xFF6A6488);
         road(c, HALF * 2 - 22, 0xFF787299);
+        // asphalt: grit, tyre marks, cracks
+        for (int k = 0; k < 4200; k++) {
+            float q = r.nextFloat() * total, o = r.nextFloat() * 1.8f - 0.9f;
+            circ(c, wx(q, o), wy(q, o), 0.8f + r.nextFloat(), k % 3 == 0 ? 0x44FFFFFF : 0x44201838);
+        }
+        for (int e = -1; e <= 1; e += 2) for (float q = 0; q < total; q += 12) if ((int) (q / 170) % 3 != 0) line(c, wx(q, e * 0.26f), wy(q, e * 0.26f), wx(q + 12, e * 0.26f), wy(q + 12, e * 0.26f), 5, 0x33180F28);
         for (int k = 0; k < S; k += 6) line(c, tx[k], ty[k], tx[k + 3], ty[k + 3], 5, 0x88FFFFFF);
         // chequered line
         for (int a = 0; a < 10; a++) for (int b = 0; b < 2; b++) {

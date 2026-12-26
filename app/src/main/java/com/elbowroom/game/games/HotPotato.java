@@ -119,6 +119,12 @@ public class HotPotato extends MiniGame {
         oval(c, cx, cy, aw * 0.275f, ah * 0.25f, 0xFF5A3218);
         oval(c, cx, cy - 2, aw * 0.265f, ah * 0.24f, 0xFFCB8B4F);
         oval(c, cx, cy - 4, aw * 0.235f, ah * 0.205f, 0xFFDDA066);
+        java.util.Random r = new java.util.Random(3);
+        for (int k = 0; k < 170; k++) {
+            // fibres of the table
+            float y = r.nextFloat() * 2 - 1, w = (float) Math.sqrt(1 - y * y) * aw * 0.25f, x = cx + (r.nextFloat() * 2 - 1) * w * 0.8f, l = Math.min(w, 20 + r.nextFloat() * 90);
+            line(c, Math.max(cx - w, x - l), cy - 4 + y * ah * 0.22f, Math.min(cx + w, x + l), cy - 4 + y * ah * 0.22f + 1, 1.7f, k % 3 == 0 ? 0x55FFE6B8 : 0x33702F08);
+        }
         for (int k = 0; k < 6; k++) arc(c, cx + (k - 2.5f) * 60, cy + 40, 90 + k * 12, 230, 50, 3, 0x33502A10);
         for (int k = 0; k < 4; k++) {
             float q = k * 1.571f + 0.785f;

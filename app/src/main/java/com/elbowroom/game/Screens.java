@@ -113,7 +113,8 @@ final class Screens {
 
     /** Draws a painted scene, kept as one picture so that it costs next to nothing per frame. */
     private void scene(Canvas c, int theme) {
-        int w = Math.round(s.W), h = Math.round(H);
+        float z = fine ? Math.min(1.5f, Math.max(1, res)) : 1;
+        int w = Math.round(s.W * z), h = Math.round(H * z);
         if (plate == null || plate.getWidth() != w) {
             plate = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             plateOf = -1;
@@ -121,8 +122,9 @@ final class Screens {
         if (plateOf != theme) {
             plateOf = theme;
             float keep = res;
-            res = 1;
+            res = z;
             Canvas m = new Canvas(plate);
+            m.scale(z, z);
             if (theme == home()) village(m);
             else Scene.paint(m, theme, s.W, H, 77);
             res = keep;
@@ -743,7 +745,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 7.1", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 7.2", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

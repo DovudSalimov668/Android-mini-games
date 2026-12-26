@@ -173,6 +173,7 @@ public class BumperBlobs extends MiniGame {
         gcirc(c, cx, cy + 24, r + 9, 0xFF7FB9DA, 0xFF2F78A8);
         circ(c, cx, cy, r + 10, 0xFFFFFFFF);
         gcirc(c, cx, cy, r, 0xFFEFFBFF, 0xFFAEDDF4);
+        if (!lite) Scene.skin(c, Scene.ICE, cx - r, cy - r, cx + r, cy + r, r);
         ring(c, cx, cy, r * 0.62f, 5, 0x668FCDEB);
         ring(c, cx, cy, r * 0.22f, 5, 0x668FCDEB);
         for (int k = 0; k < 12; k++) {

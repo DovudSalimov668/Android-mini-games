@@ -356,6 +356,8 @@ public final class Art {
     public static float res = 1.5f;
     /** Simple graphics for weak phones. */
     public static boolean lite;
+    /** A strong phone: pictures that are painted once get all the pixels of the screen and every small thing. */
+    public static boolean fine;
 
     private static final int CACHE = 256;
     private static final Path[] PATHS = new Path[CACHE];

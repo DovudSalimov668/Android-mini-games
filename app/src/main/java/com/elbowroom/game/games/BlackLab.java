@@ -834,6 +834,8 @@ public class BlackLab extends BigGame {
                     break;
                 default:
             }
+            // dirt, scratches and a little wear
+            if (k > 0 && k != 10) Scene.wear64(c, k);
             tex[k] = new int[TX * TX];
             b.getPixels(tex[k], 0, TX, 0, 0, TX, TX);
             // Pixels that shine by themselves lose their top bit.

@@ -101,6 +101,7 @@ public class RedLightGoose extends MiniGame {
         for (int i = 0; i < n; i++) {
             float y = ly(i);
             gbox(c, ax + 16, y - 2, f + 14, y + 46, 20, 0xFFE0B77A, 0xFFC99558);
+            Scene.skin(c, Scene.DIRT, ax + 16, y - 2, f + 14, y + 46, 20);
             for (int k = 0; k < 26; k++) circ(c, ax + 34 + k * (dist + 20) / 26, y + 8 + k * 17 % 32, 2.6f, 0x55805020);
             Scene.bush(c, ax + 46, y - 20, 0.5f, 0xFF57B257);
         }

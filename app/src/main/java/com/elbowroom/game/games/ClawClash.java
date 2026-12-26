@@ -641,21 +641,30 @@ public class ClawClash extends BigGame {
     private static Bitmap back(int k) {
         if (BACK[k] != null) return BACK[k];
         for (int q = 0; q < BACK.length; q++) BACK[q] = null;
-        Bitmap b = Bitmap.createBitmap(1000, 500, Bitmap.Config.RGB_565);
+        float z = fine ? 1.7f : 1;
+        Bitmap b = Bitmap.createBitmap(Math.round(1000 * z), Math.round(500 * z), Bitmap.Config.RGB_565);
         BACK[k] = b;
         Canvas c = new Canvas(b);
         float keep = res;
-        res = 0.8f;
+        c.scale(z, z);
+        res = z;
         java.util.Random r = new java.util.Random(k + 2);
         if (k == 0) {
             gbox(c, 0, 0, 1000, 500, 0, 0xFF2A1A5E, 0xFFFF7A6A);
             for (int q = 0; q < 60; q++) circ(c, r.nextFloat() * 1000, r.nextFloat() * 200, 1.4f, 0xCCFFFFFF);
+            Scene.haze(c, 1000, 330, 0x66FFA0B0);
             glow(c, 700, 330, 230, 0xAAFFD27A);
             circ(c, 700, 330, 62, 0xFFFFE9A8);
             for (int pass = 0; pass < 3; pass++) for (float x0 = -20; x0 < 1010; ) {
                 float w = 40 + r.nextFloat() * 60, h = 130 + pass * -20 + r.nextFloat() * (190 - pass * 30);
                 rect(c, x0, 500 - h, x0 + w - 3, 500, pass == 0 ? 0xFF8A4A8E : pass == 1 ? 0xFF5A2F78 : 0xFF33205A);
                 for (float yy = 512 - h; yy < 494; yy += 13) for (float xx = x0 + 6; xx < x0 + w - 11; xx += 12) if (r.nextInt(5) < 2 + pass) rect(c, xx, yy, xx + 6, yy + 7, pass == 0 ? 0x66FFE9A8 : 0xFFFFD27A);
+                rect(c, x0, 500 - h, x0 + 2.5f, 500, 0x55FFB0A0);
+                rect(c, x0 - 2, 500 - h, x0 + w - 1, 503 - h, 0x33FFFFFF);
+                if (r.nextInt(3) == 0) {
+                    line(c, x0 + w / 2, 500 - h, x0 + w / 2, 482 - h, 1.6f, 0xFF33205A);
+                    circ(c, x0 + w / 2, 481 - h, 2, 0xFFFF5F6D);
+                }
                 x0 += w;
             }
         } else if (k == 1) {
@@ -673,9 +682,10 @@ public class ClawClash extends BigGame {
             gbox(c, 0, 0, 1000, 500, 0, 0xFF080616, 0xFF1C1440);
             for (int q = 0; q < 260; q++) circ(c, r.nextFloat() * 1000, r.nextFloat() * 500, 0.6f + r.nextFloat() * 1.4f, 0xDDFFFFFF);
             for (int q = 0; q < 12; q++) glow(c, 150 + r.nextFloat() * 700, 60 + r.nextFloat() * 300, 130 + r.nextFloat() * 120, q % 2 == 0 ? 0x446A4BFF : 0x44FF5FA8);
-            dot(c, 760, 150, 96, 0xFF4F9BE8);
+            Scene.nebula(c, 1000, 500, 0xFF8A5FFF);
+            Scene.planet(c, 760, 150, 96, 0xFF4F9BE8);
             for (int q = 0; q < 6; q++) oval(c, 700 + q * 24, 120 + q * 13 % 60, 26, 10, 0x8876D08A);
-            dot(c, 210, 330, 44, 0xFFC98A5A);
+            Scene.planet(c, 210, 330, 44, 0xFFC98A5A);
             arc(c, 210, 330, 74, 150, 240, 7, 0xAAE8C89A);
         } else if (k == 4) {
             gbox(c, 0, 0, 1000, 340, 0, 0xFF3A6AC8, 0xFFFFD0A0);

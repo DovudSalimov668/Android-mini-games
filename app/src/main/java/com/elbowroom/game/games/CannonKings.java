@@ -152,10 +152,21 @@ public class CannonKings extends MiniGame {
             float x = k * 20 - 10, y = ground[k], z = ground[k + 1];
             poly(c, 0xFF7A5236, x, y, x + 21, z, x + 21, H + 30, x, H + 30);
         }
+        java.util.Random g = new java.util.Random(8);
+        for (int k = 0; k < 900; k++) {
+            // layers of earth, stones and roots
+            float x = g.nextFloat() * W, y = land(x) + 26 + g.nextFloat() * 260;
+            if (k % 9 == 0) line(c, x, y, x + 14 + g.nextFloat() * 30, y + g.nextFloat() * 5, 2.4f, 0x44301408);
+            else circ(c, x, y, 1.2f + g.nextFloat() * 3, k % 3 == 0 ? 0x66D8A878 : 0x55401C08);
+        }
         for (int k = 0; k + 1 < ground.length; k++) {
             float x = k * 20 - 10;
             line(c, x, ground[k] + 12, x + 20, ground[k + 1] + 12, 26, 0xFF4F9F4A);
             line(c, x, ground[k] + 6, x + 20, ground[k + 1] + 6, 15, 0xFF7CCB5F);
+        }
+        for (int k = 0; k < 420; k++) {
+            float x = g.nextFloat() * W, y = land(x) + 3 + g.nextFloat() * 12;
+            line(c, x, y, x + g.nextFloat() * 6 - 3, y - 6 - g.nextFloat() * 7, 2, k % 2 == 0 ? 0xFF9ADF78 : 0xFF5FB04F);
         }
         java.util.Random r = new java.util.Random(2);
         for (int k = 0; k < 40; k++) {

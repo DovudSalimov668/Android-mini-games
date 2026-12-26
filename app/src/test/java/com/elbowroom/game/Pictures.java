@@ -29,7 +29,8 @@ public class Pictures {
         Art.init(RuntimeEnvironment.getApplication().getAssets());
         for (int i = 0; i < 4; i++) Look.apply(i);
         Tr.ru = Boolean.getBoolean("ru");
-        for (int id = Integer.getInteger("from", 0); id < Games.END; id++) {
+        Art.fine = true;
+        for (int id = Integer.getInteger("from", 0); id < Integer.getInteger("to", Games.END); id++) {
             Bitmap b = id >= Games.LEARN ? Screens.lessonPicture(id, 0.9f) : id < Games.COUNT ? Screens.picture(id, 1440, 0.6f) : Screens.bigPicture(id, 1440, 0.9f);
             FileOutputStream f = new FileOutputStream(new File(out, (Tr.ru ? "ru" : "") + id + ".png"));
             b.compress(Bitmap.CompressFormat.PNG, 100, f);

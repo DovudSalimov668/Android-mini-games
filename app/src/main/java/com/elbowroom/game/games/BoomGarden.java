@@ -341,8 +341,10 @@ public class BoomGarden extends MiniGame {
         slab(c, gx - 12, gy - 12, gx + co * q + 12, gy + ro * q + 8, 14, 12, 0xFF3F8F4A);
         for (int k = 0; k < cell.length; k++) {
             float x0 = gx + k % co * q, y0 = gy + k / co * q;
-            rect(c, x0, y0, x0 + q, y0 + q, (k % co + k / co) % 2 == 0 ? 0xFFA6DE7C : 0xFF97D46E);
+            rect(c, x0, y0, x0 + q, y0 + q, (k % co + k / co) % 2 == 0 ? 0xFFA6DE7C : 0xFF8FCC66);
         }
+        Scene.skin(c, Scene.GRASS, gx, gy, gx + co * q, gy + ro * q, 0);
+        Scene.grass(c, gx + 6, gy + 12, gx + co * q - 6, gy + ro * q - 4, 60, 0xFF97D46E, new java.util.Random(4));
     }
 
     void bush(Canvas c, float x0, float y0) {

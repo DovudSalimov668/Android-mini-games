@@ -6,8 +6,8 @@ import java.util.Random;
 
 /** Pooled particles, shock waves and floating words. Nothing is allocated while a game is running. */
 public final class Fx {
-    private static final int N = 220, M = 16, W = 10;
-    private static final int DOT = 0, SPARK = 1, SMOKE = 2, STAR = 3, PAPER = 4, DROP = 5;
+    private static final int N = 260, M = 16, W = 10;
+    private static final int DOT = 0, SPARK = 1, SMOKE = 2, STAR = 3, PAPER = 4, DROP = 5, FLASH = 6;
     private final float[] x = new float[N], y = new float[N], vx = new float[N], vy = new float[N], life = new float[N], max = new float[N], size = new float[N],
             grav = new float[N], rot = new float[N], spin = new float[N];
     private final int[] col = new int[N], kind = new int[N];
@@ -54,6 +54,11 @@ public final class Fx {
             float a = r(0, 6.283f), v = speed * r(0.3f, 1), cs = (float) Math.cos(a), sn = (float) Math.sin(a);
             if (i % 3 == 0) add(SPARK, px, py, cs * v * 1.35f, sn * v * 1.35f, r(0.2f, 0.45f), r(4, 7), 60, Art.light(c, 0.55f));
             else add(DOT, px, py, cs * v, sn * v, r(0.35f, 0.75f), r(5, 12), 420, c);
+        }
+        if (count >= 8 && !Art.lite) {
+            // a flash of light, and a little smoke that stays behind
+            add(FLASH, px, py, 0, 0, 0.22f, 40 + count * 4, 0, Art.light(c, 0.35f));
+            for (int i = 0; i < 3; i++) smoke(px + r(-10, 10), py + r(-10, 10), r(14, 24), Art.alpha(Art.shade(c, 0.35f), 0.35f));
         }
         if (count >= 10) wave(px, py, 34 + count * 3.4f, c);
     }
@@ -142,7 +147,11 @@ public final class Fx {
             if (life[i] <= 0) continue;
             float k = life[i] / max[i], s = size[i];
             switch (kind[i]) {
+                case FLASH:
+                    Art.glow(c, x[i], y[i], s * (1.6f - 0.6f * k), Art.alpha(col[i], k * 0.9f));
+                    break;
                 case SPARK:
+                    if (!Art.lite && s > 5) Art.glow(c, x[i], y[i], s * 2.2f, Art.alpha(col[i], k * 0.5f));
                     float v = (float) Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]) + 1, l = Math.min(34, v * 0.07f) * k;
                     Art.line(c, x[i], y[i], x[i] - vx[i] / v * l, y[i] - vy[i] / v * l, s * 0.6f * k + 1, Art.alpha(col[i], Math.min(1, k * 2)));
                     break;
@@ -150,7 +159,11 @@ public final class Fx {
                     Art.glow(c, x[i], y[i], s * (2.1f - k), Art.alpha(col[i], k * 0.85f));
                     break;
                 case STAR:
-                    Art.star(c, x[i], y[i], s * Math.min(1, k * 2), rot[i], col[i]);
+                    float q = s * Math.min(1, k * 2);
+                    if (!Art.lite) Art.glow(c, x[i], y[i], q * 2, Art.alpha(col[i], 0.45f * k));
+                    Art.star(c, x[i], y[i], q * 1.22f, rot[i], Art.shade(col[i], 0.45f));
+                    Art.star(c, x[i], y[i], q, rot[i], col[i]);
+                    Art.star(c, x[i] - q * 0.08f, y[i] - q * 0.1f, q * 0.5f, rot[i], Art.light(col[i], 0.6f));
                     break;
                 case PAPER:
                     float f = (float) Math.cos(rot[i] * 2) * s * 0.6f;

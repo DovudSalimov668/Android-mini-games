@@ -1016,14 +1016,17 @@ public class Nightfall extends BigGame {
 
     /** The ground, painted once per game at a reduced size. */
     private Bitmap ground0;
-    private static final float GS = 0.6f;
+    /** Pixels per unit of the painted ground. */
+    private static float gs0() {
+        return fine ? 1 : 0.6f;
+    }
 
     private void paintGround() {
-        ground0 = Bitmap.createBitmap((int) (WW * GS), (int) (WH * GS), Bitmap.Config.RGB_565);
+        ground0 = Bitmap.createBitmap((int) (WW * gs0()), (int) (WH * gs0()), Bitmap.Config.RGB_565);
         Canvas c = new Canvas(ground0);
         float keep = res;
-        res = GS;
-        c.scale(GS, GS);
+        res = gs0();
+        c.scale(gs0(), gs0());
         java.util.Random r = new java.util.Random(5);
         if (stage == 0) {
             gbox(c, 0, 0, WW, WH, 0, 0xFF4F7A55, 0xFF3F6650);
@@ -1032,8 +1035,11 @@ public class Nightfall extends BigGame {
                 float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
                 for (int q = -1; q <= 1; q++) line(c, x0, y0, x0 + q * 5, y0 - 12, 3, k % 3 == 0 ? 0xFF7FB06A : 0xFF35593F);
             }
+            Scene.skin(c, Scene.GRASS, 0, 0, WW, WH, 0, 1.4f);
+            Scene.grass(c, 0, 0, WW, WH, 260, 0xFF4A7552, r);
             // the road
             gbox(c, 0, WH / 2 - 96, WW, WH / 2 + 96, 0, 0xFF565B70, 0xFF474B60);
+            Scene.skin(c, Scene.STONE, 0, WH / 2 - 96, WW, WH / 2 + 96, 0);
             for (int k = 0; k < 160; k++) circ(c, r.nextFloat() * WW, WH / 2 - 90 + r.nextFloat() * 180, 2 + r.nextFloat() * 4, 0x33202338);
             for (float x0 = 0; x0 < WW; x0 += 110) box(c, x0, WH / 2 - 5, x0 + 62, WH / 2 + 5, 2, 0xFFD8C878);
             for (int e = -1; e <= 1; e += 2) line(c, 0, WH / 2 + e * 96, WW, WH / 2 + e * 96, 8, 0xFF8A8FA8);
@@ -1049,6 +1055,8 @@ public class Nightfall extends BigGame {
                 float x0 = r.nextFloat() * WW, y0 = r.nextFloat() * WH;
                 for (int q = -1; q <= 1; q++) line(c, x0, y0, x0 + q * 5, y0 - 11, 3, k % 3 == 0 ? 0xFF6F8A74 : 0xFF33443E);
             }
+            Scene.skin(c, Scene.GRASS, 0, 0, WW, WH, 0, 1.4f);
+            Scene.grass(c, 0, 0, WW, WH, 220, 0xFF455A54, r);
             // gravel paths that cross in the middle
             for (int pass = 0; pass < 2; pass++) {
                 int col = pass == 0 ? 0xFF6A6874 : 0xFF7E7B88;
@@ -1066,6 +1074,7 @@ public class Nightfall extends BigGame {
         } else {
             gbox(c, 0, 0, WW, WH, 0, 0xFFB8C8E4, 0xFF9FB2D4);
             for (int k = 0; k < 80; k++) glow(c, r.nextFloat() * WW, r.nextFloat() * WH, 80 + r.nextFloat() * 170, k % 2 == 0 ? 0x66FFFFFF : 0x336A82B0);
+            Scene.skin(c, Scene.SNOWY, 0, 0, WW, WH, 0, 1.8f);
             for (int pass = 0; pass < 2; pass++) {
                 int col = pass == 0 ? 0xFF8A98B8 : 0xFF9CA9C6;
                 line(c, 0, WH / 2, WW, WH / 2, pass == 0 ? 130 : 110, col);

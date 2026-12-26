@@ -127,6 +127,8 @@ public class FenceFarm extends MiniGame {
             float x = gx + (b % cols + 0.5f) * cell, y = gy + (b / cols + 0.5f) * cell, h = cell / 2 - 9;
             gbox(c, x - h, y - h, x + h, y + h, 16, 0xFFA8DC7C, 0xFF86C462);
             java.util.Random r = new java.util.Random(b);
+            Scene.skin(c, Scene.GRASS, x - h, y - h, x + h, y + h, 16);
+            Scene.grass(c, x - h + 10, y - h + 14, x + h - 10, y + h - 6, 6, 0xFF97D06F, r);
             for (int k = 0; k < 7; k++) {
                 float qx = x - h + 14 + r.nextFloat() * (h * 2 - 28), qy = y - h + 18 + r.nextFloat() * (h * 2 - 30);
                 if (k == 0) Scene.flower(c, qx, qy, 0.9f, r.nextBoolean() ? WHITE : 0xFFFF9BD2);

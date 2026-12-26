@@ -139,6 +139,7 @@ public abstract class PadGame extends MiniGame {
             enter(c, i);
             backdrop(c, i);
             c.restore();
+            Grain.rub(c, Grain.CLOUDS, l + 12, t + 12, r - 12, b - 12, 16, 1.9f, 1.9f, 0, 0x16201038);
             Art.gbox(c, l + 12, t + 12, r - 12, t + 30, 14, 0x40201030, 0x00201030);
         }
     }

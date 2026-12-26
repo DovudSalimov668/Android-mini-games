@@ -574,14 +574,17 @@ public class GoalStorm extends BigGame {
     // ---------------------------------------------------------------- picture
 
     private Bitmap plate;
-    private static final float PS = 0.75f;
+    /** Pixels per unit of the painted ground. */
+    private static float ps0() {
+        return fine ? 1.3f : 0.75f;
+    }
 
     private void paintPitch() {
-        plate = Bitmap.createBitmap(Math.round(W * PS), Math.round(H * PS), Bitmap.Config.RGB_565);
+        plate = Bitmap.createBitmap(Math.round(W * ps0()), Math.round(H * ps0()), Bitmap.Config.RGB_565);
         Canvas c = new Canvas(plate);
-        c.scale(PS, PS);
+        c.scale(ps0(), ps0());
         float keep = res;
-        res = PS;
+        res = ps0();
         java.util.Random r = new java.util.Random(level + 4);
         int[] stand = {0xFF2F3A6E, 0xFFE8CB84, 0xFF3A5A8A, 0xFF4A4458}, g0 = {0xFF57B04F, 0xFFF0D898, 0xFFD6EEFC, 0xFF6A6E80}, g1 = {0xFF4DA247, 0xFFE8CC86, 0xFFC4E4F8, 0xFF626678};
         rect(c, 0, 0, W, H, stand[level]);
@@ -622,6 +625,8 @@ public class GoalStorm extends BigGame {
         }
         int m = 12;
         for (int k = 0; k < m; k++) rect(c, L() + (R() - L()) * k / m, T, L() + (R() - L()) * (k + 1) / m + 1, D, k % 2 == 0 ? g0[level] : g1[level]);
+        Scene.skin(c, level == 0 ? Scene.GRASS : level == 1 ? Scene.SAND : level == 2 ? Scene.ICE : Scene.STONE, L(), T, R(), D, 0);
+        if (level == 0) Scene.grass(c, L() + 6, T + 12, R() - 6, D - 2, 40, 0xFF55AC4D, r);
         for (int k = 0; k < 160; k++) {
             float x0 = L() + r.nextFloat() * (R() - L()), y0 = T + r.nextFloat() * (D - T);
             if (level == 0) line(c, x0, y0, x0 + 3, y0 - 6, 2, 0x3320502A);

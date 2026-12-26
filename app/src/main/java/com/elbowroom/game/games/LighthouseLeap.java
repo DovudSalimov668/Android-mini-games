@@ -125,6 +125,7 @@ public class LighthouseLeap extends MiniGame {
             float x = r.nextFloat() * W, y = 90 + r.nextFloat() * (H - 90), s = 14 + r.nextFloat() * 26;
             arc(c, x, y, s, 210, 120, 4, k % 2 == 0 ? 0x333FA0FF : 0x22FFFFFF);
         }
+        Scene.water(c, W, H, 0.13f);
         glow(c, cx, cy + 20, rx * 0.95f, 0x66000820);
         Scene.rock(c, cx - 60, cy + 66, 1.5f, 0xFF6A6890);
         Scene.rock(c, cx + 64, cy + 60, 1.6f, 0xFF5E5C86);

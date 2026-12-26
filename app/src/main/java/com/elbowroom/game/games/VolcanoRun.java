@@ -125,7 +125,10 @@ public class VolcanoRun extends MiniGame {
             glow(c, x, cy, half * 2.2f, 0x55100410);
             box(c, x - half - 26, -30, x + half + 26, H + 30, 0, edge(0xFF6A4458));
             gbox(c, x - half - 22, -30, x + half + 22, H + 30, 0, 0xFF7A5068, 0xFF5A3048);
+            Scene.skin(c, Scene.STONE, x - half - 22, -30, x + half + 22, H + 30, 0);
+            for (float y = 0; y < H; y += 46) for (int e = -1; e <= 1; e += 2) line(c, x + e * (half + 2), y, x + e * (half + 20), y + 5, 3, 0x66301028);
             gbox(c, x - half, -30, x + half, H + 30, 0, 0xFF3A1A34, 0xFF6A2430);
+            Scene.skin(c, Scene.STONE, x - half, -30, x + half, H + 30, 0);
         }
     }
 

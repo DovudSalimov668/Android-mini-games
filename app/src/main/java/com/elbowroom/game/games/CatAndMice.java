@@ -139,6 +139,8 @@ public class CatAndMice extends MiniGame {
     protected void scenery(Canvas c) {
         for (int q = 0; q < 26; q++) gbox(c, q * W / 24 - 20, -20, q * W / 24 + W / 48 - 20, cy + 84, 0, 0xFFFFD9A8, 0xFFF0B27C);
         for (int q = 0; q < 26; q++) gbox(c, q * W / 24 - 20 + W / 48, -20, q * W / 24 + W / 24 - 20, cy + 84, 0, 0xFFFFE6C0, 0xFFF6C492);
+        // wallpaper: small flowers between the stripes
+        for (int q = 0; q < 25; q++) for (int k = 0; k < 7; k++) Scene.flower(c, q * W / 24 - 5, 44 + k * 62 + q % 2 * 31, 0.62f, q % 2 == 0 ? 0xFFFFA8B8 : 0xFFFFFFFF);
         for (int s = -1; s <= 1; s += 2) {
             float x = cx + s * W * 0.27f;
             obox(c, x - 74, 96, x + 74, 214, 6, 0xFFB5723A);

@@ -247,6 +247,8 @@ public final class Look {
             } else if (layer == 0) k.body(c);
             else k.outfit(c);
         }
+        coat(body, z, k.animal);
+        lamp(front[old], z, 0.5f);
         // A rim in the player's colour around everything keeps look-alikes apart, even when small.
         Canvas c = new Canvas(back[old]);
         Paint rim = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -264,6 +266,67 @@ public final class Look {
         res = keep;
         time = time0;
         return old;
+    }
+
+    private static final Paint ON = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+    static {
+        ON.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+        ON.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    /** Fur, feathers or scales over the painted body, then light. Only what is already painted takes the colour. */
+    private static void coat(Bitmap b, int z, int animal) {
+        Canvas c = new Canvas(b);
+        c.scale(z, z);
+        java.util.Random r = new java.util.Random(animal * 7 + 1);
+        boolean smooth = animal == FROG || animal == AXOLOTL || animal == SHARK || animal == ALIEN || animal == ELEPHANT, scales = animal == CROCODILE || animal == DRAGON, down = animal == PENGUIN || animal == OWL;
+        ON.setStyle(Paint.Style.STROKE);
+        if (scales) {
+            ON.setStrokeWidth(1);
+            for (int j = 0; j < 38; j++) for (int i = 0; i < 34; i++) {
+                float x = i * 7 + j % 2 * 3.5f, y = j * 6.6f;
+                ON.setColor(0x2E081018);
+                R.set(x - 3.6f, y - 4, x + 3.6f, y + 3);
+                c.drawArc(R, 10, 160, false, ON);
+                ON.setColor(0x26FFFFFF);
+                R.offset(0, -1);
+                c.drawArc(R, 200, 100, false, ON);
+            }
+        } else if (smooth) {
+            ON.setStyle(Paint.Style.FILL);
+            for (int k = 0; k < 90; k++) {
+                float x = r.nextFloat() * BW, y = r.nextFloat() * BH, q = 1 + r.nextFloat() * 3.2f;
+                ON.setColor(k % 2 == 0 ? 0x1CFFFFFF : 0x1A081020);
+                c.drawCircle(x, y, q, ON);
+            }
+        } else {
+            // hairs grow away from the nose and hang down a little
+            for (int k = 0; k < 3400; k++) {
+                float x = r.nextFloat() * BW, y = 20 + r.nextFloat() * (BH - 30), dx = x - BX;
+                // clothes have no hair
+                if (y > BY + 27 && dx < 46 && dx > -60) continue;
+                float dy = y - BY + 6, l = (float) Math.sqrt(dx * dx + dy * dy) + 1, len = (down ? 3 : 4.4f) + r.nextFloat() * 3.4f;
+                float vx = dx / l + (r.nextFloat() - 0.5f) * 0.7f, vy = dy / l + 0.55f + (r.nextFloat() - 0.5f) * 0.6f;
+                ON.setStrokeWidth(0.75f + r.nextFloat() * 0.5f);
+                ON.setColor(k % 2 == 0 ? 0x28FFFFFF : 0x201B0A20);
+                c.drawLine(x, y, x + vx * len, y + vy * len, ON);
+            }
+        }
+        lamp(b, z, 1);
+    }
+
+    /** One lamp for body and clothes: warm from the upper left, cool shade at the lower right, a thin bright line where the sky catches the edge. */
+    private static void lamp(Bitmap b, int z, float k) {
+        Canvas c = new Canvas(b);
+        c.scale(z, z);
+        ON.setStyle(Paint.Style.FILL);
+        ON.setColor(0xFF000000);
+        ON.setShader(new android.graphics.RadialGradient(BX - 34, BY - 58, 120, new int[]{alpha(0xFFFFF4D8, 0.3f * k), 0x00FFF4D8}, null, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, BW, BH, ON);
+        ON.setShader(new android.graphics.RadialGradient(BX - 22, BY - 30, 175, new int[]{0x001A1048, 0x001A1048, alpha(0xFF1A1048, 0.32f * k)}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, BW, BH, ON);
+        ON.setShader(null);
     }
 
     public static void draw(Canvas c, Look k, float x, float y, float r, float lx, float ly, int mood) {

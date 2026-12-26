@@ -178,10 +178,18 @@ public final class Shell {
         return "record" + game + "_" + level + (stage == 0 ? "" : "_" + stage);
     }
 
+    /** Set by the activity: enough memory for pictures as sharp as the screen. */
+    static boolean strong;
+
     void paintWith() {
         boolean was = Art.lite;
         Art.lite = graphics == 1 || graphics == 0 && slow;
-        if (was != Art.lite) MiniGame.repaint();
+        boolean sharp = Art.fine;
+        Art.fine = !Art.lite && (graphics == 2 || strong);
+        if (was != Art.lite || sharp != Art.fine) {
+            Scene.forget();
+            MiniGame.repaint();
+        }
     }
 
     /** Chosen anew in the settings: "auto" measures again. */

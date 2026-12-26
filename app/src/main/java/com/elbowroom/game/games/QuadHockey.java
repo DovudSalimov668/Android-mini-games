@@ -169,6 +169,7 @@ public class QuadHockey extends MiniGame {
         c.save();
         c.clipRect(ax, ay, ax + aw, ay + ah - 14);
         for (int k = 0; k < 14; k++) line(c, ax + k * 130 - 300, ay + ah, ax + k * 130 + 60, ay, k % 3 == 0 ? 26 : 8, 0x30FFFFFF);
+        Scene.skin(c, Scene.ICE, ax, ay, ax + aw, ay + ah, 0);
         line(c, cx, ay + 8, cx, ay + ah - 16, 8, 0xFFFF9AA4);
         if (n > 2) line(c, ax + 8, cy, ax + aw - 8, cy, 8, 0xFFFF9AA4);
         ring(c, cx, cy, 92, 8, 0xFF7DBDF2);

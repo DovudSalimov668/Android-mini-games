@@ -165,6 +165,7 @@ public class NeonGp extends BigGame {
         java.util.Random r = new java.util.Random(k + 3);
         int[] base = {0xFF150A34, 0xFFEAF3FC, 0xFF3A1A1E, 0xFFBFE4FF, 0xFF4F9A48, 0xFFE8B870, 0xFFFFD0E6, 0xFF8A8EA4};
         rect(c, 0, 0, WORLD, WORLD, base[k]);
+        if (k != 0) Scene.skin(c, k == 1 || k == 3 ? Scene.SNOWY : k == 4 ? Scene.GRASS : k == 5 ? Scene.SAND : Scene.STONE, 0, 0, WORLD, WORLD, 0, 5);
         if (k == 0) {
             for (int q = 0; q <= 32; q++) {
                 line(c, q * 128, 0, q * 128, WORLD, 9, q % 4 == 0 ? 0xFFB02AE0 : 0xFF3F2288);

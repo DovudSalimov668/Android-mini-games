@@ -520,6 +520,7 @@ public class SkyAces extends BigGame {
         java.util.Random r = new java.util.Random(level + 7);
         if (level == 0) {
             rect(c, 0, 0, WS, WS, 0xFF2F8FD8);
+            Scene.ripple(c, WS, 7, 0.3f);
             for (int k = 0; k < 500; k++) {
                 float x0 = r.nextFloat() * WS, y0 = r.nextFloat() * WS;
                 line(c, x0, y0, x0 + 60, y0 + 8, 9, 0x44BFE8FF);
@@ -539,6 +540,7 @@ public class SkyAces extends BigGame {
             }
         } else if (level == 1) {
             rect(c, 0, 0, WS, WS, 0xFFC8703E);
+            Scene.skin(c, Scene.SAND, 0, 0, WS, WS, 0, 6);
             for (int k = 0; k < 420; k++) glow(c, r.nextFloat() * WS, r.nextFloat() * WS, 120 + r.nextFloat() * 260, k % 2 == 0 ? 0x55E89A58 : 0x558A3E28);
             for (int k = 0; k < 5; k++) for (int pass = 0; pass < 3; pass++) {
                 float y0 = 400 + k * 1040, px = 0, py = y0;

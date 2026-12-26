@@ -590,24 +590,38 @@ public class TowerSiege extends BigGame {
     // ---------------------------------------------------------------- picture
 
     private Bitmap plate;
-    private static final float PS = 0.75f;
+    /** Pixels per unit of the painted ground. */
+    private static float ps0() {
+        return fine ? 1.3f : 0.75f;
+    }
 
     private void paintField() {
-        plate = Bitmap.createBitmap(Math.round(W * PS), Math.round(H * PS), Bitmap.Config.RGB_565);
+        plate = Bitmap.createBitmap(Math.round(W * ps0()), Math.round(H * ps0()), Bitmap.Config.RGB_565);
         Canvas c = new Canvas(plate);
-        c.scale(PS, PS);
+        c.scale(ps0(), ps0());
         float keep = res;
-        res = PS;
+        res = ps0();
         java.util.Random r = new java.util.Random(level + 6);
         int[] g0 = {0xFF7CC85C, 0xFFF0CE86, 0xFFE6F2FC}, g1 = {0xFF58A848, 0xFFDDB066, 0xFFBCD6F0}, rd = {0xFFD8B078, 0xFFC8904E, 0xFF9FB6CE}, rim = {0xFFB08A54, 0xFFA06E38, 0xFF7F98B4};
         gbox(c, 0, 0, W, H, 0, g0[level], g1[level]);
         for (int k = 0; k < 40; k++) glow(c, r.nextFloat() * W, r.nextFloat() * H, 70 + r.nextFloat() * 130, k % 2 == 0 ? 0x33FFFFFF : 0x22205020);
+        Scene.skin(c, level == 0 ? Scene.GRASS : level == 1 ? Scene.SAND : Scene.SNOWY, 0, 0, W, H, 0);
+        if (level == 0) Scene.grass(c, 0, 0, W, H, 120, 0xFF6AB850, r);
         if (level == 2) {
             // the river under the bridges
             gbox(c, W * 0.42f, 0, W * 0.5f, H, 0, 0xFF6FB8E8, 0xFF4F98D8);
             for (int k = 0; k < 22; k++) line(c, W * 0.43f + r.nextFloat() * 70, r.nextFloat() * H, W * 0.44f + r.nextFloat() * 70, r.nextFloat() * H, 3, 0x55FFFFFF);
         }
         for (int pass = 0; pass < 3; pass++) for (float[] w : way) for (int q = 2; q < w.length; q += 2) line(c, w[q - 2], w[q - 1], w[q], w[q + 1], new float[]{84, 72, 40}[pass], pass == 0 ? rim[level] : pass == 1 ? rd[level] : light(rd[level], 0.12f));
+        // pebbles, and ruts of the carts
+        for (float[] w : way) for (int q = 2; q < w.length; q += 2) {
+            float ux = w[q] - w[q - 2], uy = w[q + 1] - w[q - 1], ul = Math.max(1, dist(0, 0, ux, uy));
+            for (int e = -1; e <= 1; e += 2) line(c, w[q - 2] - uy / ul * e * 13, w[q - 1] + ux / ul * e * 13, w[q] - uy / ul * e * 13, w[q + 1] + ux / ul * e * 13, 5, 0x22402008);
+            for (int z = 0; z < ul / 3; z++) {
+                float u = r.nextFloat(), o = r.nextFloat() * 70 - 35, z0 = 1 + r.nextFloat() * 2.4f, x0 = w[q - 2] + ux * u - uy / ul * o, y0 = w[q - 1] + uy * u + ux / ul * o;
+                circ(c, x0, y0, z0, z % 3 == 0 ? 0x66FFFFFF : 0x44402008);
+            }
+        }
         for (float[] w : way) for (int q = 2; q < w.length; q += 2) for (int z = 0; z < 7; z++) {
             float u = r.nextFloat(), x0 = w[q - 2] + (w[q] - w[q - 2]) * u + (r.nextFloat() - 0.5f) * 50, y0 = w[q - 1] + (w[q + 1] - w[q - 1]) * u + (r.nextFloat() - 0.5f) * 50;
             oval(c, x0, y0, 6, 4, shade(rd[level], 0.16f));
@@ -622,6 +636,8 @@ public class TowerSiege extends BigGame {
             oval(c, px[k], py[k], 47, 30, INK);
             oval(c, px[k], py[k] - 2, 43, 27, 0xFFB9BCCB);
             oval(c, px[k], py[k] - 4, 34, 20, 0xFFD0D3E0);
+            for (int z = 0; z < 10; z++) line(c, px[k] + cos(z * 0.628f) * 35, py[k] - 3 + sin(z * 0.628f) * 21, px[k] + cos(z * 0.628f) * 43, py[k] - 2 + sin(z * 0.628f) * 27, 2, 0x66403A58);
+            for (int z = 0; z < 9; z++) circ(c, px[k] + r.nextFloat() * 50 - 25, py[k] - 4 + r.nextFloat() * 24 - 12, 1 + r.nextFloat() * 1.6f, 0x44403A58);
         }
         // decoration where nothing else is
         for (int tries = 0, put = 0; tries < 500 && put < 46; tries++) {

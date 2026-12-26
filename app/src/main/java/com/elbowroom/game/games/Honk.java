@@ -106,9 +106,12 @@ public class Honk extends MiniGame {
         glow(c, cx, 70, 320, 0x66FFD08A);
         float bx = cx, by = 190;
         obox(c, bx - 120, by - 96, bx + 120, by + 20, 4, 0xFFC94A4A);
+        for (int k = 1; k < 16; k++) line(c, bx - 120 + k * 15, by - 92, bx - 120 + k * 15, by + 16, 2, 0x44401018);
+        Scene.skin(c, Scene.WOOD, bx - 116, by - 92, bx + 116, by + 16, 2);
         float[] roof = {bx - 142, by - 92, bx - 90, by - 158, bx + 90, by - 158, bx + 142, by - 92};
         opoly(c, 0xFF6A4A52, 7, roof, 4);
         gpoly(c, 0xFF8F6A70, 0xFF553A44, roof, 4);
+        for (int k = 0; k < 5; k++) for (int q = 0; q < 20 - k * 2; q++) arc(c, bx - 118 + k * 12 + q * 12.4f, by - 98 - k * 13, 6, 0, 180, 2, 0x66301820);
         obox(c, bx - 40, by - 62, bx + 40, by + 20, 3, 0xFFF1E3D0);
         line(c, bx - 36, by - 58, bx + 36, by + 14, 8, 0xFFC94A4A);
         line(c, bx + 36, by - 58, bx - 36, by + 14, 8, 0xFFC94A4A);
@@ -120,6 +123,13 @@ public class Honk extends MiniGame {
         oval(c, cx, cy + 118, 330, 118, 0x55402010);
         oval(c, cx, cy + 110, 320, 110, 0xFFD8A868);
         oval(c, cx - 20, cy + 98, 270, 84, 0xFFE6BC80);
+        java.util.Random r = new java.util.Random(12);
+        for (int k = 0; k < 320; k++) {
+            // straw and grit on the trodden earth
+            float a = r.nextFloat() * 6.283f, d = (float) Math.sqrt(r.nextFloat()) * 0.97f, x = cx + cos(a) * 316 * d, y = cy + 110 + sin(a) * 106 * d, t0 = r.nextFloat() * 3.1f;
+            if (k % 3 == 0) line(c, x, y, x + cos(t0) * 9, y + sin(t0) * 5, 1.8f, k % 2 == 0 ? 0xAAFFF0B0 : 0x88B07A30);
+            else circ(c, x, y, 1 + r.nextFloat() * 2, k % 2 == 0 ? 0x66905820 : 0x66FFE9C0);
+        }
         for (int i = 0; i < n; i++) oval(c, spawnX(i, 0.72f), spawnY(i, 0.5f) + 46, 74, 26, alpha(COL[i], 0.55f));
     }
 

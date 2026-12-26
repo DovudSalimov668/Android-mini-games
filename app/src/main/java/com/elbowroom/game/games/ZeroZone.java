@@ -725,9 +725,10 @@ public class ZeroZone extends BigGame {
     private final float[] seg = new float[400];
 
     private void paintIsland() {
-        if (island == null) island = Bitmap.createBitmap(IS, IS, Bitmap.Config.RGB_565);
+        int size = fine ? IS * 2 : IS;
+        if (island == null || island.getWidth() != size) island = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565);
         Canvas c = new Canvas(island);
-        float keep = res, s = IS / WS;
+        float keep = res, s = size / WS;
         res = s;
         c.scale(s, s);
         java.util.Random r = new java.util.Random(8);
@@ -740,12 +741,28 @@ public class ZeroZone extends BigGame {
             glow(c, x0, y0, 360, alpha(land[q], 0.9f));
         }
         for (int k = 0; k < 900; k++) glow(c, r.nextFloat() * WS, r.nextFloat() * WS, 20 + r.nextFloat() * 60, k % 2 == 0 ? 0x22FFFFFF : 0x22102018);
+        // each land has a ground of its own
+        float m = WS / 2;
+        Scene.skin(c, Scene.GRASS, 0, 0, m, m, 0, 2);
+        Scene.skin(c, Scene.SAND, m, 0, WS, m, 0, 2);
+        Scene.skin(c, Scene.SNOWY, 0, m, m, WS, 0, 2.4f);
+        Scene.skin(c, Scene.DIRT, m, m, WS, WS, 0, 2);
+        Scene.grass(c, 0, 20, m, m, 500, 0xFF6FBF5C, r);
         // roads
         for (int e = 0; e < 2; e++) {
             int col = e == 0 ? 0xFFB59A72 : 0xFFCFB68C;
             line(c, 0, WS / 2, WS, WS / 2, e == 0 ? 116 : 96, col);
             line(c, WS / 2, 0, WS / 2, WS, e == 0 ? 116 : 96, col);
             ring(c, WS / 2, WS / 2, 210, e == 0 ? 90 : 72, col);
+        }
+        for (int k = 0; k < 900; k++) {
+            // wheel marks and gravel on the roads
+            float a = r.nextFloat() * WS, o = m + r.nextFloat() * 90 - 45;
+            circ(c, k % 2 == 0 ? a : o, k % 2 == 0 ? o : a, 1.5f + r.nextFloat() * 3, k % 3 == 0 ? 0x55FFF0CC : 0x44604020);
+        }
+        for (int e = -1; e <= 1; e += 2) {
+            line(c, 0, m + e * 20, WS, m + e * 20, 9, 0x22503010);
+            line(c, m + e * 20, 0, m + e * 20, WS, 9, 0x22503010);
         }
         for (int k = 0; k < roofs; k++) {
             float[] q = roof[k];
@@ -777,10 +794,7 @@ public class ZeroZone extends BigGame {
             else if (id == 2) Scene.pine(m, 0, 10, 1.4f, 0xFF3A8F6A, true);
             else if (id == 3) Scene.tree(m, 0, 10, 1.25f, 0xFFD8702E);
             else if (id == 4) Scene.rock(m, 0, 10, 1.4f, 0xFF98A0B8);
-            else if (id == 5) for (int e = 0; e < 9; e++) {
-                float g = e * 0.7f, q = e == 8 ? 0 : 44;
-                dot(m, cos(g) * q, -40 + sin(g) * q * 0.8f, 32, e % 2 == 0 ? 0xFF3F9A4A : 0xFF4FB05A);
-            }
+            else if (id == 5) Scene.bush(m, 0, -6, 1.9f, 0xFF45A450);
             else Scene.crate(m, 0, -18, 34);
             res = keep;
         }

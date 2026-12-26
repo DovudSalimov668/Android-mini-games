@@ -43,6 +43,9 @@ public final class MainActivity extends Activity implements Shell.Host {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         prefs = getSharedPreferences("elbowroom", MODE_PRIVATE);
         Art.init(getAssets());
+        android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+        ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+        Shell.strong = m.totalMem > 3700000000L && Runtime.getRuntime().availableProcessors() >= 8;
         Shell shell = new Shell(this, System.nanoTime());
         PackageManager pm = getPackageManager();
         shell.maxTouches = pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH_JAZZHAND) ? 10

@@ -474,7 +474,7 @@ public abstract class MiniGame {
         if (plate < 0 || USER[plate] != this) {
             plate = turnPlate = 1 - turnPlate;
             USER[plate] = this;
-            float s = Math.min(1, Art.res), keep = Art.res;
+            float s = Math.min(Art.fine ? 1.5f : 1, Art.res), keep = Art.res;
             int pw = Math.round((W + EDGE * 2) * s), ph = Math.round((H + EDGE * 2) * s);
             if (PLATE[plate] == null || PLATE[plate].getWidth() != pw || PLATE[plate].getHeight() != ph) PLATE[plate] = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
             Canvas m = new Canvas(PLATE[plate]);

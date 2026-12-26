@@ -710,10 +710,12 @@ public class Starfall extends BigGame {
     private void paintSky() {
         if (skyOf == sector && sky != null) return;
         skyOf = sector;
-        if (sky == null) sky = Bitmap.createBitmap(1000, 400, Bitmap.Config.RGB_565);
+        float z = fine ? 1.8f : 1;
+        if (sky == null) sky = Bitmap.createBitmap(Math.round(1000 * z), Math.round(400 * z), Bitmap.Config.RGB_565);
         Canvas c = new Canvas(sky);
+        c.scale(z, z);
         float keep = res;
-        res = 0.6f;
+        res = z;
         java.util.Random r = new java.util.Random(sector * 7 + 3);
         gbox(c, 0, 0, 1000, 400, 0, SKY0[sector], SKY1[sector]);
         for (int k = 0; k < 26; k++) {
@@ -724,7 +726,8 @@ public class Starfall extends BigGame {
             glow(c, x0 - 1000, y0, s, col);
             glow(c, x0 + 1000, y0, s, col);
         }
-        for (int k = 0; k < 170; k++) circ(c, r.nextFloat() * 1000, r.nextFloat() * 400, 0.6f + r.nextFloat(), 0xCCFFFFFF);
+        Scene.nebula(c, 1000, 400, HUE[sector]);
+        for (int k = 0; k < 420; k++) circ(c, r.nextFloat() * 1000, r.nextFloat() * 400, 0.6f + r.nextFloat(), 0xCCFFFFFF);
         if (sector == 3) {
             glow(c, 720, 330, 330, 0xCCFF8A2E);
             circ(c, 720, 330, 150, 0xFFFFC04A);
@@ -735,9 +738,9 @@ public class Starfall extends BigGame {
             circ(c, 660, 190, 84, 0xFF050308);
             arc(c, 660, 190, 88, 200, 140, 9, 0xFFFFC08A);
         } else {
-            dot(c, 690, 120, sector == 1 ? 74 : 96, sector == 0 ? 0xFFC98A5A : sector == 1 ? 0xFFE86FB8 : 0xFF9FD8F4);
+            Scene.planet(c, 690, 120, sector == 1 ? 74 : 96, sector == 0 ? 0xFFC98A5A : sector == 1 ? 0xFFE86FB8 : 0xFF9FD8F4);
             arc(c, 690, 120, sector == 1 ? 112 : 134, 155, 230, 9, alpha(light(HUE[sector], 0.3f), 0.8f));
-            dot(c, 240, 300, 30, light(SKY1[sector], 0.2f));
+            Scene.planet(c, 240, 300, 30, light(SKY1[sector], 0.3f));
         }
         rect(c, 0, 0, 1000, 400, 0x4A080614);
         res = keep;

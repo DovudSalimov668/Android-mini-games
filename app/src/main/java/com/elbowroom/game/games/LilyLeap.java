@@ -139,7 +139,8 @@ public class LilyLeap extends MiniGame {
             box(c, l - 7, -60, q + 7, H + 60, 30, 0x55FFFFFF);
             box(c, l + 8, -60, q + 12, H + 60, 30, 0x44082A4A);
             gbox(c, l, -60, q, H + 60, 28, light(col, 0.12f), shade(col, 0.12f));
-            for (int s = 0; s < 14; s++) {
+            Scene.skin(c, k == 1 ? Scene.SAND : Scene.GRASS, l, -60, q, H + 60, 28);
+            for (int s = 0; s < 34; s++) {
                 float x = l + 24 + r.nextFloat() * Math.max(10, q - l - 48), y = 40 + r.nextFloat() * (H - 80);
                 if (k == 1) circ(c, x, y, 3, 0x66A8743A);
                 else if (s % 3 == 0) Scene.flower(c, x, y, 1, s % 2 == 0 ? WHITE : 0xFFFF9BD2);

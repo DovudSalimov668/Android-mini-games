@@ -1059,7 +1059,10 @@ public class Depths extends BigGame {
     private Bitmap plate;
     private int plateOf = -1;
     private Lights lights;
-    private static final float PS = 0.66f;
+    /** Pixels per unit of the painted ground. */
+    private static float ps0() {
+        return fine ? 1.2f : 0.66f;
+    }
     static final int[][] STONE_COL = {{0xFF5E6488, 0xFF4F5576, 0xFF343A58, 0xFF8088B0}, {0xFF4F7A68, 0xFF44695C, 0xFF2A463E, 0xFF7FB894}, {0xFF6E4C48, 0xFF5E403E, 0xFF3A2628, 0xFFB07A5E}};
 
     /** Floor and walls of the room; each room of a floor looks a little different. */
@@ -1071,11 +1074,11 @@ public class Depths extends BigGame {
         int id = floor * 100 + rooms;
         if (plateOf == id && plate != null) return;
         plateOf = id;
-        if (plate == null) plate = Bitmap.createBitmap(Math.round(W * PS), Math.round(H * PS), Bitmap.Config.RGB_565);
+        if (plate == null) plate = Bitmap.createBitmap(Math.round(W * ps0()), Math.round(H * ps0()), Bitmap.Config.RGB_565);
         Canvas c = new Canvas(plate);
-        c.scale(PS, PS);
+        c.scale(ps0(), ps0());
         float keep = res;
-        res = PS;
+        res = ps0();
         int b0 = biome();
         int[] s = STONE_COL[b0];
         java.util.Random r = new java.util.Random(id);
@@ -1087,7 +1090,8 @@ public class Depths extends BigGame {
             gbox(c, x0 + 1, y0 + 1, x0 + 60, y0 + 60, 5, light(col, r.nextFloat() * 0.07f), shade(col, 0.08f));
             if (r.nextInt(7) == 0) for (int q = 0; q < 3; q++) line(c, x0 + 12 + q * 12, y0 + 14 + q % 2 * 12, x0 + 24 + q * 12, y0 + 26 - q % 2 * 12, 2.5f, 0x55000000);
         }
-        for (int k = 0; k < 26; k++) {
+        Scene.skin(c, Scene.STONE, 0, 0, W, H, 0, 0.9f);
+        for (int k = 0; k < 46; k++) {
             float x0 = L() + r.nextFloat() * (RR() - L()), y0 = T + 20 + r.nextFloat() * (D - T - 40);
             if (b0 == 0) {
                 if (k % 3 == 0) {

@@ -544,7 +544,10 @@ public class DeepDig extends BigGame {
     // ---------------------------------------------------------------- the ground picture
 
     static final int CH = 12;
-    private static final float CS = 0.75f;
+    /** Pixels per unit of the painted ground. */
+    private static float cs0() {
+        return fine ? 1 : 0.75f;
+    }
     private final Bitmap[] chunk = new Bitmap[GW / CH * (GH / CH)];
     private final long[] seen = new long[chunk.length];
     private long clockC;
@@ -566,10 +569,10 @@ public class DeepDig extends BigGame {
             int id = u / CH + v / CH * (GW / CH);
             if (id >= chunk.length || chunk[id] == null) continue;
             Canvas c = new Canvas(chunk[id]);
-            c.scale(CS, CS);
+            c.scale(cs0(), cs0());
             c.translate(-(u / CH) * CH * S, -(v / CH) * CH * S);
             float keep = res;
-            res = CS;
+            res = cs0();
             tile(c, u, v);
             res = keep;
         }
@@ -586,14 +589,14 @@ public class DeepDig extends BigGame {
             b = chunk[old];
             chunk[old] = null;
         } else {
-            b = Bitmap.createBitmap(Math.round(CH * S * CS), Math.round(CH * S * CS), Bitmap.Config.RGB_565);
+            b = Bitmap.createBitmap(Math.round(CH * S * cs0()), Math.round(CH * S * cs0()), Bitmap.Config.RGB_565);
             alive0++;
         }
         chunk[id] = b;
         Canvas c = new Canvas(b);
         float keep = res;
-        res = CS;
-        c.scale(CS, CS);
+        res = cs0();
+        c.scale(cs0(), cs0());
         int cx0 = id % (GW / CH) * CH, cy0 = id / (GW / CH) * CH;
         c.translate(-cx0 * S, -cy0 * S);
         for (int j = cy0; j < cy0 + CH; j++) for (int i = cx0; i < cx0 + CH; i++) tile(c, i, j);
@@ -619,6 +622,18 @@ public class DeepDig extends BigGame {
             rect(c, l, t0, l + S, t0 + S, light(col, h0 % 5 * 0.014f));
             circ(c, l + h0 % 37 + 5, t0 + h0 / 5 % 37 + 5, 4 + h0 % 4, shade(col, 0.13f));
             circ(c, l + h0 / 7 % 37 + 5, t0 + h0 / 11 % 37 + 5, 3, light(col, 0.15f));
+            // grit; bevelled edges for stone
+            int seed = h0 * 31 + 7;
+            for (int q = 0; q < 16; q++) {
+                seed = seed * 1103515245 + 12345;
+                float gx = l + (seed >>> 8 & 63) * S / 64, gy = t0 + (seed >>> 16 & 63) * S / 64;
+                circ(c, gx, gy, 0.8f + (seed >>> 24 & 3) * 0.5f, q % 2 == 0 ? shade(col, 0.24f) : light(col, 0.2f));
+            }
+            if (k == STONE || k == ROCK || k == BED) {
+                line(c, l + 4, t0 + 3, l + S - 5, t0 + 3, 2, light(col, 0.24f));
+                line(c, l + 3, t0 + 4, l + 3, t0 + S - 5, 2, light(col, 0.14f));
+                line(c, l + 4, t0 + S - 3, l + S - 4, t0 + S - 3, 2, shade(col, 0.28f));
+            }
             if (k == STONE || k == ROCK || k == BED) {
                 line(c, l + 6, t0 + 15, l + 24, t0 + 11, 3, shade(col, 0.2f));
                 line(c, l + 24, t0 + 11, l + 42, t0 + 17, 3, shade(col, 0.2f));
@@ -678,8 +693,14 @@ public class DeepDig extends BigGame {
         if (cy0 - hh < 0) {
             if (stage == 1) {
                 for (int k = 0; k < 40; k++) circ(c, k * 97.3f % w, k * 53.7f % h, 1.5f, 0xCCFFFFFF);
-                dot(c, w * 0.8f, h * 0.24f, h * 0.1f, 0xFF4F9BE8);
-            } else for (int k = 0; k < 4; k++) circ(c, (k * 330 + t * 9) % (w + 200) - 100, h * (0.16f + k % 2 * 0.1f), h * 0.05f, 0x66FFFFFF);
+                Scene.planet(c, w * 0.8f, h * 0.24f, h * 0.1f, 0xFF4F9BE8);
+            } else {
+                if (stage == 0) {
+                    glow(c, w * 0.78f, h * 0.2f, h * 0.42f, 0x99FFF6C0);
+                    circ(c, w * 0.78f, h * 0.2f, h * 0.07f, 0xFFFFF6C8);
+                }
+                for (int k = 0; k < 5; k++) Scene.cloud(c, (k * 330 + t * (7 + k % 3 * 3)) % (w + 300) - 150, h * (0.14f + k % 3 * 0.09f), h * (0.0011f + k % 2 * 0.0006f), stage == 0 ? 0xFFEEF8FF : 0x99D88A7A);
+            }
         }
         c.save();
         c.translate(w / 2, h / 2);
