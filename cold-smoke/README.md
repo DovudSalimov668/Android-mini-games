@@ -85,7 +85,7 @@ this and compares them: no pixel differs.
 the can't-fall mode is checked. `test/play.js` opens the real page and presses real keys.
 `test/roam.js` plays free
 roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
-the body frame by frame, `test/cost.js` counts what a picture costs,
+the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` says what they have to reach), `test/cost.js` counts what a picture costs,
 `test/phone.js` taps the buttons on a phone screen. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
