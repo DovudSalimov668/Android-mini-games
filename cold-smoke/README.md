@@ -154,6 +154,8 @@ roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.j
 the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` says what they have to reach), `test/cost.js` counts what a picture costs,
 `test/abilities.js` plays every new ability, the three jobs of the second mountain and the map, and checks that no limb jumps between two
 pictures, `test/view.js` takes pictures from anywhere,
+`test/adapt.js` plays seven kinds of machines to the part that adapts the size of the picture (a smaller picture is kept only if it makes the
+game quicker; a phone that saves power shows 30 pictures a second whatever is in them),
 `test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
 `test/mirror.js` photographs it. `test/rig.js` says which bones it finds in a character file, `test/own.js` brings files into the real page and
 plays with them. Some of the characters used for this may not be passed on and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
