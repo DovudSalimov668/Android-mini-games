@@ -14,6 +14,9 @@ os.makedirs(out, exist_ok=True)
 lines = []
 for f in sorted(os.listdir(src)):
     im = Image.open(os.path.join(src, f)).convert('RGBA')
+    if im.split()[3].getextrema()[1] < 6:
+        # an animal without a tail
+        continue
     size = im.width
     name = f[:-4]
     if name.startswith('body_'):

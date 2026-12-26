@@ -39,7 +39,7 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 8.2 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 8.3 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 

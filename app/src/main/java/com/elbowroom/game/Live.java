@@ -157,8 +157,9 @@ final class Live {
         boolean pack = k.extra == 8 || k.extra == 16 || k.extra == 17, neck = k.extra == 3 || k.extra == 4 || k.extra == 12 || k.extra == 15;
         Paint fur = fur(k);
         if (rear) {
-            clothes(c, k.wear, Look.PAINT[k.color], true);
             lay(c, limbs + "_rear", fur);
+            clothes(c, k.wear, Look.PAINT[k.color], true);
+            lay(c, limbs + "_tail", fur);
             if (pack || k.extra == 4) lay(c, "extra_" + k.extra + "_rear", PIC);
             return;
         }
@@ -277,7 +278,7 @@ final class Live {
     private static float turn(Look k, float lx) {
         int i = k.color;
         if (facing[i] == 0) facing[i] = i % 2 == 0 ? -1 : 1;
-        if (lx > 0.3f && facing[i] > 0 || lx < -0.3f && facing[i] < 0) {
+        if (Math.abs(time - turned[i]) > 0.35f && (lx > 0.3f && facing[i] > 0 || lx < -0.3f && facing[i] < 0)) {
             facing[i] = -facing[i];
             turned[i] = time;
         }

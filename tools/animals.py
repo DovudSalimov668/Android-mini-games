@@ -865,6 +865,10 @@ def limbs(name, rear=''):
                 for q in range(6, 48, 5):
                     S.ball(c[q] + [0, r[q] * 0.8, -r[q] * 0.45], (r[q] * 0.42, r[q] * 0.42, r[q] * 0.42), su, seg=16)
     S.place((0, 0, 0.02), (0.82, 0.82, 0.82), since, turn=not rear)
+    if rear == 'tail':
+        # from behind the tail lies over the clothes, so it needs a picture of its own
+        around()
+        return
     since = S.mark()
     smooth = S.material('paw', col=paw, rough=0.4 if not furry else 0.7, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=None if furry else ('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
     skin = S.material('arm', col=fur, rough=0.4, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
