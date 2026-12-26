@@ -1,0 +1,26 @@
+// Where he stands while he is being dressed: above the drop, turned to the sun, with whatever is being chosen in the picture.
+import {add,sub,mul,len,nrm,qmul,qinv,qaxis,qrot,clamp,mix,ease,sst,sat} from './gl.js';
+import {Pose} from './pose.js';import {SkiPose} from './pose-ski.js';import {FootPose} from './pose-foot.js';import {lieOn} from './town.js';import {lin,START} from './look.js';
+const Y=[0,1,0],X=[1,0,0],Z=[0,0,1],SUN=-1.29;
+// how each page is looked at: from where round him, how high, how far, at what height
+const VIEW={body:{a:SUN-.62,e:.10,r:3.25,h:.93,f:36},head:{a:SUN-.50,e:.06,r:1.45,h:1.56,f:30},back:{a:SUN-.62,e:.12,r:3.35,h:.98,f:36},board:{a:SUN-.75,e:.55,r:3.9,h:.62,f:36},wing:{a:Math.PI+.75,e:-.02,r:12.6,h:2.55,f:44},sled:{a:SUN-.85,e:.20,r:4.6,h:.62,f:38}};
+export class Stage{
+  constructor(k){Object.assign(this,k);this.on=false;this.foot=new FootPose(this.body);this.turn=0;this.tip=0;this.c=null}
+  open(){this.on=true;this.was=[this.body,this.bo].map(b=>[b,b.on,b.bare,b.inside,b.light,b.at]);this.c=null;this.turn=this.tip=0;this.d.fresh=true;this.t=0;if(!this.sled){const[x,,z]=this.at,s=this.roam.sled({x,z,a:SUN+.9,paint:[.05,.06,.07],own:'show'});this.sled=s}for(const b of[this.body,this.bo]){b.light=b.inside=false;b.at=null;b.big=b.big||1}this.foot=new FootPose(this.body);this.board=new Pose(this.bo);this.skis=new SkiPose(this.body);this.p=[...this.at];this.a=0}
+  close(){this.on=false;for(const[b,on,bare,inside,light,at]of this.was)Object.assign(b,{on,bare,inside,light,at});this.sled.t.show=false;const F=this.roam.flight;F.me.on=false;F.G.show=false;this.d.fresh=true;this.d.lamps=[];this.d.indoor=null}
+  view(v,l){this.v=v;this.look=l;this.turn=this.tip=0;this.p=[...this.at];this.a=0}
+  spin(dx,dy){this.turn-=dx*.0085;this.tip=clamp(this.tip+dy*.006,-.7,1.1)}
+  // what he does this very moment, and the picture of it. free: the part of the screen that is not covered, as x, y, width and height from 0 to 1
+  step(dt,free,walk){this.t+=dt;const{d,w,body:b,bo,roam:R}=this,v=this.v||'body',l=this.look,S=l.size,H=(x,z)=>w.h(x,z),F=R.flight,sk=v==='board'&&l.ski,bd=v==='board'&&!l.ski,A=VIEW[v];b.on=!bd;bo.on=bd;b.bare=!sk;d.indoor=null;d.lamps=[];F.G.show=v==='wing';F.me.on=false;for(const o of F.others){o.w.on=false;o.b.on=false}this.sled.t.show=v==='sled';const me=bd?bo:b;me.t=(me.t||0)+dt;me.wind=.20;me.dust=.15;let p=this.p,yaw=A.a+.30;const step=walk&&(v==='body'||v==='back');
+    if(v==='wing'){p=add(this.at,[0,6.5+Math.sin(this.t*.7)*.12,0]);const bank=Math.sin(this.t*.5)*.10,q=qmul(qaxis(Y,0),qaxis(Z,bank)),h=F.hold(q,.08,bank);this.foot.put({p,yaw:0,tilt:qmul(q,qinv(qaxis(Y,0))),speed:0,fly:1,hold:h,look:.4*Math.sin(this.t*.4)},dt);F.rig(F.me,q,p,this.foot.J,.08,bank,1,dt);F.me.sun=F.me.sky=1;yaw=0}
+    else if(v==='sled'){const s=this.sled;s.t.paint=l.sled===START.sled&&R.own.has('gold')?[.72,.42,.04]:lin(l.sled);s.st=ease(s.st,Math.sin(this.t*.6)*.5,3,dt);R.sync(s,0);s.t.lk=1;s.t.sun=s.t.sky=1;this.foot.put({p:s.p,yaw:s.a,sit:{p:add(s.p,qrot(s.q,[0,-.03,0])),q:s.q,steer:s.st},lean:0,speed:0},dt);if(l.glow)d.lamps.push(glow(s,l.glow,d.look.lamp))}
+    else if(v==='board'){const y=A.a+(l.ski?.25:Math.PI/2-.25),q=lieOn(w,p[0],p[2],y),o={p:this.at,q,q0:q,up:nrm(add(mul(Y,1.4),qrot(q,Y))),lean:.10*Math.sin(this.t*.8),crouch:.12+.05*Math.sin(this.t*1.1),twist:0,air:0,grab:0,tuck:0,brake:0,look:l.ski?0:.7};(l.ski?this.skis:this.board).put(o,dt);p=this.at}
+    else{this.foot.mood=l.mood;let sp=0;if(step){sp=1.45*Math.sqrt(S);this.a+=dt*sp/2.6;p=this.p=[this.at[0]+Math.cos(this.a)*2.6-2.6,0,this.at[2]+Math.sin(this.a)*2.6];p[1]=H(p[0],p[2]);yaw=-this.a}else this.a=0;this.foot.put({p,yaw,speed:sp,h:H,look:v==='back'?0:.12*Math.sin(this.t*.5)},dt)}
+    const L=d.lightAt(p[0],p[2]);me.sun=v==='wing'?1:L[0];me.sky=v==='wing'?1:mix(.55,1,L[1]);this.me=me;
+    // the camera: goes round him, and keeps him in the middle of what is free
+    const wide=innerWidth/innerHeight,fov=A.f*Math.PI/180,t=Math.tan(fov/2),k=v==='wing'||v==='sled'?1:mix(1,S,.85),a=A.a+(v==='back'?3.0:0)+this.turn,e=clamp(A.e+this.tip,-.45,1.35),fit=Math.max(1,.62/(free[2]*wide),.95/free[3]);let r=A.r*k*fit*(v==='wing'?Math.max(1,.95/(free[2]*wide)):1);const top=v==='wing'||v==='sled'?p[1]+A.h:p[1]+A.h*S,c=this.c||(this.c={a,e,r,h:top-p[1],f:fov});c.a=ease(c.a,a,7,dt);c.e=ease(c.e,e,7,dt);c.r=ease(c.r,r,5,dt);c.h=ease(c.h,top-p[1],5,dt);c.f=ease(c.f,fov,5,dt);
+    const at=[p[0],p[1]+c.h,p[2]],D=[Math.sin(c.a)*Math.cos(c.e),Math.sin(c.e),Math.cos(c.a)*Math.cos(c.e)],E=add(at,mul(D,c.r)),fw=mul(D,-1),rt=nrm([-fw[2],0,fw[0]]),up=[rt[1]*fw[2]-rt[2]*fw[1],rt[2]*fw[0]-rt[0]*fw[2],rt[0]*fw[1]-rt[1]*fw[0]],nx=(free[0]+free[2]/2)*2-1,ny=1-(free[1]+free[3]/2)*2,T=Math.tan(c.f/2),sh=add(mul(rt,-nx*T*wide*c.r),mul(up,-ny*T*c.r)),eye=add(E,sh),aim=add(at,sh),g=w.h(eye[0],eye[2])+.22;if(eye[1]<g){eye[1]=g}
+    return{e:eye,at:aim,fov:c.f,up:Y,focus:v==='wing'?add(p,[0,2,0]):p,keep:v==='wing'?[p[0],p[1]+3,p[2],5.6]:[p[0],p[1]+.85*S,p[2],v==='sled'?2.4:1.6*S],foot:[p[0],p[2],1,v==='wing'?0:.7]}}
+}
+// light under the machine
+export const glow=(s,h,k)=>({p:add(s.p,qrot(s.q,[0,.42,-.1])),reach:5,c:lin(h).map(x=>(x+.01)*(3.2+1.2*(1-k)))});

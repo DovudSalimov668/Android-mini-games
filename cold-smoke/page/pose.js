@@ -10,7 +10,10 @@ export class Pose{
   // a joint in the middle of a limb: from a to c with two lengths, bending towards pole
   bend(a,c,l1,l2,pole){let d=sub(c,a),L=len(d);const m=(l1+l2)*.998;if(L>m){d=mul(d,m/L);L=m}const u=nrm(d),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x)),w=nrm(sub(pole,mul(u,dot(pole,u))));return add(a,add(mul(u,x),mul(w,h)))}
   // t: {p: middle of the board on the snow, q: turn of the board, up: where his weight pulls, lean -1..1, crouch 0..1, twist, air 0..1, grab 0..1, tuck 0..1, brake 0..1, look: angle to where he goes, acc: what throws his arms about}
-  put(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);this.soft('lean',t.lean||0,13,.78,dt);this.soft('crouch',t.crouch||0,15,.52,dt);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);s.fly=ease(s.fly||0,t.fly||0,7,dt);const T=(this.T=(this.T||0)+dt);
+  put(t,dt){const S=this.b.big||1;if(S===1)return this.go(t,dt);const k=1/S,o={...t,p:mul(t.p,k)};if(t.h)o.h=(x,z)=>t.h(x*S,z*S)*k;if(t.speed)o.speed=t.speed*k;if(t.hold)o.hold=(i,P,by)=>mul(t.hold(i,mul(P,S),by),k);
+    // on a seat the hips stay on the seat, however long the legs are
+    if(t.sit){const u=qrot(t.sit.q,[0,.955,-.40]);o.sit={...t.sit,k,p:sub(mul(add(t.sit.p,u),k),u)}}this.go(o,dt);this.J=this.J.map(p=>mul(p,S));for(const q of this.steps||[])if(!q.big){q.big=1;q.p=mul(q.p,S)}if(this.axe&&!this.axe.big){this.axe={...this.axe,p:mul(this.axe.p,S),big:1}}return this.J}
+  go(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);this.soft('lean',t.lean||0,13,.78,dt);this.soft('crouch',t.crouch||0,15,.52,dt);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);s.fly=ease(s.fly||0,t.fly||0,7,dt);const T=(this.T=(this.T||0)+dt);
     const bq=t.q,bp=t.p,fw=qrot(bq,[0,0,1]),bu=qrot(bq,[0,1,0]);
     // his own upright: between the board's and the pull of his weight
     let up=nrm(add(mul(bu,mix(.42,.8,s.air)),mul(t.up,mix(.58,.2,s.air))));const f=nrm(sub(fw,mul(up,dot(fw,up)))),bodyQ=qfrom(cross(up,f),up,f);

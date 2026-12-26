@@ -20,6 +20,19 @@ On the title screen you choose:
   Its best results are kept apart from the normal ones.
 - **Sky**: clear, evening, night with northern lights, or snowfall.
 
+## Customise
+
+The Customise button on the title screen and in the pause menu, or L in free roam, opens a screen where everything can be changed while
+he stands, walks, rides, flies or drives in front of you. All of it is free, and is kept.
+
+- **Clothes**: a colour for the jacket, shoulders, trousers, gloves and boots, any colour at all, and twelve patterns.
+- **Head**: helmet or one of ten hats, goggles, face mask. **Extras**: a scarf or a cape that moves in the wind, the backpack.
+- **Body**: name, height from 1.25 to 2.49 m, build, and seven ways of walking.
+- **Board and skis, paraglider, snowmobile**: ten designs for the board, thirteen for the wing, paint, and a light under the machine.
+- **Game**: the sky, how far the camera stands, field of view, mouse, texts and map on or off. For free roam also high jumps or a jump as on
+  the moon, running like a superhero, and rocket engines.
+- Three outfits can be kept, and one button makes up a new one.
+
 ## Free roam
 
 A small open world on the same mountain. A camp of log houses lies at the bottom, four huts stand higher up, and people live there.
@@ -27,7 +40,7 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - Walk, run and jump; take a snowmobile and drive anywhere; strap in and ride from wherever you stand.
 - B puts on the snowboard, N the skis, anywhere outside.
 - The lodge can be entered: a fire, darts, soup, and a counter where money buys a tuned engine, race wax, a patrol scanner,
-  jackets, fireworks and a golden snowmobile.
+  fireworks and a golden snowmobile.
 - No laws: the patrol is off unless you switch it on in the pause menu. Every hut opens, cliffs can be climbed, and the land goes on
   for kilometres, also under the clouds.
 - Any tree can be felled: E, then a click when the mark is in the light. Logs are sold to Ivar, split against the clock, or built with.
@@ -44,7 +57,7 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - Small things: sit by the fire, look through the telescope, switch the lights, knock on doors, talk, build and break snowmen,
   practise with snowballs, sleep until the sky has changed.
 
-W A S D moves and drives, the mouse looks round, Shift runs, E uses, F or a click throws, H is the horn, R the radio, G a firework.
+W A S D moves and drives, the mouse looks round, Shift runs, C walks slowly, L opens Customise, E uses, F or a click throws, H is the horn, R the radio, G a firework.
 
 ## How the picture is made
 
@@ -66,6 +79,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `world.js`, `things.js`, `tracks.js` | Heights and the line of the run, the stones, old tracks |
 | `rider.js`, `pose.js`, `pose-ski.js` | His cloth and gear, and how he holds himself on a board and on skis |
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
+| `look.js`, `stage.js`, `cloth.js` | Everything that can be chosen, and the screen for it; where he stands meanwhile; the cape and the scarf |
 | `avalanche.js` | The wall of snow |
 | `yeti.js` | What the yeti does |
 | `wood.js`, `make.js` | The axe, falling trees and the splitting block; building |
@@ -86,7 +100,8 @@ the can't-fall mode is checked. `test/play.js` opens the real page and presses r
 `test/roam.js` plays free
 roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
 the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` says what they have to reach), `test/cost.js` counts what a picture costs,
-`test/phone.js` taps the buttons on a phone screen. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+`test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
+`test/mirror.js` photographs it. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 

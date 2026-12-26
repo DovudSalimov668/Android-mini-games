@@ -161,3 +161,20 @@ void main(){float z=textureLod(tD,q,0.).r;vec4 w=uIVP*vec4(q*2.-1.,z*2.-1.,1.);v
   float y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,uSat);c*=mix(vec3(.965,.992,1.045),vec3(1.022,1.004,.972),smoothstep(.12,.75,y));
   c=pow(max(c,vec3(0)),vec3(1./2.2));c+=(hash(gl_FragCoord.xy+fract(uTime*7.13)*97.)-.5)*.016;o=vec4(mix(c,uVeil,uFade),1.);}`;
 export {HEAD,SHADOW};
+// what can be printed on cloth. p: metres along and up, t: how far from the hem to the top, A and B: its two colours
+export const PATTERN=`
+float heart(vec2 p){p.x=abs(p.x);p.y=p.y*.95+.32-p.x*.55;return length(p)-.42;}
+float star(vec2 p,float r){float a=atan(p.x,p.y)/6.2831853*5.;a=abs(fract(a+.5)-.5)*6.2831853/5.;return length(p)*cos(a-.0)+length(p)*sin(a)*.95-r;}
+vec3 pattern(int k,vec2 p,float t,vec3 A,vec3 B,float fw){float e=max(fw*1.1,.0006);if(k==1)return mix(A,B,smoothstep(.25+e/.10,.25-e/.10,abs(fract(p.y/.10)-.5)));
+  if(k==2){vec2 q=abs(fract(p/.105)-.5),w=smoothstep(vec2(.25+e/.105),vec2(.25-e/.105),q);vec3 c=mix(A,B,(w.x+w.y)*.5);vec2 l=smoothstep(vec2(.02+e/.105),vec2(.02),abs(fract(p/.105+.25)-.5));return mix(c,vec3(.75),max(l.x,l.y)*.35);}
+  if(k==3){float n=vn(p*13.)*.62+vn(p*31.+7.)*.38,f=.02+fw*14.;vec3 c=mix(A,mix(A,B,.5)*.55,smoothstep(.42-f,.42+f,n));return mix(c,B,smoothstep(.58-f,.58+f,n));}
+  if(k==4){vec2 g=p/.075;g.x+=.5*mod(floor(g.y),2.);return mix(A,B,smoothstep(.23+e/.075,.23-e/.075,length(fract(g)-.5)));}
+  if(k==5){float z=abs(fract(p.x/.085)-.5)*.085,y=fract((p.y+z)/.125),w=e/.125;return mix(A,B,max(smoothstep(.16+w,.16-w,abs(y-.32)),smoothstep(.045+w,.045-w,abs(y-.66))));}
+  if(k==6)return mix(B,A,smoothstep(.12,.88,t));
+  if(k==7){vec2 g=p/.115;g.x+=.5*mod(floor(g.y),2.);return mix(A,B,smoothstep(e/.115,-e/.115,heart((fract(g)-.5)*1.9)));}
+  if(k==8){vec2 g=p/.120;g.x+=.5*mod(floor(g.y),2.);return mix(A,B,smoothstep(e/.12,-e/.12,star(fract(g)-.5,.21)));}
+  if(k==9){float n=vn(p*5.)*.6+vn(p*12.+3.)*.4;vec3 c=mix(A*.35,B,smoothstep(.35,.95,n));vec2 g=p/.022,i=floor(g);float h=hash(i);float s=smoothstep(.30,.0,length(fract(g)-.5-(hash3(i).xy-.5)*.6))*step(.90,h);return c+vec3(.9,.92,1.)*s*smoothstep(.02,.004,fw);}
+  if(k==10){float n=vn(vec2(p.x*21.,p.y*7.-1.))*.55+vn(vec2(p.x*47.,p.y*13.))*.25,y=t*1.75-n;float w=.03+fw*4.;return mix(mix(vec3(.95,.62,.10),B,smoothstep(.02-w,.02+w,y)),A,smoothstep(.36-w,.36+w,y));}
+  if(k==11){float n=sin(p.y*62.+vn(p*vec2(9.,4.))*9.+sin(p.x*17.)*1.4),w=.12+fw*30.;return mix(A,B,smoothstep(.55-w,.55+w,n)*smoothstep(.0,.25,vn(p*7.+2.)));}
+  return A;}
+`;

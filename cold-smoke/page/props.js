@@ -1,7 +1,7 @@
 // Houses, snowmobiles and small things, columns of light over places that matter, and bodies that share one shape.
-import {Files,len,sub,m4of,qaxis} from './gl.js';
+import {Files,len,sub,m4of,m4mul,qaxis,qrot} from './gl.js';import {B,headOf} from './rider.js';
 import {HEAD,SHADOW,SNOW,DEPTH_FS} from './shaders.js';
-export const KIND={LODGE:0,HUT:1,SLED:2,BARREL:3,CRATE:4,LAMP:5,FENCE:6,SNOWMAN:7,PORTAL:8,BUNKER:9,PIT:10,TARGET:11,SCOPE:12,LODGEIN:13,WALL:14,WINWALL:15,DOORWALL:16,DECK:17,ROOF:18,RAMP:19,JUMP:20,STAIRS:21,LOGP:22,STUMP:23,BLOCK:24,HALF:25,AXE:26,BENCH:27,FLAG:28,PILE:29,TRUNK:30};
+export const KIND={LODGE:0,HUT:1,SLED:2,BARREL:3,CRATE:4,LAMP:5,FENCE:6,SNOWMAN:7,PORTAL:8,BUNKER:9,PIT:10,TARGET:11,SCOPE:12,LODGEIN:13,WALL:14,WINWALL:15,DOORWALL:16,DECK:17,ROOF:18,RAMP:19,JUMP:20,STAIRS:21,LOGP:22,STUMP:23,BLOCK:24,HALF:25,AXE:26,BENCH:27,FLAG:28,PILE:29,TRUNK:30,HAT:30};
 const VS=`layout(location=0)in uvec4 aP;layout(location=1)in vec4 aN;uniform mat4 uVP;
 #ifdef INST
 layout(location=4)in mat4 aG;layout(location=8)in vec4 aI;layout(location=9)in vec3 aL;flat out vec4 vI;flat out vec3 vL;
@@ -54,6 +54,10 @@ void main(){vec3 V=uCam-vP;float d=length(V);V/=d;vec3 g=normalize(vN);if(!gl_Fr
   else if(vM==24){a=vec3(.115,.125,.125)*(.75+.45*vn(r.xz*1.3)+.12*vn(r.xz*11.));vec2 q=abs(fract(r.xz/.8)-.5);a*=1.-.35*smoothstep(.490,.497,max(q.x,q.y));ro=.34+.25*vn(r.xz*3.1);f0=.05;}
   else if(vM==25){a=vec3(.02);ro=.08;f0=.06;em=mix(vec3(.85,.93,1.),vec3(.45,.65,1.),sat(r.y-1.2))*uGlow.w*(.75+.35*vn(r.xz*3.+r.y*2.));}
   else if(vM==26){float q=length(vec2(vn(r.yz*9.)-.5,vn(r.xy*9.)-.5));a=mix(vec3(.50,.33,.17),vec3(.34,.20,.09),smoothstep(.35,.8,.5+.5*sin(q*46.+vn(r.xz*14.)*5.)))*(.85+.3*vn(r.yz*60.));ro=.7;}
+  else if(vM==27){a=uPaint*(.82+.30*vn(r.xy*210.+r.z*130.));ro=.9;n=normalize(n+(vec3(vn(r.xy*160.),vn(r.yz*160.),vn(r.zx*160.))-.5)*.55);}
+  else if(vM==28){a=vec3(.80,.79,.76)*(.72+.42*vn(r.xy*95.+r.z*60.));ro=.95;}
+  else if(vM==29){a=vec3(.70,.36,.030);ro=.30;f0=.22;}
+  else if(vM==30){a=vec3(.20,.115,.060)*(.70+.6*vn(vec2(r.x*90.+r.z*60.,r.y*22.)));ro=.6;}
   vec2 sh=near(vP,g);float sun=uSunG*sh.x*smoothstep(-.04,.10,dot(g,uSun)),sky=ao*uSkyG;Snow s=snowy(vP.xz+vP.y*.6,vec2(-g.x,-g.z)/max(g.y,.4),.55);vec3 c;
   // snow lies on everything that faces up and is left alone
   float lie=vM==2?1.:(vM==5||vM==6||vM>=11&&vM<=14||vM>=18)?0.:smoothstep(.66,.84,g.y+(s.h-.5)*.55)*uDust*(wood?.95:.8);
@@ -93,4 +97,5 @@ export class Rockets{constructor(d){this.d=d;const L=d.gl,g=d.g;this.P=L.prog('s
   step(dt,bang){const r=Math.random;for(const u of this.up){u.t-=dt;u.v[1]-=9*dt;for(let i=0;i<3;i++)u.p[i]+=u.v[i]*dt;this.l.push({p:[...u.p],v:[(r()-.5)*2,-3,(r()-.5)*2],c:[1,.7,.3],t:0,m:.5,s:.16});if(u.t<=0){const H=[[1,.25,.18],[.25,.7,1],[1,.8,.25],[.45,1,.45],[1,.35,.85]],c=H[r()*5|0],c2=H[r()*5|0],n=190,S=15+r()*9;for(let i=0;i<n;i++){const z=1-2*(i+.5)/n,a=i*2.39996,q=Math.sqrt(1-z*z),v=S*(.86+.2*r());this.l.push({p:[...u.p],v:[Math.cos(a)*q*v,z*v+2,Math.sin(a)*q*v],c:i%3?c:c2,t:0,m:1.7+r()*.9,s:.34})}this.flash.push({p:[...u.p],c,t:.5});bang?.(u.p)}}this.up=this.up.filter(u=>u.t>0);for(const s of this.l){s.t+=dt;const k=Math.exp(-1.35*dt);for(let i=0;i<3;i++){s.v[i]*=k;s.p[i]+=s.v[i]*dt}s.v[1]-=4.2*dt}this.l=this.l.filter(s=>s.t<s.m).slice(-this.n);for(const f of this.flash)f.t-=dt;this.flash=this.flash.filter(f=>f.t>0)}
   mist(d){if(d.indoor||!this.l.length)return;const g=d.g,V=d.V,a=this.a;let n=0;for(const s of this.l){const q=n*8,k=1-s.t/s.m;a[q]=s.p[0];a[q+1]=s.p[1];a[q+2]=s.p[2];a[q+3]=s.s*(.5+k);a[q+4]=s.c[0];a[q+5]=s.c[1];a[q+6]=s.c[2];a[q+7]=k*(k<.35?.5+.5*Math.sin(s.t*60+n):1);n++}g.bindBuffer(g.ARRAY_BUFFER,this.b);g.bufferSubData(g.ARRAY_BUFFER,0,a.subarray(0,n*8));g.enable(g.DEPTH_TEST);d.gl.use(this.P,{uVP:d.VP,uRight:[V[0],V[4],V[8]],uUpv:[V[1],V[5],V[9]]});g.bindVertexArray(this.v);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n)}}
 // another person with the same body: own bones, own colours
-export const twin=(b,hues={})=>{const o=Object.create(b);o.M=b.M.slice();o.colours=b.colours.slice();for(const k in hues)o.colours.set(hues[k],k*3);o.far=2;o.on=true;return o};
+export const twin=(b,hues={})=>{const o=Object.create(b);o.M=b.M.slice();o.colours=(b.base||b.colours).slice();Object.assign(o,{big:1,pat:0,pat2:0,deck:0,fat:0,hide:0,hat:0,slim:0,hatP:null,headQ:b.headQ,cloth:null});for(const k in hues)o.colours.set(hues[k],k*3);o.far=2;o.on=true;return o};
+export const attire=(P,d,L)=>{for(const b of L){if(!b)continue;if(!b.hat){if(b.hatP)b.hatP.show=false;continue}const t=b.hatP&&Object.prototype.hasOwnProperty.call(b,'hatP')&&b.hatP||(b.hatP=P.add(KIND.HAT+b.hat,[0,-99,0],[0,0,0,1],{inst:true,dust:0}));t.kind=KIND.HAT+b.hat;t.K=P.kinds[t.kind];t.show=!!b.on;t.inside=!!b.inside;if(!t.show)continue;const h=headOf(b),S=b.big||1,m=m4mul(b.M.slice(B.HEAD*16,B.HEAD*16+16),m4of(h.q,sub(h.p,qrot(h.q,[0,1,0]))));for(let i=0;i<16;i++)if(i%4<3)m[i]*=S;t.G.set(m,0);const o=[m[4]+m[12],m[5]+m[13],m[6]+m[14]];t.p=o;t.lk=1;t.sun=b.sun;t.sky=b.sky;t.paint=b.hatC||[.36,.03,.03]}};

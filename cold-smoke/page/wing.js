@@ -1,6 +1,6 @@
 // Everything of the paraglider that is seen: the cloth, its lines, the rings to fly through, the target in the snow, the birds in the rising air.
 import {sub,len,qrot,qinv,mul,add} from './gl.js';
-import {HEAD,SHADOW,DEPTH_FS,SNOW} from './shaders.js';
+import {HEAD,SHADOW,DEPTH_FS,SNOW,PATTERN} from './shaders.js';
 // the cloth is worked out on the card: u from tip to tip, v from the front edge to the back, seen from the shoulders of the pilot
 const SHAPE=`
 uniform mat4 uVP;uniform vec4 uQ;uniform vec3 uO;uniform vec4 uW;uniform float uClock;   // uW: how far it is open, left brake, right brake, how it flutters
@@ -11,10 +11,10 @@ vec3 wing(float u,float v,float side){float k=uW.x,a=u*.98,c=1.95*sqrt(1.-.72*u*
   vec3 p=vec3(3.79*sin(a)*mix(.40,1.,k),4.3-(1.-cos(a))*2.6,.72-.38*u*u-v*c)+n*(side*h+f-d);float g=(1.-k)*1.35;return vec3(p.x,p.y*cos(g)+p.z*sin(g),p.z*cos(g)-p.y*sin(g));}`;
 const CVS=SHAPE+`layout(location=0)in vec3 aU;out vec3 vP,vN,vU;
 void main(){const float e=.004;vec3 p=wing(aU.x,aU.y,aU.z),a=wing(min(aU.x+e,1.),aU.y,aU.z)-wing(max(aU.x-e,-1.),aU.y,aU.z),b=wing(aU.x,aU.y+e,aU.z)-wing(aU.x,aU.y-e,aU.z);vN=rot(uQ,normalize(cross(a,b)*aU.z+vec3(0,1e-5,0)));vP=uO+rot(uQ,p);vU=aU;gl_Position=uVP*vec4(vP,1.);}`;
-const CFS=HEAD+`in vec3 vP,vN,vU;out vec4 o;uniform vec3 uC[3];uniform float uSunG,uSkyG;
+const CFS=HEAD+PATTERN+`in vec3 vP,vN,vU;out vec4 o;uniform vec3 uC[3];uniform float uSunG,uSkyG;uniform int uPat;
 void main(){vec3 V=uCam-vP;float d=length(V);V/=d;vec3 n=normalize(vN);bool top=vU.z>0.;float k=abs(vU.x),v=vU.y,w=fwidth(vU.x)*1.2+.001,q=k-.20*v;
   // three colours and a pale band, sewn in a chevron
-  vec3 a=mix(uC[0],vec3(.80,.79,.75),smoothstep(-w,w,q-.24));a=mix(a,uC[1],smoothstep(-w,w,q-.30));a=mix(a,uC[2],smoothstep(-w,w,k-.80+.10*v));
+  vec3 a=mix(uC[0],vec3(.80,.79,.75),smoothstep(-w,w,q-.24));a=mix(a,uC[1],smoothstep(-w,w,q-.30));a=mix(a,uC[2],smoothstep(-w,w,k-.80+.10*v));if(uPat>0){vec2 m=vec2(vU.x*3.9,v*1.75)*.17;a=pattern(uPat-1,m,uPat==7?1.-k:1.-v,uC[0],uC[1],max(length(fwidth(m)),1e-4));a=mix(a,uC[2],smoothstep(-w,w,k-.90+.04*v));}
   float s=fract((vU.x*.5+.5)*30.),e=min(s,1.-s),seam=smoothstep(.10,.0,e)*smoothstep(26.,7.,d);a*=1.-.38*seam;float gr=smoothstep(14.,5.,d)*.05*(sin(vU.x*900.)*sin(v*500.));a*=1.+gr;
   if(!top&&v<.050)a=mix(vec3(.006),a,smoothstep(.10,.03,e));   // the mouths the wind blows into
   // nylon: the sun comes through it, ribs and all
@@ -42,7 +42,7 @@ export class Wings{
   paint(W,p){const L=this.d.gl,g=this.d.g,A=[],I=[],N=72,M=16;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=j/M*10,x=p[0]+Math.cos(a)*r,z=p[2]+Math.sin(a)*r;A.push(x,W.h(x,z)+.05,z,r)}for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;I.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}this.t={p,v:L.arr([[0,L.buf(new Float32Array(A)),4,g.FLOAT]],L.buf(new Uint16Array(I),g.ELEMENT_ARRAY_BUFFER)),n:I.length}}
   uni(w){return{uQ:w.q,uO:w.o,uW:w.w,uClock:this.d.t%600}}
   shadow(d,m,i,c,r){if(!this.show||i)return;const g=d.g;for(const w of this.list){if(!w.on||len(sub(w.o,c))>r*4)continue;d.gl.use(this.D,{...this.uni(w),uVP:m});g.disable(g.CULL_FACE);g.bindVertexArray(this.c.v);g.drawElements(g.TRIANGLES,this.c.n,g.UNSIGNED_SHORT,0)}}
-  late(d){if(!this.show||d.indoor)return;const g=d.g,E=d.cam.e;for(const w of this.list){if(!w.on)continue;const at=add(w.o,qrot(w.q,[0,3,0]));if(len(sub(at,E))>1500||!d.show(at,5))continue;const U={...d.U,...this.uni(w),uC:w.c,uSunG:w.sun,uSkyG:w.sky};d.gl.use(this.C,U);g.bindVertexArray(this.c.v);g.drawElements(g.TRIANGLES,this.c.n,g.UNSIGNED_SHORT,0);if(len(sub(w.o,E))<130&&w.w[0]>.25){d.gl.use(this.L,{...U,uHand:w.hands,uEye:E});g.bindVertexArray(this.l.v);g.drawArrays(g.TRIANGLES,0,this.l.n)}}
+  late(d){if(!this.show||d.indoor)return;const g=d.g,E=d.cam.e;for(const w of this.list){if(!w.on)continue;const at=add(w.o,qrot(w.q,[0,3,0]));if(len(sub(at,E))>1500||!d.show(at,5))continue;const U={...d.U,...this.uni(w),uC:w.c,uPat:w.pat||0,uSunG:w.sun,uSkyG:w.sky};d.gl.use(this.C,U);g.bindVertexArray(this.c.v);g.drawElements(g.TRIANGLES,this.c.n,g.UNSIGNED_SHORT,0);if(len(sub(w.o,E))<130&&w.w[0]>.25){d.gl.use(this.L,{...U,uHand:w.hands,uEye:E});g.bindVertexArray(this.l.v);g.drawArrays(g.TRIANGLES,0,this.l.n)}}
     if(this.rings.length){d.gl.use(this.R,{...d.U,uEye:E});g.bindVertexArray(this.r.v);for(const r of this.rings)if(d.show(r.p,r.r+1)){d.gl.set({uAt:[...r.p,r.r],uQ:r.q,uHue:r.c});g.drawElements(g.TRIANGLES,this.r.n,g.UNSIGNED_SHORT,0)}}
     if(this.t&&len(sub(this.t.p,E))<1400&&d.show(this.t.p,11)){d.gl.use(this.T,{...d.U,uEye:E,uSunG:d.lightAt(this.t.p[0],this.t.p[2])[0]});g.bindVertexArray(this.t.v);g.drawElements(g.TRIANGLES,this.t.n,g.UNSIGNED_SHORT,0)}
     let n=0;for(const b of this.birds){if(n>=48||len(sub(b.p,E))>1400)continue;this.ba.set([...b.p,2.9,b.a,b.f,b.b,0],n++*8)}if(n){g.bindBuffer(g.ARRAY_BUFFER,this.bb);g.bufferSubData(g.ARRAY_BUFFER,0,this.ba.subarray(0,n*8));d.gl.use(this.B,d.U);g.bindVertexArray(this.bv);g.drawArraysInstanced(g.TRIANGLES,0,12,n)}}

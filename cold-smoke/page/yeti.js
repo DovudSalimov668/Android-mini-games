@@ -35,5 +35,5 @@ export class Yeti{
   // his ball in flight: does it hit me, or the patrol
   strike(b){const R=this.R;if(!b.big)return false;for(const u of R.units)if(dist(u.s.p,b.p)<1.5&&b.p[1]<u.s.p[1]+2){u.stun=4.5;u.s.v=mul(u.s.v,.25);R.say('Patrol',['What was THAT?','Something hit me! Something big!'][R.r()*2|0]);R.tell('thud',{hit:9,p:u.s.p});return true}const p=R.my?R.my.p:R.p;if(!(R.hurt>0)&&!R.in&&dist(p,b.p)<.75&&b.p[1]>p[1]&&b.p[1]<p[1]+2){if(R.my){R.bump=1;R.my.v=mul(R.my.v,.5);R.tell('thud',{hit:8,p})}else if(R.on==='foot')R.hurtMe(mul(b.v,.22),false);R.say('Big fellow','Hrr hrr hrr.');return true}return false}
   dress(dt){const R=this.R,D=R.draw,e=D.cam?.e||R.p,n=dist(this.p,e),b=this.b;b.on=!R.in&&n<420;if(!b.on||n>260)return;b.at=this.p;if(n>20&&D.fr&&!D.show(add(this.p,[0,1.3,0]),3)){b.on=false;return}const l=D.lightAt(this.p[0],this.p[2]);b.sun=l[0];b.sky=.55+.45*l[1];b.t=(b.t||0)+dt;b.wind=.35;b.far=n>34?2:n>11?1:0;const W=R.w;
-    this.f.put({p:mul(this.p,1/S),yaw:this.a,speed:this.sp/S,h:(x,z)=>W.h(x*S,z*S)/S,throw:this.th,eat:this.state==='eat'?1:0,wave:this.joy>0&&this.state!=='eat',hug:this.state==='hug'?1:0,look:0},dt)}
+    this.f.put({p:this.p,yaw:this.a,speed:this.sp,h:(x,z)=>W.h(x,z),throw:this.th,eat:this.state==='eat'?1:0,wave:this.joy>0&&this.state!=='eat',hug:this.state==='hug'?1:0,look:0},dt)}
 }
