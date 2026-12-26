@@ -39,7 +39,7 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 8.1 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 8.2 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
@@ -91,7 +91,7 @@ picture is turned towards their seat. Robots fill the empty places.
 
 ## The characters
 
-32 animals, among them a fire fox, with hats, clothes and extras from the wardrobe. Settings > Characters chooses how all of them are drawn: our own way, as 3D toys, stickers, cartoon, comic, with big eyes, in pixels or in pencil. The heads of five styles come from open picture collections (see CREDITS.md) and are prepared by `tools/characters.py`.
+32 animals, among them a fire fox, with hats, clothes and extras from the wardrobe. Settings > Characters chooses how all of them are drawn: as detailed models with real fur (made with Blender by `tools/sculpt.py`), our own flat way, as 3D toys, stickers, cartoon, comic, with big eyes, in pixels or in pencil. The heads of five styles come from open picture collections (see CREDITS.md) and are prepared by `tools/characters.py`.
 
 ## The board games
 

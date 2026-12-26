@@ -20,8 +20,10 @@ import java.util.Arrays;
 final class Toon {
     private Toon() {}
 
-    static final int OWN = 0, HEADS = 5, PIXELS = 6, PENCIL = 7, STYLES = 8;
-    static final String[] NAME = {"OISHA ROOM", "3D TOYS", "STICKERS", "CARTOON", "COMIC", "BIG EYES", "PIXELS", "PENCIL"};
+    static final int OWN = 0, HEADS = 5, PIXELS = 6, PENCIL = 7, LIVE = 8, STYLES = 9;
+    static final String[] NAME = {"OISHA ROOM", "3D TOYS", "STICKERS", "CARTOON", "COMIC", "BIG EYES", "PIXELS", "PENCIL", "REAL FUR"};
+    /** The order on the page where the style is chosen. */
+    static final int[] ORDER = {LIVE, OWN, 1, 2, 3, 4, 5, PIXELS, PENCIL};
     static int style;
 
     /** Does the style bring its own heads? */
@@ -133,11 +135,25 @@ final class Toon {
         return c & 255;
     }
 
-    /** Body, then the head, which turns to where the character looks, and signs for its mood. */
+    /** Body and head from a collection. */
     static void draw(Canvas c, Look k, Bitmap back, Bitmap front, float x, float y, float r, float lx, float ly, int mood) {
-        float s = r / Look.BR, t = time + k.color * 1.7f;
-        R.set(x - Look.BX * s, y - Look.BY * s, x + (Look.BW - Look.BX) * s, y + (Look.BH - Look.BY) * s);
-        c.drawBitmap(back, null, R, PIC);
+        float s = r / Look.BR;
+        AT.set(x - Look.BX * s, y - Look.BY * s, x + (Look.BW - Look.BX) * s, y + (Look.BH - Look.BY) * s);
+        pose(c, k, back, front, x, y, r, lx, ly, mood, whole(k.animal), k.hat == 4 && !bareheaded(k.animal) ? 1.52f : 0);
+    }
+
+    /** The same for square pictures with the centre cx, cy and half the width w. */
+    static void pose(Canvas c, Look k, Bitmap back, Bitmap front, float cx, float cy, float w, float x, float y, float r, float lx, float ly, int mood) {
+        AT.set(cx - w, cy - w, cx + w, cy + w);
+        pose(c, k, back, front, x, y, r, lx, ly, mood, false, k.hat == 4 ? 1.42f : 0);
+    }
+
+    private static final RectF AT = new RectF();
+
+    /** Body, then the head, which turns to where the character looks, and signs for its mood. */
+    private static void pose(Canvas c, Look k, Bitmap back, Bitmap front, float x, float y, float r, float lx, float ly, int mood, boolean stiff, float blades) {
+        float t = time + k.color * 1.7f;
+        c.drawBitmap(back, null, AT, PIC);
         float hop = mood == HAPPY ? Math.abs((float) Math.sin(t * 7)) * r * 0.07f : 0, turn = lx * 4, dx = lx * r * 0.05f, dy = ly * r * 0.05f - hop;
         if (mood == DIZZY) turn = (float) Math.sin(t * 5) * 11;
         else if (mood == SCARED) dx += (float) Math.sin(t * 60) * r * 0.03f;
@@ -147,11 +163,11 @@ final class Toon {
         } else if (mood == ANGRY) dy += r * 0.03f;
         c.save();
         c.translate(dx, dy);
-        if (!whole(k.animal)) c.rotate(turn, x, y + r * 0.5f);
-        c.drawBitmap(front, null, R, PIC);
+        if (!stiff) c.rotate(turn, x, y + r * 0.5f);
+        c.drawBitmap(front, null, AT, PIC);
         c.restore();
-        if (k.hat == 4 && !bareheaded(k.animal)) {
-            float w = (float) Math.cos(time * 16) * r * 0.62f, py = y - r * 1.52f;
+        if (blades > 0) {
+            float w = (float) Math.cos(time * 16) * r * 0.62f, py = y - r * blades + dy;
             line(c, x - w, py, x + w, py, r * 0.12f, 0xFF4FB4FF);
         }
         if (r < 9) return;
@@ -189,6 +205,7 @@ final class Toon {
     static void forget() {
         Arrays.fill(shotOf, 0);
         Arrays.fill(shot, null);
+        Live.forget();
     }
 
     /** A copy of our own drawing in another technique. One picture for every mood is kept. */

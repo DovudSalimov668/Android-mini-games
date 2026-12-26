@@ -168,8 +168,39 @@ public class ShellTest {
                     assertTrue(Look.ANIMAL_NAME[a] + " from behind in style " + st, inked(portrait(k, 0, true)) > 700);
                     looks.add(java.util.Arrays.hashCode(px));
                 }
-                assertEquals(Look.ANIMAL_NAME[a] + " looks different in every style", Toon.STYLES, looks.size());
+                // the big-eyed collection has no hedgehog and borrows one
+                assertEquals(Look.ANIMAL_NAME[a] + " looks different in every style", Toon.STYLES - (a == Look.HEDGEHOG ? 1 : 0), looks.size());
             }
+        } finally {
+            Toon.style = 0;
+        }
+    }
+
+    /** Every picture that a detailed character may need is in the app. */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void detailedCharactersAreComplete() {
+        Art.init(org.robolectric.RuntimeEnvironment.getApplication().getAssets());
+        assertEquals(Look.ANIMALS, Live.ANIMAL.length);
+        assertEquals(Look.WEARS, Live.WEAR.length);
+        for (String a : Live.ANIMAL) {
+            for (String m : new String[]{"calm", "happy", "angry", "scared", "closed", "rear"}) assertTrue(a + " " + m, Live.has("head_" + a + "_" + m));
+            assertTrue(a, Live.has("limbs_" + a) && Live.has("limbs_" + a + "_rear"));
+        }
+        for (String w : Live.WEAR) for (String e : new String[]{"0", "1", "0_rear", "1_rear"}) assertTrue(w + e, Live.has("body_" + w + "_" + e));
+        for (int k = 1; k < Look.HATS; k++) assertTrue("hat " + k, Live.has("hat_" + k) && Live.has("hat_" + k + "_rear"));
+        for (int k = 1; k < Look.EXTRAS; k++) assertTrue("extra " + k, Live.has("extra_" + k));
+        for (int k : new int[]{4, 8, 9, 16, 17}) assertTrue("extra from behind " + k, Live.has("extra_" + k + "_rear"));
+        try {
+            Toon.style = Toon.LIVE;
+            java.util.Set<Integer> seen = new java.util.HashSet<>();
+            for (int m : new int[]{Art.HAPPY, Art.ANGRY, Art.SCARED}) seen.add(java.util.Arrays.hashCode(portrait(new Look(0, 0, 0, 0, 0, 0, 0), m, false)));
+            // every hat, extra, cloth, fur and colour changes the picture
+            for (int k = 1; k < Look.HATS; k++) assertTrue("hat " + k, seen.add(java.util.Arrays.hashCode(portrait(new Look(0, 0, 0, 0, k, 0, 0), Art.HAPPY, false))));
+            for (int k = 1; k < Look.EXTRAS; k++) assertTrue("extra " + k, seen.add(java.util.Arrays.hashCode(portrait(new Look(0, 0, 0, 0, 0, k, 0), Art.HAPPY, false))));
+            for (int k = 1; k < Look.WEARS; k++) assertTrue("clothes " + k, seen.add(java.util.Arrays.hashCode(portrait(new Look(0, 0, 0, 0, 0, 0, k), Art.HAPPY, false))));
+            for (int k = 1; k < Look.FURS; k++) assertTrue("fur " + k, seen.add(java.util.Arrays.hashCode(portrait(new Look(0, 0, 0, k, 0, 0, 0), Art.HAPPY, false))));
+            for (int k = 1; k < Look.PAINT.length; k++) assertTrue("colour " + k, seen.add(java.util.Arrays.hashCode(portrait(new Look(k, 0, 0, 0, 0, 0, 0), Art.HAPPY, false))));
         } finally {
             Toon.style = 0;
         }
@@ -189,7 +220,7 @@ public class ShellTest {
             s.draw(c);
             assertEquals(Shell.STYLES, s.screen);
             for (int k = 0; k < 40; k++) s.frame(1 / 60f);
-            float w = (s.W - 40) / 4;
+            float w = (s.W - 40) / 5;
             s.down(0, 20 + w * 2.5f, 104 + 296 * 1.5f);
             s.up(0, 20 + w * 2.5f, 104 + 296 * 1.5f);
             s.draw(c);

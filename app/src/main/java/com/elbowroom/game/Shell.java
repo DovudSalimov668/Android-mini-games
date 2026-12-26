@@ -154,7 +154,7 @@ public final class Shell {
         learn = h.get("learn", 0);
         calm = h.get("calm", 0) == 1;
         graphics = h.get("graphics", 0);
-        Toon.style = Math.max(0, h.get("style", 0)) % Toon.STYLES;
+        Toon.style = Math.max(0, h.get("style", Toon.LIVE)) % Toon.STYLES;
         slow = h.get("slow", 0) == 1;
         paintWith();
         unfinished = h.text("party", "");

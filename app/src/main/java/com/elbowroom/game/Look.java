@@ -348,7 +348,8 @@ public final class Look {
 
     /** Draws a character in the style that was chosen. */
     public static void draw(Canvas c, Look k, float x, float y, float r, float lx, float ly, int mood) {
-        if (Toon.style == 0) own(c, k, x, y, r, lx, ly, mood);
+        if (Toon.style == Toon.LIVE && Live.there()) Live.draw(c, k, x, y, r, lx, ly, mood);
+        else if (Toon.style == 0 || Toon.style == Toon.LIVE) own(c, k, x, y, r, lx, ly, mood);
         else if (Toon.head()) {
             int i = sprite(k, r * res > 105, false);
             Toon.draw(c, k, back[i], front[i], x, y, r, lx, ly, mood);
@@ -404,7 +405,8 @@ public final class Look {
 
     /** The same character seen from behind. */
     public static void drawRear(Canvas c, Look k, float x, float y, float r) {
-        if (Toon.style > 0 && !Toon.head()) Toon.copy(c, k, x, y, r, CALM, true);
+        if (Toon.style == Toon.LIVE && Live.there()) Live.rear(c, k, x, y, r);
+        else if (Toon.style > 0 && !Toon.head() && Toon.style != Toon.LIVE) Toon.copy(c, k, x, y, r, CALM, true);
         else ownRear(c, k, x, y, r);
     }
 

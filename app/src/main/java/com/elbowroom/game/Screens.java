@@ -34,6 +34,8 @@ final class Screens {
     int who, part;
     private Bitmap sheet;
     private String sheetOf = "";
+    /** The shelf is painted cell by cell, a few in every frame. */
+    private int sheetAt;
     private float spin;
 
     Screens(Shell shell) {
@@ -643,15 +645,20 @@ final class Screens {
         String key = part + "/" + who + "/" + with(now, part, 0).pack() + "/" + Toon.style + "/" + W + "/" + s.crowns() + Tr.ru + s.progress.wares();
         if (!key.equals(sheetOf)) {
             sheetOf = key;
+            sheetAt = 0;
+        }
+        if (sheetAt < m) {
             float z = Math.min(1.5f, Math.max(1, res)), keep = res;
             int bw = Math.round(gw * z), bh = Math.round(gh * z);
             if (sheet == null || sheet.getWidth() != bw || sheet.getHeight() != bh) sheet = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
-            sheet.eraseColor(0);
+            if (sheetAt == 0) sheet.eraseColor(0);
             Canvas q = new Canvas(sheet);
             q.scale(z, z);
             q.translate(-gl, -gt);
             res = z;
-            for (int v = 0; v < m; v++) {
+            long began = System.nanoTime();
+            for (int v = sheetAt; v < m && (v == sheetAt || System.nanoTime() - began < 14000000L); v = sheetAt) {
+                sheetAt = v + 1;
                 float x = x0 + v % cols * cw, y = y0 + v / cols * cell, h = cell / 2 - 5, hx = Math.min(cw / 2 - 5, h * 1.25f);
                 boolean lock = locked(part, v);
                 box(q, x - hx - 3, y - h - 3, x + hx + 3, y + h + 5, 19, 0xFF24153F);
@@ -741,9 +748,10 @@ final class Screens {
             galleryOf = now;
             java.util.Arrays.fill(gallery, null);
         }
-        float cw = (W - 40) / 4, ch = 296;
-        for (int k = 0; k < Toon.STYLES; k++) {
-            float in = clamp(s.at * 4 - k * 0.08f, 0, 1), x = 20 + cw * (k % 4 + 0.5f), y = 104 + ch * (k / 4 + 0.5f) + (1 - in) * (1 - in) * 90, l = x - cw / 2 + 9, r = x + cw / 2 - 9, t = y - ch / 2 + 8, b = y + ch / 2 - 10;
+        float cw = (W - 40) / 5, ch = 296;
+        for (int q = 0; q < Toon.STYLES; q++) {
+            int k = Toon.ORDER[q];
+            float in = clamp(s.at * 4 - q * 0.08f, 0, 1), x = 20 + cw * (q % 5 + 0.5f), y = 104 + ch * (q / 5 + 0.5f) + (1 - in) * (1 - in) * 90, l = x - cw / 2 + 9, r = x + cw / 2 - 9, t = y - ch / 2 + 8, b = y + ch / 2 - 10;
             boolean on = k == Toon.style;
             if (on) glow(c, x, y, cw * 0.7f, 0xAAFFD24A);
             box(c, l - 5, t - 5, r + 5, b + 9, 25, on ? GOLD : INK);
@@ -847,7 +855,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 8.1", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 8.2", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

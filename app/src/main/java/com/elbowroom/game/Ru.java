@@ -184,7 +184,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 8.1", "Версия 8.1", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 8.2", "Версия 8.2", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -336,7 +336,7 @@ final class Ru {
     static final String[] THIRD = {
             "GRADE 3", "3 КЛАСС",
             "FIRE FOX", "ОГНЕННЫЙ ЛИС", "MONKEY", "ОБЕЗЬЯНКА", "PIG", "ПОРОСЁНОК", "COW", "КОРОВКА", "MOUSE", "МЫШОНОК", "HAMSTER", "ХОМЯК", "CHICKEN", "КУРОЧКА", "OCTOPUS", "ОСЬМИНОГ",
-            "CHARACTERS", "ГЕРОИ", "HOW SHALL WE DRAW THE CHARACTERS?", "КАК НАРИСОВАТЬ ГЕРОЕВ?", "3D TOYS", "3D-ИГРУШКИ", "STICKERS", "НАКЛЕЙКИ", "CARTOON", "МУЛЬТИК", "COMIC", "КОМИКС", "BIG EYES", "ГЛАЗАСТЫЕ", "PIXELS", "ПИКСЕЛИ", "PENCIL", "КАРАНДАШ",
+            "CHARACTERS", "ГЕРОИ", "HOW SHALL WE DRAW THE CHARACTERS?", "КАК НАРИСОВАТЬ ГЕРОЕВ?", "3D TOYS", "3D-ИГРУШКИ", "STICKERS", "НАКЛЕЙКИ", "CARTOON", "МУЛЬТИК", "COMIC", "КОМИКС", "BIG EYES", "ГЛАЗАСТЫЕ", "PIXELS", "ПИКСЕЛИ", "PENCIL", "КАРАНДАШ", "REAL FUR", "ЖИВЫЕ",
             "OTHER DRAWING STYLES", "ДРУГИЕ СТИЛИ РИСУНКА", "3D toys: Fluent Emoji by Microsoft, MIT licence.", "3D-игрушки: Fluent Emoji, Microsoft, лицензия MIT.", "Stickers: Twemoji by Twitter and others, CC BY 4.0.", "Наклейки: Twemoji, Twitter и другие, CC BY 4.0.",
             "Cartoon: Noto Emoji by Google, Apache licence 2.0.", "Мультик: Noto Emoji, Google, лицензия Apache 2.0.", "Comic: OpenMoji, CC BY-SA 4.0.", "Комикс: OpenMoji, CC BY-SA 4.0.", "Big eyes: Emoji One 2 / EmojiTwo, CC BY 4.0.", "Глазастые: Emoji One 2 / EmojiTwo, CC BY 4.0.",
             "Some animals were recoloured and got an outline.", "Некоторые звери перекрашены, добавлен контур.",
