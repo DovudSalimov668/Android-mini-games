@@ -21,10 +21,12 @@ public final class Look {
     public static final int[] PAINT = {0xFFFF4B55, 0xFF2F8BFF, 0xFF34C26A, 0xFFFFC22E, 0xFFA05CFF, 0xFFFF6FBE, 0xFFFF8A30, 0xFF16C2B6, 0xFFEFF2FA, 0xFF4A4C69,
             0xFFA8693E, 0xFFB4E033, 0xFF4B5BFF, 0xFFE0388F};
     public static final int FOX = 0, CAT = 1, CAPYBARA = 2, RACCOON = 3, PANDA = 4, RED_PANDA = 5, WOLF = 6, SHIBA = 7, TIGER = 8, BUNNY = 9, BEAR = 10, FROG = 11, AXOLOTL = 12,
-            PENGUIN = 13, OWL = 14, DRAGON = 15, LION = 16, KOALA = 17, HEDGEHOG = 18, CROCODILE = 19, SHARK = 20, UNICORN = 21, ELEPHANT = 22, ALIEN = 23;
-    public static final int ANIMALS = 24, EYES = 7, FURS = 8, HATS = 40, EXTRAS = 18, WEARS = 16;
+            PENGUIN = 13, OWL = 14, DRAGON = 15, LION = 16, KOALA = 17, HEDGEHOG = 18, CROCODILE = 19, SHARK = 20, UNICORN = 21, ELEPHANT = 22, ALIEN = 23,
+            FIRE_FOX = 24, MONKEY = 25, PIG = 26, COW = 27, MOUSE = 28, HAMSTER = 29, CHICKEN = 30, OCTOPUS = 31;
+    public static final int ANIMALS = 32, EYES = 7, FURS = 8, HATS = 40, EXTRAS = 18, WEARS = 16;
     public static final String[] ANIMAL_NAME = {"FOX", "CAT", "CAPYBARA", "RACCOON", "PANDA", "RED PANDA", "WOLF", "SHIBA", "TIGER", "BUNNY", "BEAR", "FROG", "AXOLOTL", "PENGUIN", "OWL", "DRAGON",
-            "LION", "KOALA", "HEDGEHOG", "CROCODILE", "SHARK", "UNICORN", "ELEPHANT", "ALIEN"};
+            "LION", "KOALA", "HEDGEHOG", "CROCODILE", "SHARK", "UNICORN", "ELEPHANT", "ALIEN",
+            "FIRE FOX", "MONKEY", "PIG", "COW", "MOUSE", "HAMSTER", "CHICKEN", "OCTOPUS"};
     public static final String[] HAT_NAME = {"NO HAT", "CROWN", "TOP HAT", "PARTY HAT", "PROPELLER", "CHEF", "VIKING", "COWBOY", "FLOWER", "USHANKA", "SANTA", "TUBETEIKA",
             "PIRATE", "WIZARD", "SOMBRERO", "GRADUATE", "HALO", "HARD HAT", "ICE CREAM", "PINEAPPLE", "SPACE HELMET", "SAMURAI", "CAP", "BEANIE", "MANDARIN", "NINJA BAND", "MOTO HELMET", "HORNS",
             "BERET", "BANDANA", "BUNNY EARS", "MUSHROOM", "SAILOR", "POLICE", "ANTLERS", "LEGIONARY", "BURNING", "DISCO BALL", "FLYING SAUCER", "DIAMOND CROWN"};
@@ -88,13 +90,16 @@ public final class Look {
             {0xFFF7952B, 0xFFFFF8EA, 0xFF2B2136}, {0xFFECE2DA, 0xFFFFFFFF, 0xFFFF9FB2}, {0xFF90603E, 0xFFDDB48E, 0xFF5A3724}, {0xFF66BE45, 0xFFE4F7B8, 0xFF37812E},
             {0xFFFFB0C6, 0xFFFFE8EE, 0xFFEE5C8A}, {0xFF2D3956, 0xFFFFFFFF, 0xFFFFAE2A}, {0xFF9B7450, 0xFFF7E6C8, 0xFF5B402B}, {0xFF3AAE8B, 0xFFFFECAE, 0xFF1C6A58},
             {0xFFF4B653, 0xFFFFF4DC, 0xFFA9542A}, {0xFF9DA8BC, 0xFFE9EEF6, 0xFF4E586E}, {0xFFF0CDA2, 0xFFFFF2E0, 0xFF6B4638}, {0xFF63AD4C, 0xFFEAF2B4, 0xFF2F6E38},
-            {0xFF6E90BE, 0xFFF6FAFF, 0xFF39558A}, {0xFFF9F2FF, 0xFFFFFFFF, 0xFFB189FF}, {0xFF9DA4BE, 0xFFC9CDE0, 0xFF69708C}, {0xFF90E263, 0xFFDCFFC6, 0xFF3C8E4C}};
+            {0xFF6E90BE, 0xFFF6FAFF, 0xFF39558A}, {0xFFF9F2FF, 0xFFFFFFFF, 0xFFB189FF}, {0xFF9DA4BE, 0xFFC9CDE0, 0xFF69708C}, {0xFF90E263, 0xFFDCFFC6, 0xFF3C8E4C},
+            {0xFFF2501E, 0xFFFFE08A, 0xFF5A1018}, {0xFF9A6240, 0xFFF5D0A4, 0xFF5A3422}, {0xFFFFA6BC, 0xFFFFD0DA, 0xFFE0708E}, {0xFFF8F4F0, 0xFFFFC2C8, 0xFF4A3A44},
+            {0xFFA9AEC2, 0xFFFFC0CE, 0xFF6A7088}, {0xFFF2AE62, 0xFFFFF6E6, 0xFFB87434}, {0xFFFFFBF2, 0xFFFFFFFF, 0xFFE8394A}, {0xFFB070E8, 0xFFE8CCFF, 0xFF7A3FC0}};
     private static final int[] IRIS = {0xFFE89A1E, 0xFF4FD07A, 0xFF7A4A28, 0xFF5AA8E8, 0xFF6A4A3A, 0xFFB0702E, 0xFF6FD0FF, 0xFF6A3F22, 0xFFF0C22E, 0xFFE0607A, 0xFF6A4228, 0xFFFFC23A, 0xFF3A4A8A,
-            0xFF4A8AE0, 0xFFFFB31F, 0xFFFF5A3A, 0xFFE0A020, 0xFF6A4A38, 0xFF5A3A2C, 0xFFFFD23F, 0xFF3F62A0, 0xFFE05ACF, 0xFF5A7AB8, 0xFF2E5A6A};
+            0xFF4A8AE0, 0xFFFFB31F, 0xFFFF5A3A, 0xFFE0A020, 0xFF6A4A38, 0xFF5A3A2C, 0xFFFFD23F, 0xFF3F62A0, 0xFFE05ACF, 0xFF5A7AB8, 0xFF2E5A6A,
+            0xFFFFD21A, 0xFF6A4028, 0xFF4A6AA0, 0xFF5A3A2C, 0xFF3A3A50, 0xFF5A3A2A, 0xFFE08A20, 0xFF5A2A9A};
     /** Where the eyes and the mouth sit, for a body of radius 1. */
-    private static final float[] EX = {0.37f, 0.36f, 0.50f, 0.37f, 0.38f, 0.38f, 0.37f, 0.36f, 0.37f, 0.36f, 0.36f, 0.48f, 0.52f, 0.33f, 0.36f, 0.38f, 0.37f, 0.42f, 0.34f, 0.44f, 0.50f, 0.38f, 0.42f, 0.42f};
-    private static final float[] EY = {-0.20f, -0.20f, -0.36f, -0.18f, -0.18f, -0.18f, -0.22f, -0.20f, -0.20f, -0.16f, -0.22f, -0.62f, -0.12f, -0.22f, -0.22f, -0.26f, -0.18f, -0.16f, -0.12f, -0.66f, -0.16f, -0.20f, -0.24f, -0.16f};
-    private static final float[] MY = {0.34f, 0.30f, 0.46f, 0.34f, 0.34f, 0.32f, 0.36f, 0.34f, 0.32f, 0.32f, 0.36f, 0.12f, 0.20f, 0.10f, 0.08f, 0.32f, 0.34f, 0.44f, 0.36f, 0.32f, 0.26f, 0.40f, 0.34f, 0.40f};
+    private static final float[] EX = {0.37f, 0.36f, 0.50f, 0.37f, 0.38f, 0.38f, 0.37f, 0.36f, 0.37f, 0.36f, 0.36f, 0.48f, 0.52f, 0.33f, 0.36f, 0.38f, 0.37f, 0.42f, 0.34f, 0.44f, 0.50f, 0.38f, 0.42f, 0.42f, 0.37f, 0.30f, 0.40f, 0.42f, 0.36f, 0.37f, 0.36f, 0.36f};
+    private static final float[] EY = {-0.20f, -0.20f, -0.36f, -0.18f, -0.18f, -0.18f, -0.22f, -0.20f, -0.20f, -0.16f, -0.22f, -0.62f, -0.12f, -0.22f, -0.22f, -0.26f, -0.18f, -0.16f, -0.12f, -0.66f, -0.16f, -0.20f, -0.24f, -0.16f, -0.20f, -0.16f, -0.20f, -0.26f, -0.12f, -0.16f, -0.20f, -0.12f};
+    private static final float[] MY = {0.34f, 0.30f, 0.46f, 0.34f, 0.34f, 0.32f, 0.36f, 0.34f, 0.32f, 0.32f, 0.36f, 0.12f, 0.20f, 0.10f, 0.08f, 0.32f, 0.34f, 0.44f, 0.36f, 0.32f, 0.26f, 0.40f, 0.34f, 0.40f, 0.34f, 0.38f, 0.44f, 0.50f, 0.34f, 0.32f, 0.10f, 0.30f};
 
     /** Colours of this animal in its fur variant: {fur, light, dark}. */
     /** Colour of the fur. */
@@ -124,7 +129,8 @@ public final class Look {
         }
         t[0] = f;
         t[1] = l;
-        if (animal != PENGUIN) t[2] = d;
+        if (animal != PENGUIN && animal != CHICKEN) t[2] = d;
+        if (animal == COW) t[1] = 0xFFFFC2C8;
         return t;
     }
 
@@ -204,10 +210,10 @@ public final class Look {
 
     // ---------------------------------------------------------------- pictures
 
-    private static final int SPRITES = 18, BW = 236, BH = 262, HUGE = 3;
+    static final int SPRITES = 18, BW = 236, BH = 262, HUGE = 3;
     /** Radius of the body inside a picture, and the position of its centre. */
-    private static final float BR = 66, BX = BW / 2f, BY = 162;
-    private static final int[] key = new int[SPRITES];
+    static final float BR = 66, BX = BW / 2f, BY = 162;
+    private static final long[] key = new long[SPRITES];
     private static final Bitmap[] back = new Bitmap[SPRITES], front = new Bitmap[SPRITES];
     private static final long[] used = new long[SPRITES];
     private static long clock;
@@ -216,7 +222,8 @@ public final class Look {
 
     /** Finds or paints the pictures of a look. The last slots are big ones, for close-ups. */
     private static int sprite(Look k, boolean close, boolean rear) {
-        int id = k.pack() + 1 | (rear ? 1 << 30 : 0), from = close ? SPRITES - HUGE : 0, to = close ? SPRITES : SPRITES - HUGE, old = from;
+        long id = (k.pack() & 0xFFFFFFFFL) + 1 | (rear ? 1L << 36 : 0) | (long) (Toon.head() ? Toon.style : 0) << 40;
+        int from = close ? SPRITES - HUGE : 0, to = close ? SPRITES : SPRITES - HUGE, old = from;
         for (int i = from; i < to; i++) {
             if (key[i] == id) {
                 used[i] = ++clock;
@@ -241,14 +248,18 @@ public final class Look {
             c.scale(z, z);
             c.translate(BX, BY);
             c.scale(BR / 50, BR / 50);
-            if (rear) {
+            if (Toon.head()) {
+                // body and clothes only; the head is a picture
+                if (layer == 0 && !Toon.whole(k.animal)) k.trunk(c, rear);
+            } else if (rear) {
                 if (layer == 0) k.rear(c);
                 else k.hat(c, k.hat, 0, k.hatY(), 47);
             } else if (layer == 0) k.body(c);
             else k.outfit(c);
         }
         coat(body, z, k.animal);
-        lamp(front[old], z, 0.5f);
+        if (Toon.head()) Toon.put(k, body, front[old], z, rear);
+        else lamp(front[old], z, 0.5f);
         // A rim in the player's colour around everything keeps look-alikes apart, even when small.
         Canvas c = new Canvas(back[old]);
         Paint rim = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -257,9 +268,15 @@ public final class Look {
         for (int q = 0; q < 16; q++) {
             float dx = (float) Math.cos(q * Math.PI / 8) * 4.6f * z, dy = (float) Math.sin(q * Math.PI / 8) * 4.6f * z;
             c.drawBitmap(a, dx, dy, rim);
-            c.drawBitmap(b, dx, dy, rim);
+            if (!Toon.head()) c.drawBitmap(b, dx, dy, rim);
         }
         c.drawBitmap(body, 0, 0, null);
+        if (Toon.head()) {
+            // a head that moves takes its rim along
+            Canvas h = new Canvas(front[old]);
+            rim.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OVER));
+            for (int q = 0; q < 16; q++) h.drawBitmap(b, (float) Math.cos(q * Math.PI / 8) * 4.6f * z, (float) Math.sin(q * Math.PI / 8) * 4.6f * z, rim);
+        }
         a.recycle();
         b.recycle();
         body.recycle();
@@ -280,7 +297,7 @@ public final class Look {
         Canvas c = new Canvas(b);
         c.scale(z, z);
         java.util.Random r = new java.util.Random(animal * 7 + 1);
-        boolean smooth = animal == FROG || animal == AXOLOTL || animal == SHARK || animal == ALIEN || animal == ELEPHANT, scales = animal == CROCODILE || animal == DRAGON, down = animal == PENGUIN || animal == OWL;
+        boolean smooth = animal == FROG || animal == AXOLOTL || animal == SHARK || animal == ALIEN || animal == ELEPHANT || animal == PIG || animal == OCTOPUS, scales = animal == CROCODILE || animal == DRAGON, down = animal == PENGUIN || animal == OWL || animal == CHICKEN;
         ON.setStyle(Paint.Style.STROKE);
         if (scales) {
             ON.setStrokeWidth(1);
@@ -329,7 +346,48 @@ public final class Look {
         ON.setShader(null);
     }
 
+    /** Draws a character in the style that was chosen. */
     public static void draw(Canvas c, Look k, float x, float y, float r, float lx, float ly, int mood) {
+        if (Toon.style == 0) own(c, k, x, y, r, lx, ly, mood);
+        else if (Toon.head()) {
+            int i = sprite(k, r * res > 105, false);
+            Toon.draw(c, k, back[i], front[i], x, y, r, lx, ly, mood);
+        } else Toon.copy(c, k, x, y, r, mood, false);
+    }
+
+    /** Clothes, paws and tail without a head. */
+    private void trunk(Canvas c, boolean rear) {
+        int[] t = tones();
+        int col = PAINT[color];
+        if (!rear) {
+            if (extra == 8) shape(c, 0xFFD8344F, both(0, 14, 24, 14, 40, 34, 58, 56, 34, 52, 16, 58, 0, 53));
+            if (wear == 14) shape(c, light(col, 0.12f), both(0, 14, 24, 14, 42, 36, 54, 57, 32, 53, 14, 59, 0, 54));
+            if (extra == 16) wings(c);
+            if (extra == 17) pack(c);
+        }
+        tail(c, t[0], t[1], t[2]);
+        for (int s = -1; s <= 1; s += 2) shape(c, wear == 4 ? 0xFF8A93AE : t[0], side(s, 7, 46, 18, 43, 27, 50, 25, 58, 13, 59, 5, 55));
+        clothes(c, t[0], t[1], t[2], col);
+        if (rear) {
+            patch(c, col, both(0, 14, 18, 16, 26, 29, 25, 45, 13, 51, 0, 52));
+            line(c, 0, 30, 0, 50, 3, shade(col, 0.2f));
+            if (extra == 16) wings(c);
+            if (extra == 17) pack(c);
+        } else if (extra == 4) {
+            int sc = 0xFFF2F4FB;
+            shape(c, sc, both(0, 24, 24, 21, 33, 27, 24, 35, 0, 38));
+            shape(c, sc, 12, 32, 24, 34, 26, 52, 14, 53);
+            for (int s = -2; s <= 2; s++) line(c, s * 12 - 2, 27, s * 12 + 1, 35, 3.4f, col);
+        }
+    }
+
+    /** Hat and extras for a head that is a picture. */
+    void dress(Canvas c) {
+        outfit(c);
+    }
+
+    /** Our own drawing. */
+    static void own(Canvas c, Look k, float x, float y, float r, float lx, float ly, int mood) {
         int i = sprite(k, r * res > 105, false);
         float s = r / BR;
         R.set(x - BX * s, y - BY * s, x + (BW - BX) * s, y + (BH - BY) * s);
@@ -346,6 +404,11 @@ public final class Look {
 
     /** The same character seen from behind. */
     public static void drawRear(Canvas c, Look k, float x, float y, float r) {
+        if (Toon.style > 0 && !Toon.head()) Toon.copy(c, k, x, y, r, CALM, true);
+        else ownRear(c, k, x, y, r);
+    }
+
+    static void ownRear(Canvas c, Look k, float x, float y, float r) {
         int i = sprite(k, r * res > 105, true);
         float s = r / BR;
         R.set(x - BX * s, y - BY * s, x + (BW - BX) * s, y + (BH - BY) * s);
@@ -370,7 +433,7 @@ public final class Look {
         if (extra == 16) wings(c);
         if (extra == 17) pack(c);
         ears(c, f, l, d);
-        for (int s = -1; s <= 1; s += 2) if (animal == FOX || animal == WOLF || animal == CAT || animal == SHIBA) patch(c, f, side(s, 22, -40, 33, -66, 42, -50, 42, -26));
+        for (int s = -1; s <= 1; s += 2) if (animal == FOX || animal == FIRE_FOX || animal == WOLF || animal == CAT || animal == SHIBA) patch(c, f, side(s, 22, -40, 33, -66, 42, -50, 42, -26));
         float[] sk = skull();
         shape(c, f, sk);
         inside(c, sk);
@@ -389,7 +452,8 @@ public final class Look {
     /** Outline of the head, right half. */
     private float[] skull() {
         switch (animal) {
-            case FOX: return both(0, -47, 20, -46, 37, -34, 45, -14, 55, 4, 41, 10, 27, 22, 12, 31, 0, 33);
+            case FOX:
+            case FIRE_FOX: return both(0, -47, 20, -46, 37, -34, 45, -14, 55, 4, 41, 10, 27, 22, 12, 31, 0, 33);
             case CAT: return both(0, -45, 23, -43, 40, -29, 47, -8, 45, 10, 31, 25, 13, 31, 0, 31);
             case CAPYBARA: return both(0, -45, 22, -44, 35, -34, 41, -14, 42, 10, 38, 27, 24, 36, 0, 37);
             case RACCOON: return both(0, -45, 22, -44, 38, -31, 46, -12, 56, 2, 43, 13, 27, 25, 11, 32, 0, 33);
@@ -410,6 +474,12 @@ public final class Look {
             case SHARK: return both(0, -49, 20, -46, 40, -31, 51, -6, 47, 15, 30, 29, 13, 34, 0, 34);
             case UNICORN: return both(0, -45, 20, -43, 35, -30, 41, -8, 38, 10, 32, 27, 16, 36, 0, 37);
             case ELEPHANT: return both(0, -48, 22, -47, 38, -33, 43, -10, 40, 12, 28, 28, 12, 33, 0, 33);
+            case PIG:
+            case MOUSE:
+            case MONKEY: return both(0, -45, 24, -43, 42, -28, 48, -6, 45, 14, 32, 29, 14, 34, 0, 34);
+            case COW: return both(0, -46, 22, -45, 37, -33, 41, -10, 38, 10, 34, 27, 16, 36, 0, 37);
+            case HAMSTER: return both(0, -43, 24, -41, 41, -28, 49, -6, 54, 11, 41, 28, 16, 34, 0, 34);
+            case OCTOPUS: return both(0, -58, 27, -54, 47, -34, 51, -8, 44, 16, 28, 30, 12, 35, 0, 35);
             case ALIEN: return both(0, -54, 26, -51, 48, -33, 53, -8, 40, 14, 22, 30, 9, 36, 0, 36);
             case OWL: return both(0, -41, 22, -44, 41, -34, 48, -10, 44, 12, 29, 27, 0, 33);
             default: return both(0, -45, 21, -43, 36, -30, 42, -12, 45, 6, 35, 22, 17, 32, 0, 33);
@@ -426,7 +496,7 @@ public final class Look {
         if (extra == 17) pack(c);
         tail(c, f, l, d);
         // feet
-        int foot = animal == PENGUIN ? 0xFFFFAE2A : wear == 4 ? 0xFF8A93AE : wear == 6 ? 0xFFDDE3F0 : wear == 11 || wear == 7 || wear == 13 ? 0xFF2A2740 : wear == 15 ? 0xFFC8902A : wear == 14 ? shade(col, 0.3f) : animal == UNICORN || animal == FOX || animal == RED_PANDA || animal == PANDA || animal == RACCOON ? d : f;
+        int foot = animal == PENGUIN || animal == CHICKEN ? 0xFFFFAE2A : wear == 4 ? 0xFF8A93AE : wear == 6 ? 0xFFDDE3F0 : wear == 11 || wear == 7 || wear == 13 ? 0xFF2A2740 : wear == 15 ? 0xFFC8902A : wear == 14 ? shade(col, 0.3f) : animal == UNICORN || animal == FOX || animal == FIRE_FOX || animal == MONKEY || animal == COW || animal == RED_PANDA || animal == PANDA || animal == RACCOON ? d : f;
         for (int s = -1; s <= 1; s += 2) shape(c, foot, side(s, 7, 46, 18, 43, 27, 50, 25, 58, 13, 59, 5, 55));
         clothes(c, f, l, d, col);
         ears(c, f, l, d);
@@ -439,7 +509,7 @@ public final class Look {
         glow(c, 6, 44, 46, 0x30201038);
         c.restore();
         nose(c, f, l, d);
-        if (animal != FROG && animal != PENGUIN && animal != OWL && animal != CROCODILE && animal != ALIEN) for (int s = -1; s <= 1; s += 2) glow(c, s * EX[animal] * 72, MY[animal] * 50 - 12, 10, 0x66FF5F7E);
+        if (animal != FROG && animal != PENGUIN && animal != OWL && animal != CROCODILE && animal != ALIEN && animal != CHICKEN) for (int s = -1; s <= 1; s += 2) glow(c, s * EX[animal] * 72, MY[animal] * 50 - 12, 10, 0x66FF5F7E);
         if (extra == 4) {
             int sc = 0xFFF2F4FB;
             shape(c, sc, both(0, 24, 24, 21, 33, 27, 24, 35, 0, 38));
@@ -480,6 +550,29 @@ public final class Look {
                 patch(c, 0xFF8FC8FF, 30, 50, 56, 34, 70, 26, 76, 38, 70, 54, 62, 48, 46, 52);
                 patch(c, 0xFFFFE58A, 40, 50, 60, 38, 70, 40, 66, 52);
                 break;
+            case FIRE_FOX:
+                shape(c, 0xFFE83A14, 16, 48, 38, 48, 52, 32, 49, 12, 57, 18, 55, -8, 67, -32, 71, -10, 79, -14, 79, 14, 72, 38, 58, 53, 34, 57);
+                patch(c, 0xFFFF8A1E, 40, 46, 54, 34, 58, 18, 64, -8, 71, 8, 72, 24, 62, 42, 48, 50);
+                patch(c, 0xFFFFE27A, 52, 40, 60, 28, 64, 10, 68, 24, 61, 38);
+                break;
+            case PIG:
+                arc(c, 34, 44, 8, 0, 330, 8, edge(f));
+                arc(c, 34, 44, 8, 0, 330, 4, f);
+                break;
+            case MOUSE:
+                arc(c, 50, 30, 24, -60, 220, 9, edge(l));
+                arc(c, 50, 30, 24, -60, 220, 4.5f, l);
+                break;
+            case CHICKEN:
+                for (int k = 0; k < 3; k++) shape(c, k == 1 ? shade(f, 0.12f) : f, 20, 48, 40 + k * 6, 36 - k * 12, 62 + k * 5, 18 - k * 16, 70 + k * 2, 34 - k * 16, 50, 52 - k * 6, 30, 56);
+                break;
+            case OCTOPUS:
+                for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 2; k++) {
+                    shape(c, f, side(s, 18, 30 + k * 8, 40, 26 + k * 14, 58, 14 + k * 22, 74, 18 + k * 22, 70, 30 + k * 20, 60, 28 + k * 20, 44, 42 + k * 11, 22, 48 + k * 6));
+                    for (int q = 0; q < 3; q++) circ(c, s * (38 + q * 11), 36 + k * 14 - q * 3 + k * q * 2, 2.6f, l);
+                }
+                break;
+            case COW:
             case ELEPHANT:
                 line(c, 24, 46, 46, 54, 10, edge(f));
                 line(c, 24, 46, 46, 54, 5, f);
@@ -494,6 +587,7 @@ public final class Look {
                 break;
             case CAT:
             case LION:
+            case MONKEY:
             case TIGER:
                 EDGE.setStrokeWidth(17);
                 EDGE.setColor(edge(f));
@@ -530,6 +624,7 @@ public final class Look {
             case AXOLOTL: shape(c, f, 16, 48, 40, 44, 62, 24, 70, 30, 60, 50, 36, 58); break;
             case CAPYBARA:
             case BEAR:
+            case HAMSTER:
             case PANDA: dot(c, 27, 44, 9, animal == PANDA ? d : f); break;
             default:
         }
@@ -539,7 +634,7 @@ public final class Look {
     private void clothes(Canvas c, int f, int l, int d, int col) {
         float[] torso = both(0, 12, 20, 14, 29, 28, 28, 46, 14, 53, 0, 54);
         int main = wear == 4 ? 0xFFAEB8D0 : wear == 6 ? 0xFFF1F4FB : wear == 7 || wear == 11 ? 0xFF2F2C48 : wear == 13 ? 0xFF7A2E3A : wear == 15 ? 0xFFF2C24A : col, sleeve = wear == 8 || wear == 9 ? wear == 9 ? WHITE : 0xFF3A3D5C : wear == 1 || wear == 10 ? main : main;
-        int paw = animal == FOX || animal == RACCOON || animal == PANDA || animal == RED_PANDA ? d : wear == 6 ? col : animal == PENGUIN ? f : f;
+        int paw = animal == FOX || animal == FIRE_FOX || animal == COW || animal == RACCOON || animal == PANDA || animal == RED_PANDA ? d : wear == 6 ? col : animal == PENGUIN ? f : f;
         for (int s = -1; s <= 1; s += 2) {
             boolean bare = wear == 1 || wear == 10 || wear == 12;
             shape(c, bare ? f : sleeve, side(s, 20, 18, 32, 20, 41, 34, 38, 44, 28, 42, 22, 30));
@@ -683,7 +778,35 @@ public final class Look {
             line(c, s * 15, -46, s * 27, -76, 4, f);
             dot(c, s * 28, -79, 8, 0xFFFF6FD8);
         }
+        if (animal == FIRE_FOX) {
+            // the head burns
+            shape(c, 0xFFE83A14, both(0, -78, 8, -98, 14, -74, 30, -104, 34, -78, 54, -92, 54, -62, 74, -58, 62, -36, 72, -14, 54, 2, 30, 10, 0, 10));
+            patch(c, 0xFFFF8A1E, both(0, -66, 9, -84, 16, -62, 30, -86, 36, -62, 50, -72, 52, -50, 62, -44, 52, -20, 30, 0, 0, 0));
+            patch(c, 0xFFFFDC5A, both(0, -52, 10, -66, 18, -50, 36, -58, 44, -40, 30, -20, 0, -20));
+        }
+        if (animal == CHICKEN) for (int k = -1; k <= 1; k++) dot(c, k * 13, -50 - (k == 0 ? 7 : 0), 11, d);
         for (int s = -1; s <= 1; s += 2) switch (animal) {
+            case MONKEY:
+                dot(c, s * 49, -8, 16, f);
+                circ(c, s * 49, -7, 10, l);
+                break;
+            case PIG:
+                shape(c, f, side(s, 12, -38, 24, -62, 48, -66, 52, -44, 44, -26));
+                patch(c, d, side(s, 26, -46, 34, -58, 47, -60, 45, -44, 40, -34));
+                break;
+            case COW:
+                shape(c, 0xFFFFF0CC, side(s, 14, -40, 18, -58, 30, -72, 32, -56, 28, -38));
+                shape(c, s < 0 ? d : f, side(s, 34, -34, 54, -44, 70, -34, 62, -20, 40, -18));
+                patch(c, l, side(s, 42, -30, 56, -37, 63, -31, 54, -24));
+                break;
+            case MOUSE:
+                dot(c, s * 42, -46, 27, f);
+                circ(c, s * 42, -44, 18, l);
+                break;
+            case HAMSTER:
+                dot(c, s * 35, -42, 15, f);
+                circ(c, s * 35, -40, 8.5f, 0xFFFFA9BA);
+                break;
             case KOALA:
                 shape(c, f, side(s, 26, -30, 30, -56, 50, -66, 68, -54, 72, -32, 60, -14, 42, -10));
                 patch(c, l, side(s, 38, -30, 42, -50, 56, -52, 62, -36, 54, -20));
@@ -710,6 +833,7 @@ public final class Look {
                 patch(c, 0xFFF0B4C4, side(s, 40, -30, 58, -34, 70, -20, 70, -2, 60, 12, 44, 6));
                 break;
             case FOX:
+            case FIRE_FOX:
                 shape(c, f, side(s, 10, -38, 24, -66, 40, -88, 50, -58, 46, -18));
                 patch(c, d, side(s, 27, -70, 40, -87, 47, -68, 40, -66, 33, -62));
                 patch(c, l, side(s, 24, -44, 34, -64, 41, -52, 40, -30));
@@ -812,6 +936,34 @@ public final class Look {
             case ALIEN:
                 patch(c, l, both(0, 14, 12, 14, 18, 22, 12, 34, 0, 38));
                 for (int k = 0; k < 4; k++) circ(c, -15 + k * 10, -43 + k % 2 * 5, 3.4f, d);
+                break;
+            case FIRE_FOX:
+                patch(c, 0xFFFF8A1E, both(0, -50, 16, -50, 20, -34, 10, -22, 6, -34, 0, -12));
+                patch(c, 0xFFFFE27A, both(0, -50, 8, -48, 6, -38, 0, -26));
+                patch(c, l, both(0, 6, 10, 0, 22, 2, 36, -6, 60, 0, 50, 26, 20, 40, 0, 42));
+                break;
+            case MONKEY:
+                patch(c, l, both(0, -20, 12, -30, 28, -26, 34, -8, 27, 4, 35, 18, 24, 34, 0, 40));
+                break;
+            case PIG:
+                patch(c, light(f, 0.35f), both(0, 16, 20, 16, 32, 24, 18, 40, 0, 42));
+                break;
+            case COW:
+                patch(c, d, 14, -52, 44, -44, 50, -6, 32, 6, 14, -4, 10, -24);
+                patch(c, d, -50, -54, -26, -50, -24, -34, -44, -22);
+                break;
+            case HAMSTER:
+                patch(c, l, both(0, 0, 12, -4, 26, 6, 46, 0, 60, 14, 40, 36, 0, 42));
+                patch(c, l, both(0, -50, 8, -50, 6, -26, 0, -8));
+                break;
+            case MOUSE:
+                patch(c, light(f, 0.55f), both(0, 6, 14, 6, 26, 16, 20, 36, 0, 40));
+                break;
+            case CHICKEN:
+                for (int s = -1; s <= 1; s += 2) circ(c, s * 32, 6, 7, 0x66FF8A9A);
+                break;
+            case OCTOPUS:
+                for (int k = 0; k < 6; k++) circ(c, -26 + k * 37 % 54, -50 + k * 13 % 22, 3 + k % 3 * 1.6f, light(f, 0.35f));
                 break;
             case FOX:
                 patch(c, l, both(0, 6, 10, 0, 22, 2, 36, -6, 60, 0, 50, 26, 20, 40, 0, 42));
@@ -920,10 +1072,26 @@ public final class Look {
             case ALIEN:
                 for (int s = -1; s <= 1; s += 2) circ(c, s * 4.5f, y - 10, 1.7f, shade(f, 0.55f));
                 break;
+            case PIG:
+                shape(c, d, both(0, -5, 12, -4, 19, 4, 14, 14, 0, 16));
+                patch(c, light(d, 0.25f), both(0, -3, 11, -2, 16, 4, 12, 10, 0, 12));
+                for (int s = -1; s <= 1; s += 2) oval(c, s * 6.5f, 5, 3, 4.4f, shade(d, 0.55f));
+                break;
+            case COW:
+                shape(c, l, both(0, 0, 20, 0, 33, 10, 32, 26, 18, 36, 0, 37));
+                for (int s = -1; s <= 1; s += 2) oval(c, s * 13, 11, 4, 3.2f, 0xFFB85A70);
+                break;
+            case MONKEY:
+                for (int s = -1; s <= 1; s += 2) oval(c, s * 4, y - 13, 2, 2.6f, shade(d, 0.2f));
+                break;
             case PENGUIN:
             case OWL:
+            case CHICKEN:
+            case OCTOPUS:
             case FROG:
             case AXOLOTL: break;
+            case MOUSE:
+            case HAMSTER:
             case CAT:
             case TIGER:
             case BUNNY:
@@ -1028,7 +1196,7 @@ public final class Look {
             default:
         }
         hat(c, hat, 0, hatY(), r * 0.94f);
-        if (animal == UNICORN && hat != 26 && hat != 20) {
+        if (animal == UNICORN && !Toon.head() && hat != 26 && hat != 20) {
             // the horn grows through any hat
             shape(c, 0xFFFFD75A, -9, -36, -6, -54, 0, -88, 6, -54, 9, -36, 0, -31);
             for (int k = 0; k < 4; k++) line(c, -7 + k * 1.3f, -40 - k * 11, 7 - k * 1.5f, -46 - k * 11, 2.6f, 0xFFC98A1E);
@@ -1037,7 +1205,7 @@ public final class Look {
 
     /** Height at which a hat sits. */
     private float hatY() {
-        return animal == FROG ? -49 : animal == AXOLOTL ? -36 : animal == CROCODILE ? -47 : animal == ALIEN ? -48 : -42;
+        return Toon.head() && Toon.top != 0 ? Toon.top : animal == OCTOPUS ? -52 : animal == FROG ? -49 : animal == AXOLOTL ? -36 : animal == CROCODILE ? -47 : animal == ALIEN ? -48 : -42;
     }
 
     /** Eyes and mouth. */
@@ -1081,7 +1249,7 @@ public final class Look {
             circ(c, qx, qy, p, 0xFF2A1E36);
             if (r > 12) {
                 circ(c, qx, qy, p * 0.84f, IRIS[animal]);
-                if (animal == CAT || animal == FOX || animal == DRAGON || animal == CROCODILE) oval(c, qx, qy, p * 0.32f, p * 0.72f, 0xFF150E1E);
+                if (animal == CAT || animal == FOX || animal == FIRE_FOX || animal == DRAGON || animal == CROCODILE) oval(c, qx, qy, p * 0.32f, p * 0.72f, 0xFF150E1E);
                 else circ(c, qx, qy, p * 0.52f, 0xFF150E1E);
                 circ(c, qx - p * 0.34f, qy - p * 0.42f, p * 0.3f, WHITE);
                 if (eyes == 3) circ(c, qx + p * 0.36f, qy + p * 0.36f, p * 0.2f, WHITE);
@@ -1105,12 +1273,14 @@ public final class Look {
         int ink = fur == 2 || fur == 6 ? 0xFF120C1C : INK;
         switch (animal) {
             case PENGUIN:
+            case CHICKEN:
             case OWL: {
                 float k = open ? r * 0.12f : 0, w = r * (animal == OWL ? 0.12f : 0.2f), h = r * (animal == OWL ? 0.22f : 0.15f);
                 if (open) poly(c, 0xFFB0452A, x - w * 0.8f, my, x + w * 0.8f, my, x, my + h * 0.7f + k);
                 poly(c, ink, x - w - o * 0.5f, my - h * 0.7f, x + w + o * 0.5f, my - h * 0.7f, x, my + h + o * 0.6f);
                 poly(c, 0xFFFFAE2A, x - w, my - h * 0.55f, x + w, my - h * 0.55f, x, my + h * 0.8f);
                 poly(c, 0x66FFFFFF, x - w * 0.7f, my - h * 0.45f, x, my - h * 0.45f, x - w * 0.1f, my + h * 0.3f);
+                if (animal == CHICKEN) for (int s = -1; s <= 1; s += 2) dot(c, x + s * r * 0.06f, my + h * 0.9f + k, r * 0.085f, 0xFFE8394A);
                 return;
             }
             case FROG:
@@ -1160,7 +1330,7 @@ public final class Look {
             if (r > 12) {
                 pie(c, x, my + r * 0.05f, r * 0.12f, 10, 160, 0xFFFF6B8A);
                 if (animal == BUNNY) box(c, x - r * 0.08f, my - r * 0.03f, x + r * 0.08f, my + r * 0.07f, 1, WHITE);
-                else if (animal != PANDA && animal != BEAR && animal != KOALA && animal != HEDGEHOG && animal != UNICORN) for (int s = -1; s <= 1; s += 2) poly(c, WHITE, x + s * r * 0.15f, my - r * 0.03f, x + s * r * 0.08f, my - r * 0.03f, x + s * r * 0.115f, my + r * 0.06f);
+                else if (animal != PANDA && animal != BEAR && animal != KOALA && animal != HEDGEHOG && animal != UNICORN && animal < MONKEY) for (int s = -1; s <= 1; s += 2) poly(c, WHITE, x + s * r * 0.15f, my - r * 0.03f, x + s * r * 0.08f, my - r * 0.03f, x + s * r * 0.115f, my + r * 0.06f);
             }
             return;
         }
@@ -1169,7 +1339,7 @@ public final class Look {
             return;
         }
         for (int s = -1; s <= 1; s += 2) arc(c, x + s * r * 0.075f, my - r * 0.03f, r * 0.078f, 15, 150, o * 0.72f, ink);
-        if ((animal == BUNNY || animal == HEDGEHOG) && r > 13) box(c, x - r * 0.055f, my + r * 0.045f, x + r * 0.055f, my + r * 0.15f, 1, WHITE);
+        if ((animal == BUNNY || animal == HEDGEHOG || animal == HAMSTER || animal == MOUSE) && r > 13) box(c, x - r * 0.055f, my + r * 0.045f, x + r * 0.055f, my + r * 0.15f, 1, WHITE);
         if ((animal == CAT || animal == TIGER) && r > 20) for (int s = -1; s <= 1; s += 2) for (int q = 0; q < 2; q++)
             line(c, x + s * r * 0.36f, my - r * 0.05f + q * r * 0.09f, x + s * r * 0.8f, my - r * 0.12f + q * r * 0.2f, o * 0.3f, 0x99201030);
     }

@@ -94,7 +94,7 @@ public class ProgressTest {
         for (int k = 28; k < Look.HATS; k++) assertTrue(s.progress.buy(Progress.HAT, k));
         for (int k = 12; k < Look.WEARS; k++) assertTrue(s.progress.buy(Progress.WEAR, k));
         for (int k = 14; k < Look.EXTRAS; k++) assertTrue(s.progress.buy(Progress.EXTRA, k));
-        for (int k = 20; k < Look.ANIMALS; k++) assertTrue(s.progress.buy(Progress.ANIMAL, k));
+        for (int k = 20; k < 25; k++) assertTrue(s.progress.buy(Progress.ANIMAL, k));
         assertTrue(s.progress.coins > 0);
     }
 

@@ -139,7 +139,7 @@ public class RussianTest {
         phone.numbers.put("language", 2);
         Shell s = new Shell(phone, 5);
         Sfx.choice = Sfx.AUTO;
-        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES, Shell.SCHOOL}) {
+        for (int screen : new int[]{Shell.MENU, Shell.SETUP, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES, Shell.SCHOOL, Shell.STYLES}) {
             s.go(screen);
             for (int k = 0; k < 90; k++) {
                 s.frame(1 / 60f);

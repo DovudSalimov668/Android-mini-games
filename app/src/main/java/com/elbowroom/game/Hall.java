@@ -29,6 +29,11 @@ final class Hall {
         return Math.max(lo, Math.min(hi, v));
     }
 
+    /** The characters in the pictures have changed. */
+    void forget() {
+        pic[Match.LUDO] = null;
+    }
+
     void play() {
         s.host.put("boardGame", pick);
         s.host.put("boardRival", rival);

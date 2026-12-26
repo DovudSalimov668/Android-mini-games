@@ -21,7 +21,7 @@ import java.util.Random;
 @Config(sdk = 26)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class MonkeyTest {
-    private static final int[] TOUR = {Shell.SCHOOL, Shell.DIARY, Shell.SETTINGS, Shell.SETUP, Shell.ARENA, Shell.WARDROBE, Shell.TROPHIES, Shell.GRID, Shell.CREDITS, Shell.REVIEW, Shell.HALL, Shell.MENU};
+    private static final int[] TOUR = {Shell.SCHOOL, Shell.DIARY, Shell.SETTINGS, Shell.SETUP, Shell.ARENA, Shell.WARDROBE, Shell.TROPHIES, Shell.GRID, Shell.CREDITS, Shell.REVIEW, Shell.HALL, Shell.STYLES, Shell.MENU};
 
     @After
     public void close() {
@@ -59,7 +59,7 @@ public class MonkeyTest {
         s.W = w;
         Canvas c = new Canvas(Bitmap.createBitmap(48, 24, Bitmap.Config.ARGB_8888));
         c.scale(48 / w, 24 / 720f);
-        int[] seen = new int[17];
+        int[] seen = new int[18];
         StringBuilder log = new StringBuilder();
         int was = -1, stop = 0;
         try {
@@ -101,7 +101,7 @@ public class MonkeyTest {
         } catch (Throwable t) {
             throw new AssertionError("seed " + seed + ", screens" + log + ", game " + s.gameId + ", people " + s.humans + "+" + s.bots, t);
         }
-        for (int k : new int[]{Shell.MENU, Shell.SETUP, Shell.GRID, Shell.INTRO, Shell.PLAY, Shell.RESULT, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES, Shell.SCHOOL, Shell.DIARY, Shell.HALL, Shell.BOARD}) assertTrue("never came to screen " + k, seen[k] > 0);
+        for (int k : new int[]{Shell.MENU, Shell.SETUP, Shell.GRID, Shell.INTRO, Shell.PLAY, Shell.RESULT, Shell.WARDROBE, Shell.SETTINGS, Shell.ARENA, Shell.TROPHIES, Shell.SCHOOL, Shell.DIARY, Shell.HALL, Shell.BOARD, Shell.STYLES}) assertTrue("never came to screen " + k, seen[k] > 0);
         assertEquals("saved", s.progress.coins, new Progress(phone).coins);
     }
 }

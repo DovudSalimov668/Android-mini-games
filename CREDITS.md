@@ -72,6 +72,18 @@ Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.
 
 The freesound files were taken from the data package of [GCompris](https://gcompris.net). The dog, the cow and the voices of the characters are shaped from recorded wind instruments of FluidR3 GM.
 
+## Other drawing styles of the characters
+
+| Style | Source | Licence |
+| --- | --- | --- |
+| 3D toys | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft | MIT |
+| Stickers | [Twemoji](https://github.com/jdecked/twemoji) by Twitter and others | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Cartoon | [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google | Apache 2.0 |
+| Comic | [OpenMoji](https://openmoji.org) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Big eyes | [Emoji One 2 / EmojiTwo](https://github.com/EmojiTwo/emojitwo) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Changes: outlines were added, and capybara, raccoon, red panda, axolotl and fire fox were made by recolouring other animals. The changed OpenMoji pictures in `app/src/main/assets/style/4` are under CC BY-SA 4.0 as well.
+
 ## Chessmen
 
 The drawings are by [Colin M. L. Burnett](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), used under the BSD licence; light and colours are ours. The licence text is in `app/src/main/assets/licenses`.

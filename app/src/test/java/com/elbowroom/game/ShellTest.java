@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -129,6 +132,75 @@ public class ShellTest {
             assertTrue(Art.lite);
         } finally {
             Art.lite = false;
+        }
+    }
+
+    private static int[] portrait(Look k, int mood, boolean rear) {
+        Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        if (rear) Look.drawRear(c, k, 48, 56, 28);
+        else Look.draw(c, k, 48, 56, 28, 0.5f, 0, mood);
+        int[] px = new int[96 * 96];
+        b.getPixels(px, 0, 96, 0, 0, 96, 96);
+        return px;
+    }
+
+    private static int inked(int[] px) {
+        int n = 0;
+        for (int p : px) if (p >>> 24 > 100) n++;
+        return n;
+    }
+
+    /** Every animal exists in every drawing style, in every mood, from the front and from behind. */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void allStylesDrawAllAnimals() {
+        Art.init(org.robolectric.RuntimeEnvironment.getApplication().getAssets());
+        try {
+            for (int a = 0; a < Look.ANIMALS; a++) {
+                java.util.Set<Integer> looks = new java.util.HashSet<>();
+                for (int st = 0; st < Toon.STYLES; st++) {
+                    Toon.style = st;
+                    if (Toon.head()) org.junit.Assert.assertNotNull(Look.ANIMAL_NAME[a] + " in style " + st, Toon.picture(st, a));
+                    Look k = new Look(a % Look.PAINT.length, a, a % Look.EYES, a % 9 == 0 ? 2 : 0, a % 2 == 0 ? 0 : a, a % Look.EXTRAS, a % Look.WEARS);
+                    int[] px = portrait(k, a % 6, false);
+                    assertTrue(Look.ANIMAL_NAME[a] + " is missing in style " + st, inked(px) > 700);
+                    assertTrue(Look.ANIMAL_NAME[a] + " from behind in style " + st, inked(portrait(k, 0, true)) > 700);
+                    looks.add(java.util.Arrays.hashCode(px));
+                }
+                assertEquals(Look.ANIMAL_NAME[a] + " looks different in every style", Toon.STYLES, looks.size());
+            }
+        } finally {
+            Toon.style = 0;
+        }
+    }
+
+    @Test
+    public void theStyleIsChosenAndKept() {
+        FakeHost phone = FakeHost.with(1, 1);
+        Shell s = new Shell(phone, 1);
+        try {
+            s.go(Shell.SETTINGS);
+            Canvas c = new Canvas(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888));
+            for (int k = 0; k < 40; k++) s.frame(1 / 60f);
+            // the middle one of the three buttons in the left panel
+            s.down(0, 24 + (s.W * 0.42f - 24) / 2, 574);
+            s.up(0, 24 + (s.W * 0.42f - 24) / 2, 574);
+            s.draw(c);
+            assertEquals(Shell.STYLES, s.screen);
+            for (int k = 0; k < 40; k++) s.frame(1 / 60f);
+            float w = (s.W - 40) / 4;
+            s.down(0, 20 + w * 2.5f, 104 + 296 * 1.5f);
+            s.up(0, 20 + w * 2.5f, 104 + 296 * 1.5f);
+            s.draw(c);
+            assertEquals(Toon.PIXELS, Toon.style);
+            Toon.style = 0;
+            new Shell(phone, 2);
+            assertEquals("after a restart", Toon.PIXELS, Toon.style);
+            assertTrue(s.back());
+            assertEquals(Shell.SETTINGS, s.screen);
+        } finally {
+            Toon.style = 0;
         }
     }
 }

@@ -42,7 +42,7 @@ public final class Progress {
     private static final int[][] PRICE = {{ANIMAL, 20, 400}, {ANIMAL, 21, 400}, {ANIMAL, 22, 500}, {ANIMAL, 23, 600},
             {WEAR, 12, 250}, {WEAR, 13, 300}, {WEAR, 14, 300}, {WEAR, 15, 450},
             {HAT, 28, 80}, {HAT, 29, 100}, {HAT, 30, 120}, {HAT, 31, 120}, {HAT, 32, 150}, {HAT, 33, 150}, {HAT, 34, 180}, {HAT, 35, 200}, {HAT, 36, 250}, {HAT, 37, 250}, {HAT, 38, 350}, {HAT, 39, 500},
-            {EXTRA, 14, 120}, {EXTRA, 15, 150}, {EXTRA, 16, 250}, {EXTRA, 17, 400}};
+            {EXTRA, 14, 120}, {EXTRA, 15, 150}, {EXTRA, 16, 250}, {EXTRA, 17, 400}, {ANIMAL, 24, 300}};
 
     private final Shell.Host h;
     int coins, xp;

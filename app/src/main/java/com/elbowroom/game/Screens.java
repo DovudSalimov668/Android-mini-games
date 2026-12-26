@@ -98,6 +98,7 @@ final class Screens {
             case Shell.TROPHIES: trophies.draw(c); break;
             case Shell.REVIEW: review.draw(c); break;
             case Shell.DIARY: s.diary.draw(c); break;
+            case Shell.STYLES: styles(c); break;
             case Shell.HALL: hall.draw(c); break;
             case Shell.BOARD: board(c); break;
             default: podium(c);
@@ -590,6 +591,12 @@ final class Screens {
             Ui.icon(c, Ui.PENCIL, mx + nw / 2 - 28, 608, 12, 0xFF8A74C0);
             if (ui.tap(mx, 608, nw, 56, Sfx.UI)) s.host.askName(who, NAME[who]);
         }
+        if (ui.round(c, Ui.BRUSH, split - 26, 140, 27, Ui.PINK)) {
+            trial = null;
+            s.save();
+            styles(Shell.WARDROBE);
+            return;
+        }
         if (ui.round(c, Ui.BACK, 54, 664, 34, Ui.GREY)) {
             trial = null;
             s.save();
@@ -633,7 +640,7 @@ final class Screens {
         int rows = (m + cols - 1) / cols;
         float cw = gw / cols, x0 = gl + cw / 2, y0 = gt + (gh - rows * cell) / 2 + cell / 2;
         Look now = Look.of[who];
-        String key = part + "/" + who + "/" + with(now, part, 0).pack() + "/" + W + "/" + s.crowns() + Tr.ru + s.progress.wares();
+        String key = part + "/" + who + "/" + with(now, part, 0).pack() + "/" + Toon.style + "/" + W + "/" + s.crowns() + Tr.ru + s.progress.wares();
         if (!key.equals(sheetOf)) {
             sheetOf = key;
             float z = Math.min(1.5f, Math.max(1, res)), keep = res;
@@ -707,6 +714,82 @@ final class Screens {
         }
     }
 
+    // ---------------------------------------------------------------- drawing styles
+
+    int stylesFrom = Shell.SETTINGS;
+    private final Bitmap[] gallery = new Bitmap[Toon.STYLES];
+    private String galleryOf = "";
+
+    private void styles(int from) {
+        stylesFrom = from;
+        s.go(Shell.STYLES);
+    }
+
+    /** All drawing styles, each shown with the four players. */
+    private void styles(Canvas c) {
+        float W = s.W;
+        scene(c, home());
+        rect(c, 0, 0, W, H, 0x88301A60);
+        Ui.ribbon(c, "HOW SHALL WE DRAW THE CHARACTERS?", W / 2 + 20, 52, 36, Ui.PINK, W - 200);
+        if (ui.round(c, Ui.BACK, 54, 50, 32, Ui.GREY)) {
+            s.back();
+            return;
+        }
+        String now = W + "/" + s.seats();
+        for (Look k : Look.of) now += "/" + k.pack();
+        if (!now.equals(galleryOf)) {
+            galleryOf = now;
+            java.util.Arrays.fill(gallery, null);
+        }
+        float cw = (W - 40) / 4, ch = 296;
+        for (int k = 0; k < Toon.STYLES; k++) {
+            float in = clamp(s.at * 4 - k * 0.08f, 0, 1), x = 20 + cw * (k % 4 + 0.5f), y = 104 + ch * (k / 4 + 0.5f) + (1 - in) * (1 - in) * 90, l = x - cw / 2 + 9, r = x + cw / 2 - 9, t = y - ch / 2 + 8, b = y + ch / 2 - 10;
+            boolean on = k == Toon.style;
+            if (on) glow(c, x, y, cw * 0.7f, 0xAAFFD24A);
+            box(c, l - 5, t - 5, r + 5, b + 9, 25, on ? GOLD : INK);
+            gbox(c, l, t, r, b, 20, on ? 0xFFB7A4F4 : 0xFFA08BE0, 0xFF6A54B4);
+            glow(c, x, y - 26, cw * 0.45f, 0x55FFFFFF);
+            float pw = r - l - 8, ph = b - t - 50;
+            if (gallery[k] == null && !thumbMade && s.at > 0.25f) {
+                thumbMade = true;
+                gallery[k] = portrait(k, pw, ph);
+            }
+            if (gallery[k] != null) image(c, gallery[k], l + 4, t + 4, r - 4, t + 4 + ph);
+            box(c, l, b - 46, r, b, 19, 0xFF3A2670);
+            text(c, Toon.NAME[k], x, b - 23, fit(Toon.NAME[k], 27, pw - 30), on ? GOLD : WHITE);
+            if (on) {
+                dot(c, r - 20, t + 20, 14, 0xFF3CC46A);
+                line(c, r - 26, t + 20, r - 21, t + 25, 4, WHITE);
+                line(c, r - 21, t + 25, r - 13, t + 14, 4, WHITE);
+            }
+            if (ui.tap(x, y, cw - 8, ch - 6, Sfx.CARD) && !on) {
+                s.style(k);
+                s.fx.stars(x, y, GOLD, 12);
+                Sfx.voice(0);
+            }
+        }
+    }
+
+    /** The players in one style. */
+    private static Bitmap portrait(int style, float w, float h) {
+        float z = Math.max(1, Math.min(1.5f, res)), keep = res;
+        Bitmap b = Bitmap.createBitmap(Math.round(w * z), Math.round(h * z), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.scale(z, z);
+        int was = Toon.style;
+        Toon.style = style;
+        res = z;
+        float r = Math.min(w * 0.125f, 34);
+        for (int i = 3; i >= 0; i--) {
+            float x = w * (i % 2 == 0 ? 0.29f : 0.71f), y = h * (i < 2 ? 0.8f : 0.33f);
+            shadow(c, x, y + r, r * 1.1f);
+            critter(c, i, x, y, r, 0, 0, CALM);
+        }
+        res = keep;
+        Toon.style = was;
+        return b;
+    }
+
     private void putOn(Look k) {
         s.dress(who, k);
         spin = 1;
@@ -746,19 +829,25 @@ final class Screens {
         s.brain = ui.choices(c, Ui.ROBOT, "ROBOT BRAINS", new String[]{"SLEEPY", "DECENT", "RUTHLESS"}, s.brain, l + 22, 410, lw, w - lw);
         int look = ui.choices(c, Ui.SPARK, "GRAPHICS", new String[]{"AUTO", "LIGHT", "FULL"}, s.graphics, l + 22, 476, lw, w - lw);
         if (look != s.graphics) s.graphics(look);
-        text(c, s.graphics == 1 || Art.lite ? "Light graphics: fewer effects, smoother on weak phones." : s.graphics == 0 ? "Auto: light graphics if the phone is slow." : "Full graphics: all effects.", (l + r) / 2, 517, 16, 0xFFBBA6E8);
-        float mid = (l + r) / 2, bw = w / 2 - 8;
-        if (ui.button(c, "WARDROBE", Ui.HANGER, mid - bw / 2 - 8, 574, bw, 70, Ui.VIOLET)) {
+        String note = s.graphics == 1 || Art.lite ? "Light graphics: fewer effects, smoother on weak phones." : s.graphics == 0 ? "Auto: light graphics if the phone is slow." : "Full graphics: all effects.";
+        text(c, note, (l + r) / 2, 517, fit(note, 16, w), 0xFFBBA6E8);
+        float mid = (l + r) / 2, bw = w / 3 - 8;
+        if (ui.button(c, "CHARACTERS", bw < 150 ? -1 : Ui.BRUSH, mid, 574, bw, 70, Ui.PINK)) {
+            s.save();
+            styles(Shell.SETTINGS);
+            return;
+        }
+        if (ui.button(c, "WARDROBE", bw < 150 ? -1 : Ui.HANGER, mid - bw - 12, 574, bw, 70, Ui.VIOLET)) {
             s.save();
             dressing(0, Shell.SETTINGS);
             return;
         }
-        if (ui.button(c, "CREDITS", Ui.INFO, mid + bw / 2 + 8, 574, bw, 70, Ui.MINT)) {
+        if (ui.button(c, "CREDITS", bw < 150 ? -1 : Ui.INFO, mid + bw + 12, 574, bw, 70, Ui.MINT)) {
             s.save();
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 8.0", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 8.1", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

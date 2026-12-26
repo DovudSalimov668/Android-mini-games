@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12, REVIEW = 13, DIARY = 14, HALL = 15, BOARD = 16;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12, REVIEW = 13, DIARY = 14, HALL = 15, BOARD = 16, STYLES = 17;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -154,6 +154,7 @@ public final class Shell {
         learn = h.get("learn", 0);
         calm = h.get("calm", 0) == 1;
         graphics = h.get("graphics", 0);
+        Toon.style = Math.max(0, h.get("style", 0)) % Toon.STYLES;
         slow = h.get("slow", 0) == 1;
         paintWith();
         unfinished = h.text("party", "");
@@ -192,6 +193,15 @@ public final class Shell {
             Scene.forget();
             MiniGame.repaint();
         }
+    }
+
+    /** The drawing style of all characters. */
+    void style(int k) {
+        Toon.style = k;
+        Toon.forget();
+        MiniGame.repaint();
+        screens.hall.forget();
+        host.put("style", k);
     }
 
     /** Chosen anew in the settings: "auto" measures again. */
@@ -315,7 +325,7 @@ public final class Shell {
         Sfx.hurry(false);
         if (screen == PLAY || screen == INTRO) Sfx.tune(Games.TUNE[gameId]);
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
-        else if (screen == WARDROBE || screen == TROPHIES || screen == HALL || screen == BOARD) Sfx.tune(Sfx.LOUNGE);
+        else if (screen == WARDROBE || screen == STYLES || screen == TROPHIES || screen == HALL || screen == BOARD) Sfx.tune(Sfx.LOUNGE);
         else if (screen == ARENA) Sfx.tune(Sfx.NEON);
         else if (screen == SCHOOL || screen == DIARY) Sfx.tune(Sfx.SNOWDAY);
         else if (screen != RESULT && screen != REVIEW) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
@@ -643,6 +653,9 @@ public final class Shell {
             case INTRO:
             case RESULT:
                 go(party ? MENU : shelf());
+                return true;
+            case STYLES:
+                go(screens.stylesFrom);
                 return true;
             case CREDITS:
                 go(SETTINGS);
