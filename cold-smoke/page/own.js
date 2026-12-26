@@ -1,7 +1,7 @@
 // A character of your own: on the graphics card, in the light of the mountain, in the shoes of the rider. People move by his bones,
 // four-legged friends trot, and everything else hops along like a toy. Also: who can be played, and what is kept for next time.
 import {add,sub,mul,dot,cross,nrm,len,clamp,sat,mix,qrot,qaxis,qmul,qslerp,m4of,m4mul} from './gl.js';
-import {HEAD,SHADOW} from './shaders.js';import {B,Body} from './rider.js';import {rig,fit} from './rig.js';import {read,Unreadable} from './model.js';import {Files} from './gl.js';import {KIND} from './props.js';
+import {HEAD,SHADOW} from './shaders.js';import {B,Body} from './rider.js';import {rig,fit} from './rig.js';import {read,Unreadable} from './model.js';import {headless} from './eyes.js';import {Files} from './gl.js';import {KIND} from './props.js';
 const VS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in uvec4 aB;layout(location=3)in vec4 aW;layout(location=4)in vec2 aU;layout(location=5)in vec4 aC;uniform mat4 uB[17],uVP;uniform float uBig,uTall;out vec3 vP,vN,vR;out vec2 vU;out vec4 vC;
 void main(){mat4 M=uB[aB.x]*aW.x+uB[aB.y]*aW.y+uB[aB.z]*aW.z+uB[aB.w]*aW.w;vP=(M*vec4(aP,1.)).xyz*uBig;vN=mat3(M)*aN;vU=aU;vC=aC;vR=aP/uTall;gl_Position=uVP*vec4(vP,1.);}`;
 const DFS=`in vec3 vP,vN,vR;in vec2 vU;in vec4 vC;uniform sampler2D tBase;uniform float uCut;void main(){if(uCut>0.&&texture(tBase,vU).a*vC.a<uCut)discard;}`;
@@ -39,7 +39,7 @@ export class Own extends Doll{
   crown(b){if(this.kind==='person')return null;const k=this.o.skull,s=this.o.scale,K=clamp(k.w*s/.10,.5,3),M=this.bones(b)?.slice(this.kind==='animal'?16:0,this.kind==='animal'?32:16);if(!M)return null;const n=1/len([M[4],M[5],M[6]]);return m4mul(M,m4of([0,0,0,1],[this.o.parts?.[1]?.[0]||0,k.top-.06/s,this.o.parts?.[1]?.[2]||0],K*n))}
   uni(b,I){return{uB:I,uBig:b.big||1,uTall:this.kind==='person'?this.o.H/1.78:1/this.o.scale}}
   shadow(d,m,b){const I=this.bones(b);if(!I)return;const g=d.g;d.gl.use(this.D,{...this.uni(b,I),uVP:m});g.disable(g.CULL_FACE);g.bindVertexArray(this.v);for(const q of this.G){d.gl.set({tBase:q.U.tBase,uCut:q.cut});g.drawElements(g.TRIANGLES,q.n,g.UNSIGNED_INT,q.o)}}
-  late(d,b){const I=this.bones(b);if(!I)return;const g=d.g;d.gl.use(this.P,{...d.U,...this.uni(b,I),uDust:b.inside?0:b.dust,uSunG:b.sun,uSkyG:b.sky});g.bindVertexArray(this.v);g.cullFace(g.BACK);for(const q of this.G){d.gl.set(q.U);q.two?g.disable(g.CULL_FACE):g.enable(g.CULL_FACE);g.drawElements(g.TRIANGLES,q.n,g.UNSIGNED_INT,q.o)}g.disable(g.CULL_FACE)}
+  late(d,b){if(b.eyes&&this.kind!=='person')return;let I=this.bones(b);if(!I)return;if(b.eyes)I=headless(b,I);const g=d.g;d.gl.use(this.P,{...d.U,...this.uni(b,I),uDust:b.inside?0:b.dust,uSunG:b.sun,uSkyG:b.sky});g.bindVertexArray(this.v);g.cullFace(g.BACK);for(const q of this.G){d.gl.set(q.U);q.two?g.disable(g.CULL_FACE):g.enable(g.CULL_FACE);g.drawElements(g.TRIANGLES,q.n,g.UNSIGNED_INT,q.o)}g.disable(g.CULL_FACE)}
 }
 function upload(L,img,srgb){const g=L.g,t=g.createTexture(),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,srgb?g.SRGB8_ALPHA8:g.RGBA8,g.RGBA,g.UNSIGNED_BYTE,img);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.generateMipmap(g.TEXTURE_2D);if(L.an)g.texParameterf(g.TEXTURE_2D,L.an.TEXTURE_MAX_ANISOTROPY_EXT,4);return{t,w,h}}
 // the yeti, drawn as he is drawn in the wood, but doing what the player does
@@ -47,14 +47,14 @@ class Beast extends Doll{
   constructor(y){super();this.y=y;this.kind='person';this.ape=1;const r=y.rest.map(j=>j[0]),e=y.rest.map(j=>j[1]),c={neck:r[B.HEAD],head:r[B.HEAD],top:[0,1.70,.21],H:1.70};for(const k of['UAL','FAL','HAL','UAR','FAR','HAR','THL','SHL','FTL','THR','SHR','FTR'])c[k]=r[B[k]];c.endL=e[B.HAL];c.endR=e[B.HAR];const L=(a,b)=>len(sub(r[a],r[b]));this.o={c,H:1.70,grow:1.22,leg:(L(B.THL,B.SHL)+L(B.SHL,B.FTL)),ankle:.13,skull:{w:.135,d:.25,top:1.68,z:.235}};this.I=new Float32Array(17*16)}
   bones(b){const A=b.fitted?.A;if(!A)return null;for(let i=0;i<17;i++)this.I.set(m4mul(b.M.subarray(i*16,i*16+16),A[i]),i*16);return this.I}
   crown(){return null}
-  as(b,f){const y=this.y,k={M:y.M,big:y.big,on:y.on,inside:y.inside,at:y.at,sun:y.sun,sky:y.sky,dust:y.dust,wind:y.wind,t:y.t,far:y.far,hat:y.hat},I=this.bones(b);if(!I)return;Object.assign(y,{M:I,big:b.big,on:true,inside:b.inside,at:null,sun:b.sun,sky:b.sky,dust:.3,wind:b.wind,t:b.t,far:0});f(y);Object.assign(y,k)}
-  shadow(d,m,b,i,c,r){this.as(b,y=>y.shadow(d,m,i,c,r))}late(d,b){this.as(b,y=>y.late(d))}free(){}
+  as(b,f,no){const y=this.y,k={M:y.M,big:y.big,on:y.on,inside:y.inside,at:y.at,sun:y.sun,sky:y.sky,dust:y.dust,wind:y.wind,t:y.t,far:y.far,hat:y.hat},I=this.bones(b);if(!I)return;Object.assign(y,{M:no?headless(b,I):I,big:b.big,on:true,inside:b.inside,at:null,sun:b.sun,sky:b.sky,dust:.3,wind:b.wind,t:b.t,far:0});f(y);Object.assign(y,k)}
+  shadow(d,m,b,i,c,r){this.as(b,y=>y.shadow(d,m,i,c,r))}late(d,b){this.as(b,y=>y.late(d),b.eyes)}free(){}
 }
 // the snowman: one of the things of the camp, let loose
 class Snow extends Doll{constructor(P){super();this.kind='toy';this.o={scale:.92,skull:{w:.19,top:1.62,z:0,d:.2}};this.t=P.add(KIND.SNOWMAN,[0,-99,0],[0,0,0,1],{paint:[.75,.25,.03],show:false,lk:1,dust:0})}
   crown(b){const M=this.stance(b,this.o.scale);return m4mul(M,m4of([0,0,0,1],[0,1.58,0],1.25))}
   // once a picture: where he is now
-  place(b,on){const t=this.t;t.show=!!on;if(!on)return;const M=this.stance(b,this.o.scale),S=b.big||1;for(let i=0;i<16;i++)if(i%4<3)M[i]*=S;for(let k=0;k<5;k++)t.G.set(M,k*16);t.p=[M[12],M[13]+.8,M[14]];t.inside=!!b.inside;t.sun=b.sun;t.sky=b.sky;t.lk=1}
+  place(b,on){const t=this.t;on=on&&!b.eyes;t.show=!!on;if(!on)return;const M=this.stance(b,this.o.scale),S=b.big||1;for(let i=0;i<16;i++)if(i%4<3)M[i]*=S;for(let k=0;k<5;k++)t.G.set(M,k*16);t.p=[M[12],M[13]+.8,M[14]];t.inside=!!b.inside;t.sun=b.sun;t.sky=b.sky;t.lk=1}
   shadow(){}late(){}free(){this.t.show=false}}
 // ---- into the body of the game, and out again
 export function become(b,own){if(!b.rest0)b.rest0=b.rest;if(b.own===own)return;b.own=own;b.headQ=b.capeF=b.fitted=null;b.rest=b.rest0;b.tall=1;b.neck=1;if(!b.spine0)b.spine0=b.spine;b.spine=b.spine0;b.ape=own?.ape||0;if(own?.kind==='person'){const f=b.fitted=fit(own.o,b.rest0,!!b.ski);b.rest=f.rest;b.tall=f.tall*(own.o.grow||1);if(own instanceof Own){const k=around(own.o,f);b.neck=k.neck;b.spine=k.spine}else{b.neck=1.5;const s=b.spine0;b.spine=(p,x,y)=>s(false,x,y)+.07}}}

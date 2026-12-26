@@ -52,10 +52,10 @@ export class Draw{
   hidBlock(x,z,w){if(!this.cull)return false;const e=this.cam.e,X=x+w,Z=z+w;if(e[0]>x-14&&e[0]<X+14&&e[2]>z-14&&e[2]<Z+14)return false;const nx=clamp(e[0],x,X)-e[0],nz=clamp(e[2],z,Z)-e[2],r=Math.hypot(nx,nz);let a0=1e9,a1=-1e9,far=0;const m=Math.atan2(x+w/2-e[0],z+w/2-e[2]);for(const[i,j]of[[x,z],[X,z],[x,Z],[X,Z]]){const q=Math.atan2(i-e[0],j-e[2]),d=Math.atan2(Math.sin(q-m),Math.cos(q-m));a0=Math.min(a0,m+d);a1=Math.max(a1,m+d);far=Math.max(far,Math.hypot(i-e[0],j-e[2]))}const y=this.world.most(x,z,X,Z)+.4-e[1];return this.under(a0,a1,r,y>0?y/r:y/far)}
   // a block of ground by its own corners, not by a ball around it
   seenBox(x0,y0,z0,x1,y1,z1){for(const p of this.fr)if(p[0]*(p[0]>0?x1:x0)+p[1]*(p[1]>0?y1:y0)+p[2]*(p[2]>0?z1:z0)+p[3]<0)return false;return true}
-  show(c,r){return this.seen(c,r)&&!this.hid(c,r)}
+  show(c,r){return this.seen(c,r)&&(len(sub(c,this.cam.e))<r+4||!this.hid(c,r))}
   // cam: {e: eye, at, up, fov}; focus: what the near shadow follows; marks: strips of fresh track
   frame(cam,{focus,dt=.016,marks=[],foot=[0,0,1,0],fade=0,keep=[0,0,0,1.3],still=false}={}){const g=this.g,L=this.gl,T=this.T,P=this.P;this.t+=dt;this.cam=cam;const asp=this.W/this.H;
-    const V=look(cam.e,cam.at,cam.up||[0,1,0]),Pm=persp(cam.fov,asp,.22,42000),VP=m4mul(Pm,V);this.VP=VP;this.V=V;const IVP=inv4(VP);const v0=V.slice();v0[12]=v0[13]=v0[14]=0;this.IVR=inv4(m4mul(Pm,v0));
+    const V=look(cam.e,cam.at,cam.up||[0,1,0]),Pm=persp(cam.fov,asp,cam.near||.22,42000),VP=m4mul(Pm,V);this.VP=VP;this.V=V;const IVP=inv4(VP);const v0=V.slice();v0[12]=v0[13]=v0[14]=0;this.IVR=inv4(m4mul(Pm,v0));
     this.fr=[0,1,2,3].map(i=>{const s=i&1?-1:1,r=i>>1,a=[0,1,2,3].map(k=>VP[k*4+3]+s*VP[k*4+r]),l=Math.hypot(a[0],a[1],a[2]);return a.map(x=>x/l)});
     if(!this.indoor)this.horizon(cam,asp);
     // shadows

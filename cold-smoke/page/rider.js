@@ -1,5 +1,5 @@
 // The rider's body on the graphics card: skin, cloth and gear on a skeleton of seventeen bones.
-import {Files,add,sub,mul,dot,cross,nrm,len,mix,clamp,qrot,qmul,qinv,qarc,qfrom,qnrm,m4of,m4mul} from './gl.js';
+import {headless} from './eyes.js';import {Files,add,sub,mul,dot,cross,nrm,len,mix,clamp,qrot,qmul,qinv,qarc,qfrom,qnrm,m4of,m4mul} from './gl.js';
 import {HEAD,SHADOW,DEPTH_FS,PATTERN} from './shaders.js';
 export const B={BOARD:0,PELVIS:1,SPINE:2,CHEST:3,HEAD:4,UAL:5,FAL:6,HAL:7,UAR:8,FAR:9,HAR:10,THL:11,SHL:12,FTL:13,THR:14,SHR:15,FTR:16};
 const VS=`
@@ -66,7 +66,7 @@ export class Body{
   gear(){const f=this.fitted,G=this.Mg||(this.Mg=new Float32Array(17*16));G.set(this.M);if(f)[B.HAL,B.HAR].forEach((i,k)=>G.set(m4mul(this.M.subarray(i*16,i*16+16),m4of([0,0,0,1],f.hands[k])),i*16));return{...this.uni(),uB:G,uBare:3327|(this.bare?29184:0),uGear:this.own.person?1:2}}
   uni(){return{uGear:0,uB:this.M,uLo:this.J.lo,uHi:this.J.hi,uTime:this.t||0,uWind:this.wind,uBig:this.big||1,uFat:this.fat||0,uSlim:this.slim||0,uHc:headOf(this).c,uHf:headOf(this).f,uBare:(this.bare?29184:0)|(this.light?384:0)|(this.hide||0)}}
   shadow(d,m,i,c,r){if(!this.on||this.inside||this.at&&Math.hypot(this.at[0]-c[0],this.at[2]-c[2])>r*1.5+2)return;if(this.own){this.own.shadow(d,m,this,i,c,r);if(this.bare)return}d.gl.use(this.D,{...(this.own?this.gear():this.uni()),uVP:m});d.g.bindVertexArray(this.v);const l=this.ix[this.far===undefined?1:Math.min(2,this.ix.length-1)];d.g.disable(d.g.CULL_FACE);d.g.drawElements(d.g.TRIANGLES,l.n,d.g.UNSIGNED_INT,l.o)}
-  late(d){if(!this.on||!!this.inside!==!!d.indoor||this.at&&(len(sub(this.at,d.cam.e))>420||!(d.indoor?d.seen(this.at,2.2):d.show(this.at,2.2*(this.big||1)))))return;if(this.own){this.own.late(d,this);if(this.bare)return}d.gl.use(this.P,{...d.U,...(this.own?this.gear():this.uni()),uC:this.colours,uPat:this.pat||0,uPat2:this.pat2||0,uDeck:this.deck||0,uDust:this.dust,uSunG:this.sun,uSkyG:this.sky,uSki:this.ski==='yeti'?2:this.ski?1:0});d.g.bindVertexArray(this.v);const l=this.ix[Math.min(+this.far||0,this.ix.length-1)];d.g.drawElements(d.g.TRIANGLES,l.n,d.g.UNSIGNED_INT,l.o)}
+  late(d){if(!this.on||!!this.inside!==!!d.indoor||this.at&&(len(sub(this.at,d.cam.e))>420||!(d.indoor?d.seen(this.at,2.2):d.show(this.at,2.2*(this.big||1)))))return;if(this.own){this.own.late(d,this);if(this.bare)return}d.gl.use(this.P,{...d.U,...(this.own?this.gear():this.uni()),...(this.eyes&&!this.own?{uB:headless(this,this.M)}:{}),uC:this.colours,uPat:this.pat||0,uPat2:this.pat2||0,uDeck:this.deck||0,uDust:this.dust,uSunG:this.sun,uSkyG:this.sky,uSki:this.ski==='yeti'?2:this.ski?1:0});d.g.bindVertexArray(this.v);const l=this.ix[Math.min(+this.far||0,this.ix.length-1)];d.g.drawElements(d.g.TRIANGLES,l.n,d.g.UNSIGNED_INT,l.o)}
 }
 // the head as a place to put things: its middle, and which way it looks, in the pose the body was sewn in
 export const headOf=b=>{if(b.fitted)return b.fitted.hat;const y=b.ski?Math.PI/2:66*Math.PI/180,z=nrm([-Math.cos(y),-.10,Math.sin(y)]),x=nrm(cross([0,1,0],z));return b.headQ||(b.headQ={q:qfrom(x,cross(z,x),z),p:sub(b.rest[B.HEAD][1],[0,.1,0]),c:b.rest[B.HEAD][1],f:z})};

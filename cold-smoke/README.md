@@ -74,6 +74,7 @@ up, and people live there. A cable car goes from the camp over the clouds to the
 - *Free fall* begins by itself on a long fall: W dives head first (270 km/h), S slows, Space spreads a wingsuit, V opens the paraglider.
   Flying close past the snow pays. If he forgets to open his wing, the pack does it.
 - *Slow motion*: Z, for seven seconds, then it fills up again.
+- *First person*: O, or the eye on a phone, looks through his own eyes, on foot, on the board, driving, flying and on the run.
 - *Map*: M shows both mountains. Click a place to go there or to jump from the sky above it, or put a mark of your own anywhere.
 
 And on both mountains:
@@ -136,6 +137,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `fly.js`, `wing.js` | How the paraglider flies; the cloth, its lines, rings and birds |
 | `south.js`, `blocks.js`, `cords.js`, `atlas.js` | The second mountain: town, cable car, balloons, mast, lake, jobs; what can be stood on; ropes, cables, ice and the wingsuit's cloth; the big map |
 | `moves.js`, `pose-free.js` | Parkour, rope, cables, free fall, slow motion; how he holds himself meanwhile |
+| `eyes.js` | The view through his own eyes |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 
 Building the data again needs g++ with OpenMP, Python with numpy and Pillow, and the npm packages `meshoptimizer` and
@@ -156,6 +158,7 @@ the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` say
 pictures, `test/view.js` takes pictures from anywhere,
 `test/adapt.js` plays seven kinds of machines to the part that adapts the size of the picture (a smaller picture is kept only if it makes the
 game quicker; a phone that saves power shows 30 pictures a second whatever is in them),
+`test/eyes.js` taps the eye on a phone, upright and on its side,
 `test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
 `test/mirror.js` photographs it. `test/rig.js` says which bones it finds in a character file, `test/own.js` brings files into the real page and
 plays with them. Some of the characters used for this may not be passed on and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
