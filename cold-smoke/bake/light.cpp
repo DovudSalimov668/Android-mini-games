@@ -1,8 +1,8 @@
 // How much of the sun and of the sky every point of the mountain sees. ./light near|far out  (rocks.f32: optional heights of placed rocks, added for "sunAll")
 #include "common.h"
-int main(int c,char**v){string m=v[1],o=v[2];bool nr=m=="near";Grid h(nr?NN:FN,nr?NC:FC,nr?NX0:FX0,nr?NZ0:FZ0),s=h,F(FN,FC,FX0,FZ0),G=F;h.load(o+"/"+m+"_h.f32");s.load(o+"/"+m+"_s.f32");F.load(o+"/far_h.f32");G.load(o+"/far_s.f32");
+int main(int c,char**v){string m=v[1],o=v[2];bool so=m=="south",nr=m=="near"||so;Grid h(nr?NN:FN,nr?NC:FC,so?SX0:nr?NX0:FX0,so?SZ0:nr?NZ0:FZ0),s=h,F(FN,FC,FX0,FZ0),G=F;h.load(o+"/"+m+"_h.f32");s.load(o+"/"+m+"_s.f32");F.load(o+"/far_h.f32");G.load(o+"/far_s.f32");
   for(size_t i=0;i<h.a.size();i++)h.a[i]+=s.a[i];for(size_t i=0;i<F.a.size();i++)F.a[i]+=G.a[i];
-  Grid rk=h;std::fill(rk.a.begin(),rk.a.end(),0.f);bool rocks=nr&&rk.load(o+"/rocks.f32");float top=0;for(float x:F.a)top=max(top,x);top+=60;
+  Grid rk=h;std::fill(rk.a.begin(),rk.a.end(),0.f);bool rocks=nr&&!so&&rk.load(o+"/rocks.f32");float top=0;for(float x:F.a)top=max(top,x);top+=60;
   int n=h.n;vector<uint8_t>out((size_t)n*n*4);V S=sunDir();
   // height of the ground anywhere: the fine map where there is one
   auto H=[&](float x,float z,bool withRocks){if(nr){float u=(x-h.x0)/h.c,w=(z-h.z0)/h.c;if(u>1&&w>1&&u<n-2&&w<n-2)return h.lin(x,z)+(withRocks?rk.lin(x,z):0);}return F.lin(x,z);};

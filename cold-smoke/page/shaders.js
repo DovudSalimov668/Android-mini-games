@@ -64,18 +64,19 @@ vec3 snowLight(vec3 n,vec3 g,vec3 v,vec3 p,float sun,float sky,float cave,float 
   if(d<70.)c+=uSunC*sun*glint(p,v,n,d)*(2.6*(1.-smoothstep(30.,70.,d)))*sat(nl*3.);return c;}
 `;
 // ---------- the ground
-const GRID='const vec2 N0=vec2(-2048.,-300.),F0=vec2(-10240.,-8240.);';
+// two finely drawn squares may lie in one picture, the second under the first
+const GRID='const vec2 N0=vec2(-2048.,-300.),N1=vec2(-900.,3760.),F0=vec2(-10240.,-8240.);uniform float uTwo;';
 export const TERR_VS=GRID+`
 in vec2 aP;uniform mat4 uVP;uniform vec4 uRing;uniform vec3 uEye;uniform sampler2D tH,tF;uniform float uHalf;out vec3 vP;
 vec4 cw(float t){float u=t*t,v=u*t;return vec4(1.-3.*t+3.*u-v,4.-6.*u+3.*v,1.+3.*t+3.*u-3.*v,v)/6.;}
 float row(sampler2D t,ivec2 i,vec4 a){return dot(a,vec4(texelFetch(t,ivec2(clamp(i.x-1,0,2047),i.y),0).r,texelFetch(t,ivec2(clamp(i.x,0,2047),i.y),0).r,texelFetch(t,ivec2(clamp(i.x+1,0,2047),i.y),0).r,texelFetch(t,ivec2(clamp(i.x+2,0,2047),i.y),0).r));}
-float bs(sampler2D t,vec2 u){ivec2 i=ivec2(floor(u));vec2 f=fract(u);vec4 a=cw(f.x),y=vec4(clamp(ivec4(i.y-1,i.y,i.y+1,i.y+2),0,2047));return dot(cw(f.y),vec4(row(t,ivec2(i.x,y.x),a),row(t,ivec2(i.x,y.y),a),row(t,ivec2(i.x,y.z),a),row(t,ivec2(i.x,y.w),a)));}
-float ground(vec2 p){vec2 u=(p-N0)/2.;if(u.x>2.&&u.y>2.&&u.x<2044.&&u.y<2044.)return bs(tH,u);return bs(tF,(p-F0)/10.);}
+float bs(sampler2D t,vec2 u,int o){ivec2 i=ivec2(floor(u));vec2 f=fract(u);vec4 a=cw(f.x),y=vec4(clamp(ivec4(i.y-1,i.y,i.y+1,i.y+2),0,2047)+o);return dot(cw(f.y),vec4(row(t,ivec2(i.x,y.x),a),row(t,ivec2(i.x,y.y),a),row(t,ivec2(i.x,y.z),a),row(t,ivec2(i.x,y.w),a)));}
+float ground(vec2 p){vec2 u=(p-N0)/2.;if(u.x>2.&&u.y>2.&&u.x<2044.&&u.y<2044.)return bs(tH,u,0);if(uTwo>.5){u=(p-N1)/2.;if(u.x>2.&&u.y>2.&&u.x<2044.&&u.y<2044.)return bs(tH,u,2048);}return bs(tF,(p-F0)/10.,0);}
 void main(){float c=uRing.z;vec2 g=uRing.xy+aP*c,q=(g-uEye.xz);float r=max(abs(q.x),abs(q.y))/(uHalf*c),k=smoothstep(.82,.97,r);vec2 o=floor(g/c+.5);g-=mod(o,2.)*c*k;
   float y=ground(g);if(c>40.)y-=c*.05;vP=vec3(g.x,y,g.y);gl_Position=uVP*vec4(vP,1.);}`;
 export const TERR_FS=HEAD+SHADOW+ROCK+SNOW+GRID+`
 in vec3 vP;out vec4 o;uniform sampler2D tN,tFN,tL,tFL,tDef,tOld;uniform vec4 uDef,uOld,uFoot;uniform float uDetail;
-void main(){vec3 px=dFdx(vP),py=dFdy(vP);vec2 u=(vP.xz-N0)/4096.+.5/2048.;vec2 e=min(u,1.-u);bool nr=min(e.x,e.y)>.004;vec2 sl;vec3 L;float ter;
+void main(){vec3 px=dFdx(vP),py=dFdy(vP);vec2 u=(vP.xz-N0)/4096.+.5/2048.;vec2 e=min(u,1.-u);bool nr=min(e.x,e.y)>.004;if(uTwo>.5){u.y*=.5;if(!nr){vec2 w=(vP.xz-N1)/4096.+.5/2048.;e=min(w,1.-w);if(min(e.x,e.y)>.004){nr=true;u=vec2(w.x,w.y*.5+.5);}}}vec2 sl;vec3 L;float ter;
   if(nr){sl=texture(tN,u).xy;vec4 M=texture(tL,u);L=M.rgb;ter=M.a;}else{vec2 f=(vP.xz-F0)/20480.+.5/2048.;sl=texture(tFN,f).xy;L=texture(tFL,f).rgb;ter=L.r;}
   vec3 V=uCam-vP;float d=length(V);V/=d;vec3 g=normalize(vec3(-sl.x,1.,-sl.y));
   // what riders have pressed into it

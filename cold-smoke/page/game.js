@@ -3,7 +3,8 @@ import {clamp,mix,sat,sst,ease,add,sub,mul,dot,cross,nrm,len,mixv,qrot,qmul,qaxi
 import {RULE,far,high} from './look.js';
 export const START=26,END=3400,G=9.2;const Y=[0,1,0];
 export class Solid{ // what is hard: the distance to the nearest stone
-  constructor(J,B,list){this.g=32;this.v=J.kinds.map((k,i)=>B.subarray(J.solid+i*32768,J.solid+(i+1)*32768));this.w=J.kinds.map(k=>Math.max(...k.box)*.25);this.cells=new Map();for(const o of list){const r=o.r+3;for(let a=Math.floor((o.c[0]-r)/40);a<=Math.floor((o.c[0]+r)/40);a++)for(let b=Math.floor((o.c[2]-r)/40);b<=Math.floor((o.c[2]+r)/40);b++){const k=a*1000+b;(this.cells.get(k)||this.cells.set(k,[]).get(k)).push(o)}}}
+  constructor(J,B,list){this.g=32;this.v=J.kinds.map((k,i)=>B.subarray(J.solid+i*32768,J.solid+(i+1)*32768));this.w=J.kinds.map(k=>Math.max(...k.box)*.25);this.cells=new Map();this.more(list)}
+  more(list){for(const o of list){const r=o.r+3;for(let a=Math.floor((o.c[0]-r)/40);a<=Math.floor((o.c[0]+r)/40);a++)for(let b=Math.floor((o.c[2]-r)/40);b<=Math.floor((o.c[2]+r)/40);b++){const k=a*1000+b;(this.cells.get(k)||this.cells.set(k,[]).get(k)).push(o)}}}
   // a tree is its trunk
   tree(o,p){const s=o.s,x=p[0]-o.p[0],y=p[1]-o.p[1],z=p[2]-o.p[2],h=[8.4,9.8,3.3][o.k-7]*s;if(y>h)return y-h+.2;const l=Math.hypot(x,z);return l-[.20,.20,.42][o.k-7]*s*(1-.6*sat(y/h))}
   one(o,p){if(o.k>6)return this.tree(o,p);const q=[-o.q[0],-o.q[1],-o.q[2],o.q[3]],l=mul(qrot(q,sub(p,o.c)),1/o.s),b=o.K.box,u=[0,1,2].map(i=>(l[i]/b[i]*.5+.5)*31);let out=0;for(let i=0;i<3;i++){const e=Math.max(-u[i],u[i]-31,0)/31*2*b[i];out+=e*e;u[i]=clamp(u[i],0,30.999)}const[i,j,k]=u.map(Math.floor),[x,y,z]=[u[0]-i,u[1]-j,u[2]-k],V=this.v[o.k],A=(a,b,c)=>V[(c*32+b)*32+a];const d=mix(mix(mix(A(i,j,k),A(i+1,j,k),x),mix(A(i,j+1,k),A(i+1,j+1,k),x),y),mix(mix(A(i,j,k+1),A(i+1,j,k+1),x),mix(A(i,j+1,k+1),A(i+1,j+1,k+1),x),y),z);return((d-128)/127*this.w[o.k]+Math.sqrt(out))*o.s}

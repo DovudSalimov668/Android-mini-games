@@ -53,6 +53,7 @@ struct Grid{int n=0;float c=1,x0=0,z0=0;vector<f32>a;Grid(){}Grid(int n,float c,
   void save(string f)const{FILE*o=fopen(f.c_str(),"wb");fwrite(a.data(),4,a.size(),o);fclose(o);}
   bool load(string f){FILE*o=fopen(f.c_str(),"rb");if(!o)return false;size_t k=fread(a.data(),4,a.size(),o);fclose(o);return k==a.size();}};
 const int NN=2048;const float NC=2,NX0=-2048,NZ0=-300;        // the near map: 4 km a side, 2 m apart
+const float SX0=-900,SZ0=3760;                                   // the south map: just as fine, the mountain beyond the clouds
 const int FN=2048;const float FC=10,FX0=-10240,FZ0=-8240;     // the far map: 20 km a side, 10 m apart
 const float CLOUD=1960;                                      // the top of the cloud sea
 // where the sun stands: ahead and to the left, low over the clouds
@@ -77,3 +78,5 @@ static inline V siteAt(int i){const Site&s=SITES[i];float q=courseDX(s.z);return
 static inline V houseAt(int i){V p=siteAt(HOUSES[i].site);p.x+=HOUSES[i].dx;p.z+=HOUSES[i].dz;return p;}
 // every door looks at the middle of its place; the lonely huts look down the mountain
 static inline float houseYaw(int i){const House&h=HOUSES[i];return h.dx==0&&h.dz==0?(SITES[h.site].d>0?-1.1f:1.1f):atan2f(-h.dx,-h.dz);}
+// ---- the south: a terrace for a town, a lake that froze flat, the very top, a field above the town. y 0: as high as the ground lies there
+struct Flat{float x,z,r,blend,y;};static const Flat FLATS[]={{1625,5180,84,64,0},{1450,5910,78,40,0},{1710,7010,9,16,0},{1640,4710,46,46,0}};static const int NFLAT=4;

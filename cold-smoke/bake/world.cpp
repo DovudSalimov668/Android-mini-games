@@ -106,4 +106,22 @@ static void nearMap(string out){Grid b(1024,20,FX0,FZ0);b.load(out+"/big.f32");G
   h.save(out+"/near_h.f32");s.save(out+"/near_s.f32");
   // and the far one lies under the near one, a little lower, so that it never shows through
   }
-int main(int argc,char**argv){string m=argv[1],out=argv[2];if(m=="big")big(out);if(m=="far")farMap(out);if(m=="near")nearMap(out);if(m=="course"){FILE*f=fopen((out+"/course.json").c_str(),"w");fprintf(f,"{\"z0\":-300,\"dz\":4,\"x\":[");for(int i=0;i<1024;i++)fprintf(f,"%s%.2f",i?",":"",courseX(-300+i*4));fprintf(f,"],\"w\":[");for(int i=0;i<1024;i++)fprintf(f,"%s%.1f",i?",":"",keyAt(-300+i*4).w);fprintf(f,"],\"lips\":[");bool c=false;for(const Lip&l:LIPS){fprintf(f,"%s[%g,%g,%g,%g]",c?",":"",l.z,l.d,l.h,l.w);c=true;}fprintf(f,"]}\n");fclose(f);}return 0;}
+// ---------- 3. the south: the same mountain weather on the peaks that used to be only a view
+static void southMap(string out){Grid b(1024,20,FX0,FZ0);b.load(out+"/big.f32");Grid h(NN,NC,SX0,SZ0),s(NN,NC,SX0,SZ0);vector<f32>none(h.a.size(),0),sl;
+  #pragma omp parallel for
+  for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){float x=SX0+i*NC,z=SZ0+j*NC;h.a[(size_t)j*NN+i]=b.smooth(x,z)+9*fbm2(x*.012f,z*.012f,5,81)+22*(ridge2(x*.0035f,z*.0035f,4,85)-.8f);}
+  droplets(h,1500000,none,17,.28f,.25f);slopeOf(h,sl);
+  #pragma omp parallel for
+  for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){size_t q=(size_t)j*NN+i;float x=SX0+i*NC,z=SZ0+j*NC;h.a[q]+=crags(x,z,h.a[q],sst(.62f,1.15f,sl[q]));s.a[q]=2.2f+2.6f*sat(.5f+fbm2(x*.02f,z*.02f,3,95));}
+  thermal(h,2.6f,4);snowfall(h,s,.84f,.045f,150);
+  #pragma omp parallel for
+  for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){size_t q=(size_t)j*NN+i;float x=SX0+i*NC,z=SZ0+j*NC,on=sat(s.a[q]/2),X=x*.82f+z*.57f,Z=-x*.57f+z*.82f,w=fbm2(x*.012f,z*.012f,2,110)*2;s.a[q]+=on*(.85f*fbm2(x*.022f+z*.006f,z*.034f,3,101)+.42f*(ridge2(X*.030f+w,Z*.085f,3,104)-.8f)+.20f*noise2(X*.11f,Z*.22f,106));if(on>.9f)s.a[q]=max(s.a[q],.6f);}
+  for(int k=0;k<NFLAT;k++){const Flat&F=FLATS[k];float y=F.y;if(y==0){double t=0;int n=0;for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){float x=SX0+i*NC,z=SZ0+j*NC;if(hypotf(x-F.x,z-F.z)<F.r*.8f){t+=h.at(i,j)+s.at(i,j);n++;}}y=t/n;}if(k==2)y+=2;
+    #pragma omp parallel for
+    for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){float x=SX0+i*NC,z=SZ0+j*NC,e=hypotf(x-F.x,z-F.z)+(k==0?14*noise2(x*.021f,z*.021f,130)*sst(F.r*.7f,F.r*1.2f,hypotf(x-F.x,z-F.z)):0),t=1-sst(F.r,F.r+F.blend,e);if(t<=0)continue;size_t q=(size_t)j*NN+i;float now=h.a[q]+s.a[q],want=mixf(now,y+(k==1?0:.10f*noise2(x*.12f,z*.12f,120)),t);s.a[q]=max(.9f,s.a[q]);h.a[q]=want-s.a[q];}
+    printf("flat %d at %.1f %.1f: %.2f\n",k,F.x,F.z,y);}
+  Grid H(FN,FC,FX0,FZ0),S(FN,FC,FX0,FZ0);H.load(out+"/far_h.f32");S.load(out+"/far_s.f32");
+  #pragma omp parallel for
+  for(int j=0;j<NN;j++)for(int i=0;i<NN;i++){size_t q=(size_t)j*NN+i;int e=min(min(i,j),min(NN-1-i,NN-1-j));float t=sst(4,130,e);if(t<1){float x=SX0+i*NC,z=SZ0+j*NC;h.a[q]=mixf(H.smooth(x,z),h.a[q],t);s.a[q]=mixf(S.smooth(x,z),s.a[q],t);}}
+  h.save(out+"/south_h.f32");s.save(out+"/south_s.f32");}
+int main(int argc,char**argv){string m=argv[1],out=argv[2];if(m=="big")big(out);if(m=="far")farMap(out);if(m=="near")nearMap(out);if(m=="south")southMap(out);if(m=="course"){FILE*f=fopen((out+"/course.json").c_str(),"w");fprintf(f,"{\"z0\":-300,\"dz\":4,\"x\":[");for(int i=0;i<1024;i++)fprintf(f,"%s%.2f",i?",":"",courseX(-300+i*4));fprintf(f,"],\"w\":[");for(int i=0;i<1024;i++)fprintf(f,"%s%.1f",i?",":"",keyAt(-300+i*4).w);fprintf(f,"],\"lips\":[");bool c=false;for(const Lip&l:LIPS){fprintf(f,"%s[%g,%g,%g,%g]",c?",":"",l.z,l.d,l.h,l.w);c=true;}fprintf(f,"]}\n");fclose(f);}return 0;}

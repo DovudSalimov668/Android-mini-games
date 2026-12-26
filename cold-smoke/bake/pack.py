@@ -1,5 +1,5 @@
 # Packs what the bakers made into files a page can carry. Binary data travels inside PNG pictures (rows of plain bytes), pictures as WebP or JPEG.
-# python3 pack.py scratch-out page/data [what ...]      what: land light sky tex
+# python3 pack.py scratch-out page/data [what ...]      what: land light south sky tex
 import sys, json, zlib, struct, os, numpy as np
 from PIL import Image
 S,D=sys.argv[1],sys.argv[2]; what=set(sys.argv[3:] or ['land','light','sky','tex']); os.makedirs(D,exist_ok=True)
@@ -16,11 +16,12 @@ def heights(name,n,q,low):
 meta=json.load(open(f'{D}/world.json')) if os.path.exists(f'{D}/world.json') else {}
 if 'land' in what:
     meta['near']=heights('near',2048,.01,1700.); meta['far']=heights('far',2048,.06,1700.)
-if 'light' in what or 'nearlight' in what:
-    for n in (['near','far'] if 'light' in what else ['near']):
+if 'south' in what: meta['south']=heights('south',2048,.01,1700.)
+if 'light' in what or 'nearlight' in what or 'south' in what:
+    for n in (['south'] if 'south' in what else ['near','far'] if 'light' in what else ['near']):
         a=np.fromfile(f'{S}/{n}_l.rgba','u1').reshape(2048,2048,4); q=lambda x,k:(np.round(x/255*k)/k*255).astype('u1')
         Image.fromarray(np.stack([q(a[...,1],63),q(a[...,2],31),q(a[...,3],31)],-1)).save(f'{D}/{n}_l.webp',lossless=True,quality=int(os.environ.get('WEBPQ','30')),method=3)
-        if n=='near': Image.fromarray(q(a[...,0],63)).convert('RGB').save(f'{D}/near_s.webp',lossless=True,quality=int(os.environ.get('WEBPQ','30')),method=3)
+        if n!='far': Image.fromarray(q(a[...,0],63)).convert('RGB').save(f'{D}/{n}_s.webp',lossless=True,quality=int(os.environ.get('WEBPQ','30')),method=3)
         print(n,os.path.getsize(f'{D}/{n}_l.webp'))
 for K in [w[4:] for w in what if w.startswith('sky-')]:   # sky-clear, sky-evening ... : a picture, a small one, a dome, and the numbers of its light
     j=json.load(open(f'{S}/light-{K}.json')); W,H=j['W'],j['H']; a=np.fromfile(f'{S}/sky-{K}.f32','f4').reshape(H,W,3); k=.55 if K in('clear','evening') else .22
