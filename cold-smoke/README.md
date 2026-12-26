@@ -1,7 +1,7 @@
 # Cold Smoke
 
 A run down one long mountain above a sea of clouds, on a snowboard or on skis, with near-photographic snow, rock and light.
-Plain JavaScript modules and WebGL 2, no build step, and no libraries but one small decoder. Everything the page needs is in `page/` (32 MB, of which
+Plain JavaScript modules and WebGL 2, no build step, and no libraries but one small decoder. Everything the page needs is in `page/` (36 MB, of which
 one visit loads 20, and free roam 7 more).
 
 ## Play it here
@@ -25,7 +25,9 @@ On the title screen you choose:
 The Customise button on the title screen and in the pause menu, or L in free roam, opens a screen where everything can be changed while
 he stands, walks, rides, flies or drives in front of you. All of it is free, and is kept.
 
-- **Character**: the rider, the yeti, the snowman, or a 3D model of your own (below).
+- **Character**: 33 to choose from, by their pictures. People (the rider, a woman and a man in a suit, a ranger, a king, a pirate and others),
+  animals (fox, wolf, husky, shiba, pug, stag, deer, frog), creatures (yeti, snowman, ninja, dragon, zombie, robot and others), or a 3D model of
+  your own (below). Each is a file of its own that is loaded when it is chosen.
 - **Clothes**: a colour for the jacket, shoulders, trousers, gloves and boots, any colour at all, and twelve patterns.
 - **Head**: helmet or one of ten hats, goggles, face mask. **Extras**: a scarf or a cape that moves in the wind, the backpack.
 - **Body**: name, height from 71 cm to 3.20 m, build, and seven ways of walking.
@@ -44,7 +46,7 @@ this browser (IndexedDB) and sent nowhere. What happens then:
   with the model's own proportions, so it walks, rides, skis, flies, drives and chops like him. Flat hands close a little.
 - **Without one**: crotch, neck, shoulders and hands are looked for in the shape, and a skeleton is made from them. On seven test characters
   its joints lay 2 to 5 % of the height away from the real ones.
-- **Four legs**: it trots. **Anything else** hops along like a toy.
+- **Four legs**: it trots. Front and back legs are known by their names, too. **Anything else** hops along like a toy.
 
 If a model stands the wrong way it can be turned, tipped over, or told to move like a person or a toy. FBX files and files packed with Draco
 need a decoder, which is fetched from jsDelivr (three.js 0.186.1) only then.
@@ -90,6 +92,8 @@ And on both mountains:
 - Eleven jobs, marked by yellow light, pay money. Among them post by air through nine rings, a race against three snowmobiles, a run over the
   roofs against the clock, rings to fall through, and a lamp to change on top of the mast.
 - A forest of snow-laden spruces. Hit a trunk and the snow comes down.
+- Animals: a dog at the camp, one at the Cloud hut and one in Highgate come along once they have been patted. Foxes, wolves and a stag with his
+  deer keep their distance and run when somebody comes too close.
 - A yeti lives in the wood below the Cloud hut. He throws snowballs back, runs from engines, and becomes a friend for a soup. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
 - Up the slope above the camp, by the blue light, a steel door leads into a bunker (blue dot on the map, or use the pause menu): break its code, repair the generator, watch the cameras, tune the
@@ -114,6 +118,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `rider.cpp`, `thin-rider.mjs` | The rider: every garment with its own folds, tied to seventeen bones. Built with `-DSKI` he stands on skis |
 | `props.cpp`, `thin-props.mjs` | Log houses, the snowmobile, the bunker inside and out, the town, cable car, crane and balloons, and small things |
 | `pack.py` | Packs all of it into `page/data` |
+| `cast.py`, `cards.js`, `cards.py` | Slims the characters made by others; takes their portraits on the mountain; puts these on one sheet |
 
 | Page module | What is in it |
 | --- | --- |
@@ -123,6 +128,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `look.js`, `stage.js`, `cloth.js` | Everything that can be chosen, and the screen for it; where he stands meanwhile; the cape and the scarf |
 | `model.js`, `rig.js`, `own.js` | Reading a character file; finding or making its skeleton; drawing it, moving it, keeping it |
+| `wild.js` | The animals, and the people of Highgate |
 | `meshopt.js` | The decoder of meshoptimizer (MIT licence, Arseny Kapoulkine), for packed GLB files |
 | `avalanche.js` | The wall of snow |
 | `yeti.js` | What the yeti does |
@@ -150,10 +156,14 @@ the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` say
 pictures, `test/view.js` takes pictures from anywhere,
 `test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
 `test/mirror.js` photographs it. `test/rig.js` says which bones it finds in a character file, `test/own.js` brings files into the real page and
-plays with them. The characters used for this are other people's work and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+plays with them. Some of the characters used for this may not be passed on and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 
 Snow, rock and wood surface scans, all CC0: Snow003, Snow004 and Wood027 from ambientCG, rock_05 and sandstone_cracks from
 Poly Haven.
-Everything else, the mountain, the sky, the stones, the rider and the sounds, is made by the code in this folder.
+Characters: a woman and a man in a suit from Microsoft Rocketbox (MIT); the fox by PixelMannen, tomkranis, AsoboStudio and scurest (CC BY 4.0);
+Ren, made with VRoid Studio (free to share); 24 characters and animals by Quaternius and 2 by Kenney (CC0). The full terms are in
+`page/data/cast/LICENSES.txt`.
+
+Everything else, the mountain, the sky, the stones, the rider, the yeti and the sounds, is made by the code in this folder.
