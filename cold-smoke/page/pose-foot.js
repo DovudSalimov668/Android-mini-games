@@ -10,7 +10,7 @@ const swing=(s,a,b)=>{const v=1/(1-a/2-b/2);return s<=0?0:s<a?v*s*s/(2*a):s<1-b?
 const spring=(o,k,to,w,z,dt)=>{let x=o[k]??to,v=o[k+'_']||0;const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let i=0;i<n;i++){v+=((to-x)*w*w-2*z*w*v)*h;x+=v*h}o[k+'_']=v;return o[k]=x};
 export class FootPose extends Pose{
   // t: {p: ground under him, yaw, speed (forwards), air 0..1, throw 0..1, crouch, lean, sit: {q, p, steer} or null, look, wave, h: height of the ground, climb, chop, fly, hold, eat, hug, tilt}
-  go(t,dt){const s=this.s,r=this.r,T=this.T=(this.T||Math.random()*9)+dt,k=(n,v,rate)=>s[n]=ease(s[n]||0,v,rate,dt),ape=this.ape||0,mo=this.mo=this.mood===this.mw?this.mo||OF:(this.mw=this.mood,{...OF,...MOODS[this.mood]}),free=!t.sit&&!t.fly&&!t.tilt;
+  go(t,dt){const s=this.s,r=this.r,T=this.T=(this.T||Math.random()*9)+dt,k=(n,v,rate)=>s[n]=ease(s[n]||0,v,rate,dt),ape=this.ape||this.b.ape||0,mo=this.mo=this.mood===this.mw?this.mo||OF:(this.mw=this.mood,{...OF,...MOODS[this.mood]}),free=!t.sit&&!t.fly&&!t.tilt;
     const sit=k('sit',t.sit?1:0,9),lean=k('lean',t.lean||0,7),look=k('look',t.look||0,6),wave=k('wave',t.wave?1:0,6),sq=k('sq',t.crouch||0,16),eat=k('eat',t.eat||0,6),hug=k('hug',t.hug||0,5),fly=k('fly',t.fly||0,7),air=k('air',t.air||0,13),chop=k('chop',t.chop?1:0,10),cl=k('climb',t.climb?1:0,7);
     const ch=t.chop||this.lastChop,cp=ch?.ph||0,vert=ch?.v;if(t.chop)this.lastChop=t.chop;const wu=cp>0?sst(0,.40,cp)*(1-sst(.44,.54,cp)):0,sk=cp>0?sst(.44,.54,cp)*(1-sst(.70,1,cp)):0;
     const M=this.motion(t,dt,free),v=M.v,run=sst(1.9,2.8,v),go=sst(.15,.9,v),fast=sat((v-3.5)/2.8);

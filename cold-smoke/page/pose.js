@@ -2,15 +2,18 @@
 import {add,sub,mul,dot,cross,nrm,len,mix,clamp,sat,ease,qrot,qmul,qinv,qarc,qaxis,qnrm,qslerp,qfrom} from './gl.js';
 import {B} from './rider.js';
 export class Pose{
-  constructor(body){this.b=body;const r=this.r=body.rest.map(j=>j[0]),e=body.rest.map(j=>j[1]);this.e=e;this.L={th:[len(sub(r[B.SHL],r[B.THL])),len(sub(r[B.SHR],r[B.THR]))],sh:[len(sub(r[B.FTL],r[B.SHL])),len(sub(r[B.FTR],r[B.SHR]))],ua:[len(sub(r[B.FAL],r[B.UAL])),len(sub(r[B.FAR],r[B.UAR]))],fa:[len(sub(r[B.HAL],r[B.FAL])),len(sub(r[B.HAR],r[B.FAR]))]};
-    this.s={lean:0,edge:0,crouch:0,twist:0,air:0,grab:0,tuck:0,nod:0,armL:[0,0,0],armR:[0,0,0],vL:[0,0,0],vR:[0,0,0],hv:0,h:0,look:0,brake:0};this.J=[]}
+  constructor(body){this.b=body;this.measure();this.s={lean:0,edge:0,crouch:0,twist:0,air:0,grab:0,tuck:0,nod:0,armL:[0,0,0],armR:[0,0,0],vL:[0,0,0],vR:[0,0,0],hv:0,h:0,look:0,brake:0};this.J=[]}
+  measure(){const body=this.b;this.src=body.rest;const r=this.r=body.rest.map(j=>j[0]),e=body.rest.map(j=>j[1]);this.e=e;this.L={th:[len(sub(r[B.SHL],r[B.THL])),len(sub(r[B.SHR],r[B.THR]))],sh:[len(sub(r[B.FTL],r[B.SHL])),len(sub(r[B.FTR],r[B.SHR]))],ua:[len(sub(r[B.FAL],r[B.UAL])),len(sub(r[B.FAR],r[B.UAR]))],fa:[len(sub(r[B.HAL],r[B.FAL])),len(sub(r[B.HAR],r[B.FAR]))]};}
   set(i,q,p){const r=this.r[i],a=qrot(q,r),M=this.b.M,o=i*16,x=qrot(q,[1,0,0]),y=qrot(q,[0,1,0]),z=qrot(q,[0,0,1]);M.set([...x,0,...y,0,...z,0,p[0]-a[0],p[1]-a[1],p[2]-a[2],1],o);this.J[i]=p}
   // like easing, but with weight: it swings a little past its mark
   soft(n,to,w,z,dt){const s=this.s,V=this.V||(this.V={});let x=s[n]||0,v=V[n]||0;const c=Math.max(1,Math.ceil(dt/.012)),h=dt/c;for(let i=0;i<c;i++){v+=((to-x)*w*w-2*z*w*v)*h;x+=v*h}V[n]=v;s[n]=x}
   // a joint in the middle of a limb: from a to c with two lengths, bending towards pole
   bend(a,c,l1,l2,pole){let d=sub(c,a),L=len(d);const m=(l1+l2)*.998;if(L>m){d=mul(d,m/L);L=m}const u=nrm(d),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x)),w=nrm(sub(pole,mul(u,dot(pole,u))));return add(a,add(mul(u,x),mul(w,h)))}
   // t: {p: middle of the board on the snow, q: turn of the board, up: where his weight pulls, lean -1..1, crouch 0..1, twist, air 0..1, grab 0..1, tuck 0..1, brake 0..1, look: angle to where he goes, acc: what throws his arms about}
-  put(t,dt){const S=this.b.big||1;if(S===1)return this.go(t,dt);const k=1/S,o={...t,p:mul(t.p,k)};if(t.h)o.h=(x,z)=>t.h(x*S,z*S)*k;if(t.speed)o.speed=t.speed*k;if(t.hold)o.hold=(i,P,by)=>mul(t.hold(i,mul(P,S),by),k);
+  // and what he is doing, for those who move in their own way
+  state(t){const s=this.s,b=this.b;b.st={foot:this.F?1:0,ph:this.ph||0,go:sat((this.m?.v||0)/1.2),run:sat(((this.m?.v||0)-1.9)/1.4),sit:s.sit||0,fly:s.fly||0,air:s.air||0,lean:s.lean||0,crouch:(s.crouch||0)+(this.c||0)*2,look:s.look||0}}
+  put(t,dt){if(this.src!==this.b.rest)this.measure();const J=this.put1(t,dt);this.state(t);return J}
+  put1(t,dt){const S=this.b.big||1;if(S===1)return this.go(t,dt);const k=1/S,o={...t,p:mul(t.p,k)};if(t.h)o.h=(x,z)=>t.h(x*S,z*S)*k;if(t.speed)o.speed=t.speed*k;if(t.hold)o.hold=(i,P,by)=>mul(t.hold(i,mul(P,S),by),k);
     // on a seat the hips stay on the seat, however long the legs are
     if(t.sit){const u=qrot(t.sit.q,[0,.955,-.40]);o.sit={...t.sit,k,p:sub(mul(add(t.sit.p,u),k),u)}}this.go(o,dt);this.J=this.J.map(p=>mul(p,S));for(const q of this.steps||[])if(!q.big){q.big=1;q.p=mul(q.p,S)}if(this.axe&&!this.axe.big){this.axe={...this.axe,p:mul(this.axe.p,S),big:1}}return this.J}
   go(t,dt){const s=this.s,r=this.r,k=(n,rate)=>s[n]=ease(s[n],t[n]||0,rate,dt);this.soft('lean',t.lean||0,13,.78,dt);this.soft('crouch',t.crouch||0,15,.52,dt);k('twist',7);k('air',9);k('grab',10);k('tuck',6);k('look',8);k('brake',8);s.fly=ease(s.fly||0,t.fly||0,7,dt);const T=(this.T=(this.T||0)+dt);

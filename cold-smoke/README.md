@@ -1,7 +1,7 @@
 # Cold Smoke
 
 A run down one long mountain above a sea of clouds, on a snowboard or on skis, with near-photographic snow, rock and light.
-Plain JavaScript modules and WebGL 2, no libraries, no build step. Everything the page needs is in `page/` (25 MB, of which
+Plain JavaScript modules and WebGL 2, no build step, and no libraries but one small decoder. Everything the page needs is in `page/` (25 MB, of which
 one visit loads about 20).
 
 ## Play it here
@@ -25,13 +25,29 @@ On the title screen you choose:
 The Customise button on the title screen and in the pause menu, or L in free roam, opens a screen where everything can be changed while
 he stands, walks, rides, flies or drives in front of you. All of it is free, and is kept.
 
+- **Character**: the rider, the yeti, the snowman, or a 3D model of your own (below).
 - **Clothes**: a colour for the jacket, shoulders, trousers, gloves and boots, any colour at all, and twelve patterns.
 - **Head**: helmet or one of ten hats, goggles, face mask. **Extras**: a scarf or a cape that moves in the wind, the backpack.
-- **Body**: name, height from 1.25 to 2.49 m, build, and seven ways of walking.
+- **Body**: name, height from 71 cm to 3.20 m, build, and seven ways of walking.
 - **Board and skis, paraglider, snowmobile**: ten designs for the board, thirteen for the wing, paint, and a light under the machine.
 - **Game**: the sky, how far the camera stands, field of view, mouse, texts and map on or off. For free roam also high jumps or a jump as on
   the moon, running like a superhero, and rocket engines.
 - Three outfits can be kept, and one button makes up a new one.
+
+### A character of your own
+
+*Add your own 3D model*, or drop a file anywhere on the page. GLB, VRM, glTF, FBX and OBJ are read in the browser; the file is kept in
+this browser (IndexedDB) and sent nowhere. What happens then:
+
+- **With a skeleton**: its arms, legs and back are found whatever the bones are called (`rig.js` knows Mixamo, VRoid and VRM, Blender,
+  3ds Max, Unreal, Japanese and plain names, and falls back on where the bones lie). They are matched to the seventeen bones of the rider,
+  with the model's own proportions, so it walks, rides, skis, flies, drives and chops like him. Flat hands close a little.
+- **Without one**: crotch, neck, shoulders and hands are looked for in the shape, and a skeleton is made from them. On seven test characters
+  its joints lay 2 to 5 % of the height away from the real ones.
+- **Four legs**: it trots. **Anything else** hops along like a toy.
+
+If a model stands the wrong way it can be turned, tipped over, or told to move like a person or a toy. FBX files and files packed with Draco
+need a decoder, which is fetched from jsDelivr (three.js 0.186.1) only then.
 
 ## Free roam
 
@@ -80,6 +96,8 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `rider.js`, `pose.js`, `pose-ski.js` | His cloth and gear, and how he holds himself on a board and on skis |
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `look.js`, `stage.js`, `cloth.js` | Everything that can be chosen, and the screen for it; where he stands meanwhile; the cape and the scarf |
+| `model.js`, `rig.js`, `own.js` | Reading a character file; finding or making its skeleton; drawing it, moving it, keeping it |
+| `meshopt.js` | The decoder of meshoptimizer (MIT licence, Arseny Kapoulkine), for packed GLB files |
 | `avalanche.js` | The wall of snow |
 | `yeti.js` | What the yeti does |
 | `wood.js`, `make.js` | The axe, falling trees and the splitting block; building |
@@ -101,7 +119,8 @@ the can't-fall mode is checked. `test/play.js` opens the real page and presses r
 roam: every job, a chase, an arrest, and everything in the bunker. `test/moves.js` films the movements of
 the body frame by frame, `test/gait.js` measures them (`prompts/movement.md` says what they have to reach), `test/cost.js` counts what a picture costs,
 `test/phone.js` taps the buttons on a phone screen, `test/custom.js` clicks through the Customise screen and checks every rule,
-`test/mirror.js` photographs it. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
+`test/mirror.js` photographs it. `test/rig.js` says which bones it finds in a character file, `test/own.js` brings files into the real page and
+plays with them. The characters used for this are other people's work and are not in this repository. All need Playwright. They were run on a software renderer, so they say nothing about frame rate on a real graphics card.
 
 ## Credits
 
