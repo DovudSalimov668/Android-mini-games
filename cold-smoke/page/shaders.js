@@ -10,9 +10,10 @@ vec3 skyAt(vec3 d,float lod){float e=asin(clamp(d.y,-1.,1.));vec3 far=dome(d);if
 // light from the whole sky, and from the snow below, on a surface that faces n
 vec3 around(vec3 n){return max(vec3(0),uSH[0]*.282095+uSH[1]*(.488603*n.y)+uSH[2]*(.488603*n.z)+uSH[3]*(.488603*n.x)+uSH[4]*(1.092548*n.x*n.y)+uSH[5]*(1.092548*n.y*n.z)+uSH[6]*(.315392*(3.*n.z*n.z-1.))+uSH[7]*(1.092548*n.x*n.z)+uSH[8]*(.546274*(n.x*n.x-n.y*n.y)));}
 // air between here and there, and the cloud that lies in the valleys
+vec3 mist(vec3 v){return(uSunC*.26+around(vec3(0,1,0)))/PI*mix(.80,1.12,sat(v.y*1.4+.25));}
 vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);v/=d;vec3 ex=exp(-(vec3(5.8,13.56,33.1)*1e-6*.80+.9e-6)*d*1.15*uAir.y);vec3 air=dome(normalize(vec3(v.x,max(v.y,.015),v.z)));c=c*ex+air*(1.-ex);if(uAir.x>0.)c=mix(dome(normalize(vec3(v.x,max(v.y,0.)+.05,v.z))),c,exp(-uAir.x*d));
-  float H=46.,top=1935.+38.*sin(p.x*.0021+1.)*sin(p.z*.0017)+22.*sin(p.x*.0063-p.z*.0051),a=exp(clamp((top-uCam.y)/H,-30.,6.)),b=exp(clamp((top-p.y)/H,-30.,6.)),dy=p.y-uCam.y,k=abs(dy)>.5?H*(a-b)/dy:b;float f=1.-exp(-.0042*max(k,0.)*d);
-  return mix(c,skyAt(vec3(v.x,min(v.y,-.03),v.z)/length(vec3(v.x,min(v.y,-.03),v.z)),2.5),sat(f));}
+  float H=46.,top=1935.+38.*sin(p.x*.0021+1.)*sin(p.z*.0017)+22.*sin(p.x*.0063-p.z*.0051),mx=mix(6.,-.25,smoothstep(top+60.,top-70.,uCam.y)),a=exp(clamp((top-uCam.y)/H,-30.,mx)),b=exp(clamp((top-p.y)/H,-30.,mx)),dy=p.y-uCam.y,k=abs(dy)>.5&&mx>5.9?H*(a-b)/dy:mix(a,b,.5);float f=1.-exp(-.0042*max(k,0.)*d);
+  vec3 q=skyAt(vec3(v.x,min(v.y,-.03),v.z)/length(vec3(v.x,min(v.y,-.03),v.z)),2.5);if(mx<5.9)q=mix(q,mist(v),smoothstep(5.9,2.5,mx));return mix(c,q,sat(f));}
 // lamps: place and reach, way and width, colour
 uniform vec4 uLp[4],uLd[4];uniform vec3 uLc[4];uniform int uLn;
 vec3 lamps(vec3 p,vec3 n){vec3 r=vec3(0);if(uLn>0)for(int i=0;i<4;i++){vec3 v=uLp[i].xyz-p;float d=length(v)+.001;v/=d;float f=sat(1.-pow(d/uLp[i].w,4.));r+=uLc[i]*(f*f/(1.+d*d*.35)*smoothstep(uLd[i].w,min(uLd[i].w+.30,1.),dot(-v,uLd[i].xyz))*sat(dot(n,v)*.88+.12));}return r;}
@@ -101,22 +102,30 @@ void main(){ivec2 i=ivec2(gl_FragCoord.xy);
 #define H(a,b) texelFetch(tH,clamp(i+ivec2(a,b),ivec2(0),ivec2(2047)),0).r
  vec2 g=vec2((H(1,-1)-H(-1,-1))+4.*(H(1,0)-H(-1,0))+(H(1,1)-H(-1,1)),(H(-1,1)-H(-1,-1))+4.*(H(0,1)-H(0,-1))+(H(1,1)-H(1,-1)))/12.;o=g/uC;}`;
 export const SKY_VS='uniform mat4 uIVP;out vec3 vD;void main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(q,1.,1.);vec4 a=uIVP*vec4(q,1.,1.),b=uIVP*vec4(q,-1.,1.);vD=a.xyz/a.w-b.xyz/b.w;}';
-export const SKY_FS=HEAD+`in vec3 vD;out vec4 o;void main(){vec3 d=normalize(vD);vec3 c=skyAt(d,0.);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunC*(260.*uAir.z*smoothstep(.0074,.0060,a)+(.55*exp(-a*26.)+.085*exp(-a*7.))*uAir.w);o=keep(c);}`;
+export const SKY_FS=HEAD+`in vec3 vD;out vec4 o;void main(){vec3 d=normalize(vD);vec3 c=skyAt(d,0.);float a=acos(clamp(dot(d,uSun),-1.,1.));float inn=smoothstep(1975.,1880.,uCam.y);if(inn>0.)c=mix(c,mist(d),inn);if(inn<.9)c+=uSunC*(260.*uAir.z*smoothstep(.0074,.0060,a)+(.55*exp(-a*26.)+.085*exp(-a*7.))*uAir.w);o=keep(c);}`;
 // ---------- stones that stand in the snow
 export const STONE_VS=`
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in vec2 aL;uniform mat4 uVP;uniform vec4 uPos,uTurn;uniform vec3 uBox;   // place and size, turn
 out vec3 vP,vN;out vec3 vA;vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
-void main(){vP=uPos.xyz+rot(uTurn,(aP.xyz*2.-1.)*uBox*uPos.w);vN=rot(uTurn,aN.xyz*2.-1.);vA=vec3(aN.w,aL);gl_Position=uVP*vec4(vP,1.);}`;
+#ifdef TREE
+out float vT;
+#endif
+void main(){
+#ifdef TREE
+vT=(aP.y*2.-1.)*uBox.y*uPos.w;
+#endif
+vP=uPos.xyz+rot(uTurn,(aP.xyz*2.-1.)*uBox*uPos.w);vN=rot(uTurn,aN.xyz*2.-1.);vA=vec3(aN.w,aL);gl_Position=uVP*vec4(vP,1.);}`;
 export const STONE_FS=HEAD+SHADOW+ROCK+SNOW+`
 in vec3 vP,vN;in vec3 vA;out vec4 o;
 #ifdef TREE
-const float uTree=1.;uniform float uThin;
+const float uTree=1.;uniform float uThin,uTrim;in float vT;
 #else
 const float uTree=0.;
 #endif
 void main(){vec3 V=uCam-vP;float d=length(V);
 #ifdef TREE
   // a tree that the eye is about to enter fades away as a whole
+  if(vT<uTrim+.18*sin(vP.x*9.+vP.z*7.))discard;   // limbs that have been cut off
   if(uThin<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=uThin)discard;
 #endif
 V/=d;vec3 g=normalize(vN),n=g;float ao;vec3 px=dFdx(vP),py=dFdy(vP),a;if(uTree>.5){ // needles: dark, with a little life at the tips

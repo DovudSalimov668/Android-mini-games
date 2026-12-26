@@ -28,9 +28,14 @@ A small open world on the same mountain. A camp of log houses lies at the bottom
 - B puts on the snowboard, N the skis, anywhere outside.
 - The lodge can be entered: a fire, darts, soup, and a counter where money buys a tuned engine, race wax, a patrol scanner,
   jackets, fireworks and a golden snowmobile.
+- No laws: the patrol is off unless you switch it on in the pause menu. Every hut opens, cliffs can be climbed, and the land goes on
+  for kilometres, also under the clouds.
+- Any tree can be felled: E, then a click when the mark is in the light. Logs are sold to Ivar, split against the clock, or built with.
+- T builds: floors, walls, windows, doors, roofs, stairs, ramps, a big jump, fires, lamps, snowmobiles. Pieces snap together, carry
+  whoever walks, drives or rides over them, and are still there next time.
 - A paraglider is in the backpack: V opens it on any slope, on foot, on skis or on the board, and in the air. W dives, S slows,
   Space sinks straight down. Air rises along slopes and where birds circle. Flying low and fast pays.
-- Seven jobs, marked by yellow light, pay money. One is post by air: nine rings and a target in the snow. One is a race against three snowmobiles, up the valley and back.
+- Eight jobs, marked by yellow light, pay money. One is post by air: nine rings and a target in the snow. One is a race against three snowmobiles, up the valley and back.
 - A forest of snow-laden spruces. Hit a trunk and the snow comes down.
 - A yeti lives in the wood below the Cloud hut. He throws snowballs back, runs from engines, and becomes a friend for a soup. The patrol comes when you take what is not yours or knock people over: get far
   away from it, or hide underground, until the stars go out.
@@ -63,6 +68,7 @@ Most of the look is worked out beforehand by the programs in `bake/`, so that th
 | `roam.js`, `town.js`, `places.js`, `games.js`, `map.js`, `props.js`, `pose-foot.js` | Free roam: people, machines, patrol and jobs; the camp; the bunker and small things to do; the small games; the map |
 | `avalanche.js` | The wall of snow |
 | `yeti.js` | What the yeti does |
+| `wood.js`, `make.js` | The axe, falling trees and the splitting block; building |
 | `fly.js`, `wing.js` | How the paraglider flies; the cloth, its lines, rings and birds |
 | `game.js`, `fx.js`, `sound.js`, `main.js` | Riding, tricks, camera, powder, sound, screens |
 

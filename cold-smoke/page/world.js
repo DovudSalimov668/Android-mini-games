@@ -14,8 +14,10 @@ export class World{
   // height, and the slope along x and z, of the smooth surface that the shaders draw as well
   at(x,z,o=[0,0,0]){let m=NEAR,H=this.H,u=(x-m.x)/m.c,v=(z-m.z)/m.c;if(u<2||v<2||u>m.n-4||v>m.n-4){m=FAR;H=this.F;u=clamp((x-m.x)/m.c,2,m.n-4);v=clamp((z-m.z)/m.c,2,m.n-4)}const i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,r=this._r||(this._r=new Float64Array(4)),d=this._d||(this._d=new Float64Array(4));
     for(let k=0;k<4;k++){const p=(j-1+k)*m.n+i-1;r[k]=cub(H[p],H[p+1],H[p+2],H[p+3],s);d[k]=dcub(H[p],H[p+1],H[p+2],H[p+3],s)}o[0]=cub(r[0],r[1],r[2],r[3],t);o[1]=cub(d[0],d[1],d[2],d[3],t)/m.c;o[2]=dcub(r[0],r[1],r[2],r[3],t)/m.c;return o}
-  h(x,z){return this.at(x,z,this._o||(this._o=[0,0,0]))[0]}
-  n(x,z){const o=this.at(x,z);return nrm([-o[1],1,-o[2]])}
+  // from: how high the feet are that ask. floors and ramps above them do not count, and nobody asks for them by default
+  from=-1e9;
+  h(x,z){const g=this.at(x,z,this._o||(this._o=[0,0,0]))[0];if(this.from<-1e8||!this.deck)return g;return Math.max(g,this.deck(x,z,this.from))}
+  n(x,z){const o=this.at(x,z),n=nrm([-o[1],1,-o[2]]);if(this.from<-1e8||!this.deck||this.deck(x,z,this.from)<=o[0])return n;return this.up()}
   // the run: middle, half width, at a distance z down the mountain
   lane(z){const{z0,dz,x,w}=this.c,u=clamp((z-z0)/dz,0,x.length-1.001),i=Math.floor(u),t=u-i;return{x:mix(x[i],x[i+1],t),w:mix(w[i],w[i+1],t),k:(x[i+1]-x[i])/dz}}
   side(x,z){const l=this.lane(z);return(x-l.x)/Math.hypot(1,l.k)}

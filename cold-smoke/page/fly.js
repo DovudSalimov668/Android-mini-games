@@ -28,7 +28,7 @@ export class Flight{
   cutaway(){this.R.tell('buckle');this.leave(true);this.R.tell('note','V opens it again')}
   crash(){const R=this.R,v=mul(this.vel(),.4),h=this.v>21;R.tell('note','Into the rocks');R.hurtMe(v,h)}
   step(I,dt){const R=this.R,W=R.w,p=this.p;this.t+=dt;this.k=Math.min(1,this.k+dt/.85);const k=sst(0,1,this.k),was=this.v;let want=I.y>0?mix(TRIM,FAST,I.y):mix(TRIM,SLOW,-I.y);if(I.jump)want=DROP;
-    const out=Math.abs(p[0])>1690||p[2]<-110||p[2]>3625;let x=I.x;if(out){const c=W.lane(clamp(p[2],200,3300));x=clamp(-turn(this.yaw,Math.atan2(c.x-p[0],clamp(p[2],200,3300)-p[2]))*1.6,-1,1);if(!(R.told>R.T)){R.told=R.T+6;R.tell('note','The wind turns you back')}}
+    const out=Math.abs(p[0])>9500||p[2]<-7500||p[2]>11500;let x=I.x;if(out){const c=W.lane(clamp(p[2],200,3300));x=clamp(-turn(this.yaw,Math.atan2(c.x-p[0],clamp(p[2],200,3300)-p[2]))*1.6,-1,1);if(!(R.told>R.T)){R.told=R.T+6;R.tell('note','The wind turns you back')}}
     this.bank=ease(this.bank,x*mix(.92,.70,sat((this.v-14)/14)),2.6,dt);this.yaw-=9.4*Math.tan(this.bank)/Math.max(8,this.v)*1.12*dt;this.v=ease(this.v,want,want<this.v?(I.jump?1.25:.95):.62,dt);this.br=ease(this.br,want<TRIM?Math.min(1,(TRIM-want)/(TRIM-SLOW)):0,6,dt);const drop=sat((SLOW-this.v)/(SLOW-DROP));
     const load=1/Math.cos(this.bank),sink=(this.v>TRIM?mix(2.3,9.4,Math.pow((this.v-TRIM)/(FAST-TRIM),1.25)):mix(1.75,2.3,sat((this.v-SLOW)/(TRIM-SLOW)))+3.6*drop)*Math.pow(load,2.1),zoom=clamp(-this.v*(this.v-was)/dt/9.4*.52,-7,8);const air=this.lift(p),gnd=p[1]-W.h(p[0],p[2]);
     // near the snow the wing rides on a cushion of its own air
@@ -39,7 +39,6 @@ export class Flight{
     const c=add(p,[0,.8,0]),s=R.solid.at(c);if(this.t>.4&&(s<.55||wall(R.t,p[0],p[2],p[1]+.3,.5)))return this.crash();{const q=add(p,qrot(this.q(),[0,5,0]));if(this.k>.9&&R.solid.at(q)<.7&&R.solid.hit&&R.solid.hit.k<7)return this.crash()}
     // low and fast pays
     if(gnd<8&&this.v>19&&this.t>3)this.low+=dt;else{if(this.low>1.3){const n=Math.round(this.low*9/5)*5;R.pay(n);R.tell('note',`Low flying: $${n}`)}this.low=0}
-    if(p[1]<1978){R.stop0=true;this.stop();R.home();R.tell('note','Lost in the cloud. The patrol walked you home');return}
     const h=W.h(p[0],p[2]);if(p[1]<=h+.02&&this.t>.35){p[1]=h;const n=W.n(p[0],p[2]),hit=-dot(v,n);this.landed={d:dist(p,this.target),hit,v:this.v,t:R.T};R.tell('thud',{hit:Math.min(11,2+hit*1.2),p:[...p]});if(!this.gear&&(hit>6.8||this.v>23||n[1]<.70)||hit>12){R.hurtMe(mul(v,.55),hit>13);return}if(this.t>5){const soft=hit<2.4&&this.v<13;R.tell('note',soft?'Soft landing: $15':hit>4.6?'That was hard':'Landed');if(soft)R.pay(15)}this.leave(false)}}
   q(){return qmul(qaxis(Y,this.yaw),qmul(qaxis(X,this.pit),qaxis(Z,this.bank)))}
   // ---- seen from behind, with the whole wing in the picture
