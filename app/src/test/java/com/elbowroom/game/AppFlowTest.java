@@ -261,12 +261,42 @@ public class AppFlowTest {
         app.get().dispatchKeyEvent(new KeyEvent(0, 0, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, code, 0, 0, 9, 0, 0, InputDevice.SOURCE_GAMEPAD));
     }
 
+    /** Checkers against the robot, which thinks on a thread of its own; then the app is left and the game goes on. */
+    @Test
+    public void aBoardGameWorksByTouch() throws Exception {
+        launch(1, 1);
+        frames(60);
+        tap(1098, 634);
+        assertEquals(Shell.HALL, shell.screen);
+        frames(60);
+        tap(440, 180);
+        assertEquals(Match.CHECKERS, shell.screens.hall.pick);
+        tap(1240, 576);
+        assertEquals(Shell.BOARD, shell.screen);
+        frames(70);
+        Match m = shell.match;
+        tap(m.px(42), m.py(42));
+        tap(m.px(35), m.py(35));
+        assertEquals(1, m.b.turn);
+        for (int k = 0; k < 400 && m.b.turn == 1; k++) {
+            Thread.sleep(20);
+            frames(2);
+        }
+        assertEquals("the robot answers", 0, m.b.turn);
+        String now = m.b.key();
+        app.pause().stop().destroy();
+        launch(1, 1);
+        Match again = Match.load(shell, Match.CHECKERS);
+        assertNotNull(again);
+        assertEquals(now, again.b.key());
+    }
+
     /** From the menu into the School, a higher grade, the Russian page, a game, and a first answer. */
     @Test
     public void theSchoolWorksByTouch() {
         launch(1, 1);
         frames(60);
-        tap(1045, 634);
+        tap(868, 634);
         assertEquals(Shell.SCHOOL, shell.screen);
         frames(60);
         tap(216, 148);
@@ -382,7 +412,7 @@ public class AppFlowTest {
         assertEquals(0, shell.gameId);
         shell.go(Shell.MENU);
         frames(40);
-        tap(420, 628);
+        tap(358, 628);
         assertEquals(Shell.ARENA, shell.screen);
         frames(40);
         for (int id = Games.COUNT; id < Games.ALL; id++) assertNotNull("posters are in the app", app.get().preview(id));

@@ -201,6 +201,25 @@ public class RussianTest {
         for (String line : Credits.LINES) assertTrue(line, line.length() == 0 || Tr.RU.containsKey(line.startsWith("#") ? line.substring(1) : line));
     }
 
+    @Test
+    public void everyBoardGameIsTranslated() {
+        FakeHost phone = FakeHost.with(2, 2);
+        phone.numbers.put("language", 2);
+        Shell s = new Shell(phone, 5);
+        for (int game = 0; game < Match.GAMES; game++) {
+            s.go(Shell.HALL);
+            s.screens.hall.pick = game;
+            for (int k = 0; k < 40; k++) {
+                s.frame(1 / 60f);
+                s.draw(c);
+            }
+            BoardTest.playOut(s, new Match(s, game, 0, game % 2 == 1, 0, 1, 3), c);
+            s.match.rules = true;
+            s.draw(c);
+        }
+        nothingMissing("a board game");
+    }
+
     /** A Latin letter that looks like a Russian one is invisible to the eye and breaks the font. */
     @Test
     public void noWordMixesAlphabets() {

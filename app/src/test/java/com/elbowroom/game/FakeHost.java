@@ -7,6 +7,10 @@ import java.util.Map;
 
 /** A phone made of two maps. */
 class FakeHost implements Shell.Host {
+    static {
+        Match.quick = true;
+    }
+
     final Map<String, Integer> numbers = new HashMap<>();
     final Map<String, String> texts = new HashMap<>();
     int asked = -1, picks;

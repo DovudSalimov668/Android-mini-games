@@ -55,8 +55,11 @@ public final class Art {
         T.setStrokeJoin(Paint.Join.ROUND);
     }
 
+    static AssetManager files;
+
     /** Loads the typefaces. Without this call the game falls back to the system font. */
     public static void init(AssetManager a) {
+        files = a;
         Grain.photos(a);
         try {
             body = Typeface.createFromAsset(a, "font/main.ttf");

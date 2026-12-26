@@ -51,6 +51,8 @@ public final class Scene {
             int w = Math.round(PW0 * z), h = Math.round(PH0 * z);
             if (PROP[at] == null || PROP[at].getWidth() != w) PROP[at] = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             else PROP[at].eraseColor(0);
+            // smooth when it is drawn much smaller
+            PROP[at].setHasMipMap(kind == GOOSE || kind == LOUD_GOOSE);
             Canvas q = new Canvas(PROP[at]);
             q.scale(z, z);
             q.translate(PL, PT);
@@ -360,7 +362,7 @@ public final class Scene {
                 // down on the breast, then the wing with three rows of feathers
                 for (int k = 0; k < 60; k++) {
                     float x = rr(r, -54, 36), y = y0 + rr(r, -4, 50), dx = (x + 12) / 47, dy = (y - y0 - 21) / 29;
-                    if (dx * dx + dy * dy < 1) arc(c, x, y, 3.4f, 20, 130, 1.2f, 0x669FAAD0);
+                    if (dx * dx + dy * dy < 1) arc(c, x, y, 3.4f, 20, 130, 1.2f, 0x4A9FAAD0);
                 }
                 float[] wing = {-46, y0 + 6, -20, y0 - 2, 6, y0 + 6, 12, y0 + 18, 0, y0 + 32, -30, y0 + 38, -62, y0 + 26};
                 opoly(c, cool, 1.4f, wing, 7);
@@ -371,7 +373,7 @@ public final class Scene {
                     oval(c, x + 1.2f, y - 1.2f, 6.4f, 4, row == 0 ? 0xFFE4E9F8 : WHITE);
                 }
                 // neck feathers, cheek, eye
-                for (int k = 0; k < 14; k++) arc(c, 27 + k % 3 * 5 - 3, y0 - 40 + k * 3.6f, 3, 30, 120, 1.1f, 0x669FAAD0);
+                for (int k = 0; k < 14; k++) arc(c, 27 + k % 3 * 5 - 3, y0 - 40 + k * 3.6f, 3, 30, 120, 1.1f, 0x4A9FAAD0);
                 glow(c, 34, y0 - 50, 9, 0x66FF9AA8);
                 circ(c, 37, y0 - 61, 6, INK);
                 circ(c, 35.4f, y0 - 63, 2.1f, WHITE);

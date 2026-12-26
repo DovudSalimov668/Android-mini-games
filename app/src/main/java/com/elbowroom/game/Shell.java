@@ -35,7 +35,7 @@ public final class Shell {
         void pickSongs();
     }
 
-    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12, REVIEW = 13, DIARY = 14;
+    public static final int MENU = 0, SETUP = 1, GRID = 2, INTRO = 3, PLAY = 4, RESULT = 5, PODIUM = 6, WARDROBE = 7, SETTINGS = 8, CREDITS = 9, ARENA = 10, TROPHIES = 11, SCHOOL = 12, REVIEW = 13, DIARY = 14, HALL = 15, BOARD = 16;
     public static final int NONE = 0, TURBO = 1, QUAKE = 2, CURTAIN = 3, FLY = 4, FLIP = 5, DOUBLE = 6, WARP = 7, PARADE = 8;
     static final String[] TWIST = {"", "TURBO! Everything is faster", "EARTHQUAKE! Hold on to the phone", "CURTAIN CALL! You will not see everything",
             "THERE IS A FLY. Please ignore the fly", "UPSIDE DOWN! Same buttons, flipped world", "DOUBLE POINTS!", "TIME WARP! Slow, fast, slow, fast", "GOOSE PARADE! They live here now"};
@@ -99,6 +99,8 @@ public final class Shell {
     final Diary diary;
     final Screens screens;
     MiniGame demo;
+    /** The board game on the table, or null. */
+    Match match;
     float at, countdown, flyX, flyY, flyRest;
     private float acc, flyA;
     private int lastCount;
@@ -313,7 +315,7 @@ public final class Shell {
         Sfx.hurry(false);
         if (screen == PLAY || screen == INTRO) Sfx.tune(Games.TUNE[gameId]);
         else if (screen == PODIUM) Sfx.tune(Sfx.SAMBA);
-        else if (screen == WARDROBE || screen == TROPHIES) Sfx.tune(Sfx.LOUNGE);
+        else if (screen == WARDROBE || screen == TROPHIES || screen == HALL || screen == BOARD) Sfx.tune(Sfx.LOUNGE);
         else if (screen == ARENA) Sfx.tune(Sfx.NEON);
         else if (screen == SCHOOL || screen == DIARY) Sfx.tune(Sfx.SNOWDAY);
         else if (screen != RESULT && screen != REVIEW) Sfx.tune(festive ? Sfx.NEWYEAR : Sfx.THEME);
@@ -473,6 +475,12 @@ public final class Shell {
         round = 0;
         for (int i = 0; i < 4; i++) total[i] = 0;
         intro(id);
+    }
+
+    /** Puts a board game on the table. */
+    void match(Match m) {
+        match = m;
+        go(BOARD);
     }
 
     /** Starts a full-size game straight away: its first seconds explain the controls. */
@@ -645,6 +653,9 @@ public final class Shell {
             case DIARY:
                 go(SCHOOL);
                 return true;
+            case BOARD:
+                go(HALL);
+                return true;
             case WARDROBE:
                 save();
                 go(screens.wardrobeFrom);
@@ -724,6 +735,7 @@ public final class Shell {
     // ---------------------------------------------------------------- touch
 
     private void dropTouches() {
+        if (match != null) match.drop();
         if (game instanceof BigGame && screen == PLAY) for (int i = 0; i < Ui.P; i++) if (seatOf[i] >= 0) drop(i, seatOf[i]);
         if (game != null) for (int i = 0; i < 4; i++) if (owner[i] >= 0 && screen == PLAY) game.touchUp(i, ui.qx[owner[i]], ui.qy[owner[i]]);
         for (int i = 0; i < 4; i++) owner[i] = -1;
@@ -793,6 +805,10 @@ public final class Shell {
         ui.qx[id] = ui.x0[id] = ox[id] = x;
         ui.qy[id] = ui.y0[id] = oy[id] = y;
         ui.dragged = false;
+        if (screen == BOARD) {
+            match.down(id, x, y);
+            return;
+        }
         if (screen == INTRO && at > 0.35f && !(Math.abs(y - H / 2) < 70 && (x < 130 || x > W - 130))) {
             readyUp(nearest(x, y));
             return;
@@ -832,6 +848,7 @@ public final class Shell {
         ui.qx[id] = x;
         ui.qy[id] = y;
         if (MiniGame.dist(x, y, ui.x0[id], ui.y0[id]) > 16) ui.dragged = true;
+        if (screen == BOARD) match.move(id, x, y);
         int s = seatOf[id];
         if (s < 0 || !playing()) return;
         if (game instanceof BigGame) {
@@ -856,6 +873,7 @@ public final class Shell {
     public void up(int id, float x, float y) {
         if (id < 0 || id >= Ui.P || !ui.live[id]) return;
         ui.live[id] = false;
+        if (screen == BOARD && match.up(id, x, y)) return;
         int s = seatOf[id];
         seatOf[id] = -1;
         if (s >= 0 && game instanceof BigGame) {

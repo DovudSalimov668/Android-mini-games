@@ -278,6 +278,17 @@ public final class Progress {
         check();
     }
 
+    /** A board game is over; pays coins and says how many. */
+    int board(boolean won, int level, int people) {
+        int pay = won ? 10 + level * 8 : people > 1 ? 6 : 4;
+        pay(pay);
+        add(PLAYED, 1);
+        if (won) add(WON, 1);
+        if (people > 1) add(TOGETHER, 1);
+        check();
+        return pay;
+    }
+
     void partyOver() {
         add(PARTIES, 1);
         pay(25);

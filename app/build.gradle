@@ -10,8 +10,8 @@ android {
         applicationId "com.elbowroom.game"
         minSdk 23
         targetSdk 34
-        versionCode 12
-        versionName "7.4"
+        versionCode 13
+        versionName "8.0"
     }
 
     buildTypes {

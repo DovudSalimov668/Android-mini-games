@@ -1,6 +1,6 @@
 # Oisha Room
 
-**64 party games, 11 big ones, and 48 for learning maths, Russian and English. One phone. Up to four players. In English and Russian.**
+**64 party games, 11 big ones, 10 board games, and 48 for learning maths, Russian and English. One phone. Up to four players. In English and Russian.**
 
 ![Main menu](docs/menu.jpg)
 
@@ -10,6 +10,7 @@ works alone.
 
 - **11 full-size games**: a night survival shooter, 3D kart racing, a first-person arena, a battle royale, a platform fighter, a space shooter,
   a dungeon adventure, a digging game, football, 3D dogfights and a tower defence. Each has several maps and modes: 144 combinations in all.
+- **10 board games** with a robot of three levels or a friend: chess, Russian checkers, giveaway, corners, reversi, four and five in a row, mill, long backgammon, ludo.
 - **64 party games**, most of them under a minute long.
 - **A School with 48 learning games**: 17 for maths, 19 for Russian spelling and grammar, 12 for English explained in Russian, and a page of its own for the third grade. Everybody has a
   grade of their own, 1 to 4, so a child and a grown-up can play the same game fairly. After a mistake the game shows the right answer and the rule.
@@ -38,7 +39,7 @@ works alone.
 3. If Play Protect says it does not know the developer, choose **Install anyway**. The app is signed
    with a private test key, not published in a store.
 
-Version 7.4 installs over the older ones and keeps your crowns, colours, hats and records.
+Version 8.0 installs over the older ones and keeps your crowns, colours, hats and records.
 
 ## How it works
 
@@ -87,6 +88,10 @@ picture is turned towards their seat. Robots fill the empty places.
 ![Trophies](docs/trophies.jpg)
 
 ![Settings and jukebox](docs/settings.jpg)
+
+## The board games
+
+Chess, Russian checkers, giveaway checkers, corners, reversi, four in a row, five in a row, mill, long backgammon, and ludo for up to four. Play against an easy, a medium or a hard robot, or against a friend at the same phone. Tap a man and then its goal, or drag it. There is a hint and an undo, the rules are one tap away, and a game that was left can be continued. The rules are in the package `board`, which knows nothing about pictures; chess was compared with published move counts and checkers with the pydraughts library.
 
 ## The School
 

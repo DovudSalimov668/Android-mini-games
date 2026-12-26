@@ -28,6 +28,7 @@ final class Screens {
     final School school;
     final Trophies trophies;
     final Review review;
+    final Hall hall;
     // wardrobe
     int wardrobeFrom = Shell.MENU;
     int who, part;
@@ -42,6 +43,7 @@ final class Screens {
         school = new School(shell);
         trophies = new Trophies(shell);
         review = new Review(shell);
+        hall = new Hall(shell);
     }
 
     void entered(int screen) {
@@ -71,6 +73,7 @@ final class Screens {
         school.step(dt);
         review.step(dt);
         s.diary.step(dt);
+        if (s.screen == Shell.BOARD) s.match.step(dt);
         gooseX += dt * 62;
         if (gooseX > s.W + 1400) gooseX = -200;
         if (s.screen == Shell.GRID || s.screen == Shell.CREDITS) {
@@ -95,6 +98,8 @@ final class Screens {
             case Shell.TROPHIES: trophies.draw(c); break;
             case Shell.REVIEW: review.draw(c); break;
             case Shell.DIARY: s.diary.draw(c); break;
+            case Shell.HALL: hall.draw(c); break;
+            case Shell.BOARD: board(c); break;
             default: podium(c);
         }
         s.fx.draw(c);
@@ -125,12 +130,20 @@ final class Screens {
             res = z;
             Canvas m = new Canvas(plate);
             m.scale(z, z);
-            if (theme == home()) village(m);
+            if (theme >= 1000) s.match.scenery(m);
+            else if (theme == home()) village(m);
             else Scene.paint(m, theme, s.W, H, 77);
             res = keep;
         }
         image(c, plate, 0, 0, s.W, H);
-        Scene.air(c, theme, s.W, H);
+        if (theme < 1000) Scene.air(c, theme, s.W, H);
+    }
+
+    /** The table with a board game. */
+    private void board(Canvas c) {
+        Match m = s.match;
+        scene(c, 1000 + m.game * 16 + m.side * 8 + m.all);
+        m.draw(c);
     }
 
     private boolean night() {
@@ -246,16 +259,16 @@ final class Screens {
         }
         Ui.ribbon(c, Tr.f("# party games, # big ones, # for school. One phone, up to four players.", Games.COUNT, Games.ALL - Games.COUNT, Games.END - Games.LEARN), x, 226, 25, 0xFF6A4FD0, W - 300);
 
-        // five doors, the two in the middle a little bigger
-        float u = Math.min(270, (W - 124) / 5.1f), pulse = 1 + sin(time * 3) * 0.012f, dl = x - (u * 5.1f + 64) / 2;
-        float[] dw = {u * 0.85f, u * 1.2f, u * 1.2f, u, u * 0.85f};
-        String[] dn = {"ALL GAMES", "BIG GAMES", "PARTY", "SCHOOL", "WARDROBE"};
-        int[] di = {Ui.GRID, Ui.SPARK, Ui.PLAY, Ui.PENCIL, Ui.HANGER}, dc = {Ui.MINT, 0xFF7A4BFF, Ui.PINK, 0xFF2FB8A0, Ui.AMBER};
+        // six doors, the two in the middle a little bigger
+        float u = Math.min(250, (W - 120) / 6.1f), pulse = 1 + sin(time * 3) * 0.012f, dl = x - (u * 6.1f + 70) / 2;
+        float[] dw = {u * 0.9f, u * 1.15f, u * 1.15f, u, u, u * 0.9f};
+        String[] dn = {"ALL GAMES", "BIG GAMES", "PARTY", "SCHOOL", "BOARD GAMES", "WARDROBE"};
+        int[] di = {Ui.GRID, Ui.SPARK, Ui.PLAY, Ui.PENCIL, Ui.BOARD, Ui.HANGER}, dc = {Ui.MINT, 0xFF7A4BFF, Ui.PINK, 0xFF2FB8A0, 0xFFC07A45, Ui.AMBER};
         int door = -1;
-        for (int k = 0; k < 5; k++) {
+        for (int k = 0; k < 6; k++) {
             boolean main = k == 1 || k == 2;
             if (ui.button(c, dn[k], dw[k] < 175 ? -1 : di[k], dl + dw[k] / 2, main ? 628 : 634, dw[k] * (main ? pulse : 1), (main ? 104 * pulse : 86), dc[k])) door = k;
-            dl += dw[k] + 16;
+            dl += dw[k] + 14;
         }
         int[] w8 = s.waiting();
         if (w8 != null && door < 0) {
@@ -265,8 +278,8 @@ final class Screens {
                 return;
             }
         }
-        if (door == 4) dressing(0, Shell.MENU);
-        else if (door >= 0) s.go(new int[]{Shell.GRID, Shell.ARENA, Shell.SETUP, Shell.SCHOOL}[door]);
+        if (door == 5) dressing(0, Shell.MENU);
+        else if (door >= 0) s.go(new int[]{Shell.GRID, Shell.ARENA, Shell.SETUP, Shell.SCHOOL, Shell.HALL}[door]);
         else if (ui.round(c, Ui.GEAR, W - 62, 62, 36, Ui.BLUE)) s.go(Shell.SETTINGS);
         else if (trophies.badge(c, 22, 32)) s.go(Shell.TROPHIES);
     }
@@ -745,7 +758,7 @@ final class Screens {
             s.go(Shell.CREDITS);
             return;
         }
-        text(c, "Version 7.4", mid, 656, 18, 0xFF9A86CC);
+        text(c, "Version 8.0", mid, 656, 18, 0xFF9A86CC);
 
         // the jukebox
         float jl = split + 24, jr = W - 24, jw = jr - jl - 40, jm = (jl + jr) / 2;

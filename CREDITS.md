@@ -72,6 +72,10 @@ Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.
 
 The freesound files were taken from the data package of [GCompris](https://gcompris.net). The dog, the cow and the voices of the characters are shaped from recorded wind instruments of FluidR3 GM.
 
+## Chessmen
+
+The drawings are by [Colin M. L. Burnett](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), used under the BSD licence; light and colours are ours. The licence text is in `app/src/main/assets/licenses`.
+
 ## Letters
 
 * **Rubik** by Hubert & Fischer and others, SIL Open Font License 1.1

@@ -7,7 +7,7 @@ import android.graphics.Canvas;
 /** Buttons, sliders, tabs and icons for the screens around the games, and the fingers that press them. */
 final class Ui {
     static final int PLAY = 0, GEAR = 1, HANGER = 2, GRID = 3, DICE = 4, PENCIL = 5, BACK = 6, LOCK = 7, CROWN = 8, NOTE = 9, SPEAKER = 10, GLOBE = 11, BUZZ = 12, PEOPLE = 13,
-            ROBOT = 14, PLUS = 15, NEXT = 16, INFO = 17, PAUSE = 18, AGAIN = 19, HOME = 20, TABLE = 21, FLAG = 22, SPARK = 23, THUMB = 24, STICK = 25, PANEL = 26, TURNS = 27, BOOK = 28, CLOCK = 29;
+            ROBOT = 14, PLUS = 15, NEXT = 16, INFO = 17, PAUSE = 18, AGAIN = 19, HOME = 20, TABLE = 21, FLAG = 22, SPARK = 23, THUMB = 24, STICK = 25, PANEL = 26, TURNS = 27, BOOK = 28, CLOCK = 29, BOARD = 30, UNDO = 31;
 
     static final int PINK = 0xFFFF6F8A, MINT = 0xFF4FD98F, BLUE = 0xFF5FB4FF, VIOLET = 0xFF9A7BFF, AMBER = 0xFFFFB93C, GREY = 0xFFB9A9DC;
 
@@ -275,6 +275,14 @@ final class Ui {
                 ring(c, x, y, s * 0.8f, w * 0.8f, col);
                 line(c, x, y, x, y - s * 0.5f, w * 0.7f, col);
                 line(c, x, y, x + s * 0.36f, y + s * 0.16f, w * 0.7f, col);
+                break;
+            case BOARD:
+                frame(c, x - s * 0.85f, y - s * 0.85f, x + s * 0.85f, y + s * 0.85f, s * 0.12f, w * 0.6f, col);
+                for (int q = 0; q < 9; q++) if (q % 2 == 0) rect(c, x + (q % 3 - 1.5f) * s * 0.52f, y + (q / 3 - 1.5f) * s * 0.52f, x + (q % 3 - 0.5f) * s * 0.52f, y + (q / 3 - 0.5f) * s * 0.52f, col);
+                break;
+            case UNDO:
+                arc(c, x + s * 0.1f, y + s * 0.15f, s * 0.6f, 180, 230, w, col);
+                poly(c, col, x - s * 0.95f, y + s * 0.02f, x - s * 0.02f, y + s * 0.02f, x - s * 0.5f, y + s * 0.62f);
                 break;
             case THUMB:
                 circ(c, x, y + s * 0.1f, s * 0.42f, col);
