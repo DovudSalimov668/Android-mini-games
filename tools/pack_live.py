@@ -28,5 +28,7 @@ for f in sorted(os.listdir(src)):
         box = im.split()[3].point(lambda v: 255 if v > 5 else 0).getbbox()
     im.crop(box).save(os.path.join(out, name + '.webp'), quality=88, method=6)
     lines.append('%s %d %d %d' % (name, box[0], box[1], size))
+# seats of the hats and places of the eyes, in thousandths of a unit
+lines += open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places.txt')).read().split('\n')[:-1]
 open(os.path.join(out, 'index.txt'), 'w').write('\n'.join(lines) + '\n')
-print(len(lines), 'pictures')
+print(len(lines) - 96, 'pictures')

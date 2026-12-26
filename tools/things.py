@@ -8,10 +8,17 @@ TAU = 2 * np.pi
 Z = 0.84
 
 
-def ghost(neck=False):
-    o = [S.ball((0, 0, 0.22), (0.83, 0.77, 0.73), S.material('g', col=(0, 0, 0)))]
-    if neck:
-        o.append(S.ball((0, 0, -0.62), (0.52, 0.4, 0.5), S.material('g', col=(0, 0, 0))))
+def ghost(neck=False, animal=None):
+    """The head, or neck and chest, as a hole in the picture."""
+    m = S.material('g', col=(0, 0, 0))
+    if animal:
+        from animals import ANIMALS
+        o = [S.mesh(*S.surface(ANIMALS[animal]['parts'], 0.05), m)]
+    elif neck:
+        from clothes import TORSO
+        o = [S.mesh(*S.surface(TORSO, 0.04), m), S.ball((0, 0, -0.12), (0.3, 0.32, 0.3), m)]
+    else:
+        o = [S.ball((0, -0.02, 0.22), (0.76, 0.74, 0.73), m)]
     for q in o:
         q.is_holdout = True
 
@@ -96,7 +103,15 @@ def torus(r, w, z, squash=0.93, k=12):
 
 
 def hat(n, rear=''):
-    n = int(n)
+    since = S.mark()
+    make_hat(int(n))
+    S.place(*S.HEAD, since, turn=not rear)
+    if rear:
+        from animals import around
+        around()
+
+
+def make_hat(n):
     ghost()
     gold = metal(0xF2B632)
     if n in (1, 39):
@@ -514,9 +529,6 @@ def hat(n, rear=''):
             S.ball((np.cos(a) * 0.74, np.sin(a) * 0.63, c + 0.115), (0.055, 0.055, 0.04), mat(q, 0.15, emit=(srgb(q), 1.4)), seg=16)
         for q in (-1, 1):
             S.ball((q * 0.1, 0.33, c + 0.27), (0.045, 0.025, 0.06), mat(0x14202A, 0.1, coat=1))
-    if rear:
-        from animals import around
-        around()
 
 
 def fire(root, d, l):
@@ -541,30 +553,151 @@ def fire(root, d, l):
 
 
 def extra(n, rear=''):
+    """What is worn round the neck or on the back."""
+    since = S.mark()
     n = int(n)
-    X, EZ, F = 0.38, 0.2, 1.06
+    if n == 9:
+        headphones(0.8)
+        S.place(*S.HEAD, since, turn=not rear)
+    else:
+        make_extra(n, rear)
+        (x, f, z), k = S.CLOTHES
+        S.place((x, f - (0.07 if n in (3, 4, 12, 15) else 0), z), k, since, turn=not rear)
+    if rear:
+        from animals import around
+        around()
+
+
+def face(n, animal):
+    """What is worn on the face is made to measure for every animal."""
+    from animals import ANIMALS, eye_place
+    since = S.mark()
+    n = int(n)
+    parts = ANIMALS[animal]['parts']
+    X, ef, EZ, er = eye_place(animal)
+    y = lambda x, z: S.front(parts, [x], [z])[0]
+    if n == 9:
+        zz = np.linspace(-0.1, 0.4, 6)
+        xs = np.linspace(0, 1.3, 120)
+        w = max(max([x for x in xs if S.blend(parts, np.array([[x, 0.0, z]]))[0] < 0] or [0.5]) for z in zz)
+        ghost(animal=animal)
+        headphones(w, parts)
+    else:
+        ghost(animal=animal)
+        if n in (1, 2, 14, 13, 10, 7, 6):
+            goggles(n, X, EZ, max(0.17, min(er * 1.4, X * 0.93)), ef + er + 0.1, y)
+        elif n == 5:
+            moustache(parts, y)
+        else:
+            beard(parts, y)
+    S.place(*S.HEAD, since)
+
+
+def temples(X, EZ, F, w, m, y):
+    for s in (-1, 1):
+        line([(s * (X + w), F - 0.02, EZ + 0.04), (s * max(X + w + 0.05, 0.74), F * 0.5, EZ + 0.06), (s * 0.8, 0.0, EZ + 0.07)], 0.024, m)
+
+
+def goggles(n, X, EZ, R, F, y):
     gold = metal(0xF2B632)
-    ghost(neck=n in (3, 4, 12, 15))
+    q = R / 0.3
+    shine = lambda e: mat(0xFFFFFF, 0.1, emit=((1, 1, 1), e))
+    bridge = max(y(0, EZ + 0.1) + 0.03, F - 0.02)
     if n in (1, 2, 14):
         fr = mat(0x1C1A26, 0.2, coat=0.8) if n != 14 else mat(0xF0285E, 0.15, coat=1)
         t = np.linspace(0, TAU, 60, endpoint=False)
         for s in (-1, 1):
             if n == 1:
-                S.tube(np.stack([s * X + np.cos(t) * 0.3, 0 * t + F, EZ + np.sin(t) * 0.3], 1), 0.04, fr, close=True)
-                line([(s * X - 0.16, F + 0.02, EZ + 0.1), (s * X - 0.05, F + 0.02, EZ + 0.2)], [0.004, 0.016, 0.004], mat(0xFFFFFF, 0.1, emit=((1, 1, 1), 0.8)))
+                S.tube(np.stack([s * X + np.cos(t) * R, 0 * t + F, EZ + np.sin(t) * R], 1), 0.034, fr, close=True)
+                line([(s * X - 0.16 * q, F + 0.02, EZ + 0.1 * q), (s * X - 0.05 * q, F + 0.02, EZ + 0.2 * q)], [0.004, 0.014, 0.004], shine(0.8))
             elif n == 2:
-                blob([E((s * X, F, EZ + 0.0), (0.32, 0.05, 0.25), k=0.02), E((s * X, F, EZ + 0.14), (0.33, 0.06, 0.13), k=0.06)], mat(0x0C0C16, 0.04, coat=1), 0.018)
-                line([(s * X - 0.2, F + 0.075, EZ + 0.0), (s * X - 0.06, F + 0.08, EZ + 0.15)], [0.01, 0.034, 0.01], mat(0xFFFFFF, 0.1, emit=((1, 1, 1), 0.55)))
+                blob([E((s * X, F, EZ), (R * 1.06, 0.045, R * 0.85), k=0.02), E((s * X, F, EZ + 0.12 * q), (R * 1.1, 0.05, R * 0.44), k=0.06)], mat(0x0C0C16, 0.04, coat=1), 0.016)
+                line([(s * X - 0.2 * q, F + 0.06, EZ), (s * X - 0.06 * q, F + 0.062, EZ + 0.15 * q)], [0.008, 0.026, 0.008], shine(0.55))
             else:
                 a = np.linspace(0, TAU, 80, endpoint=False)
                 hx, hz = 16 * np.sin(a) ** 3 / 17, (13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)) / 17
-                p = np.stack([s * X + hx * 0.33, 0 * a + F, EZ + 0.03 + hz * 0.31], 1)
-                S.tube(p, 0.04, fr, close=True)
+                p = np.stack([s * X + hx * R * 1.12, 0 * a + F, EZ + 0.03 + hz * R * 1.08], 1)
+                S.tube(p, 0.034, fr, close=True)
                 S.mesh(np.concatenate([p, [[s * X, F + 0.03, EZ]]]), [(i, (i + 1) % 80, 80) for i in range(80)], mat(0xFF7AA8, 0.05, coat=1))
-                S.ball((s * X - 0.13, F + 0.04, EZ + 0.13), (0.05, 0.015, 0.03), mat(0xFFFFFF, 0.1, emit=((1, 1, 1), 0.8)), (0, -30, 0), 14)
-            line([(s * (X + 0.3), F - 0.02, EZ + 0.05), (s * 0.86, 0.6, EZ + 0.07), (s * 0.9, 0.0, EZ + 0.08)], 0.03, fr)
-        line([(-X + 0.29, F, EZ + 0.07), (0, F + 0.05, EZ + 0.12), (X - 0.29, F, EZ + 0.07)], 0.035, fr)
-    elif n == 3:
+                S.ball((s * X - 0.13 * q, F + 0.035, EZ + 0.13 * q), (0.045 * q, 0.012, 0.028 * q), shine(0.8), (0, -30, 0), 14)
+        temples(X, EZ, F, R, fr, y)
+        line([(-X + R, F, EZ + 0.07 * q), (0, bridge + 0.02, EZ + 0.12 * q), (X - R, F, EZ + 0.07 * q)], 0.028, fr)
+    elif n == 6:
+        ring(R, 0.034, EZ, gold, 1, f=F, x=X, a=(90, 0, 0))
+        line([(X - 0.16 * q, F + 0.03, EZ + 0.08 * q), (X - 0.05 * q, F + 0.03, EZ + 0.18 * q)], [0.005, 0.018, 0.005], shine(0.8))
+        for p in S.smooth_line([(X + R * 0.9, F, EZ - R * 0.4), (0.74, 0.62, -0.2), (0.62, 0.5, -0.62)], 28):
+            S.ball(p, (0.018, 0.018, 0.024), gold, seg=10)
+    elif n == 7:
+        k = mat(0x181620, 0.45, coat=0.2, bump=('noise', 16, 0.35))
+        blob([E((X, F - 0.05, EZ - 0.01), (R * 1.08, 0.07, R * 1.08))], k, 0.018)
+        st = mat(0x181620, 0.6)
+        S.tube([(x, max(y(x, z), 0) + 0.05, z) for x, z in S.smooth_line([(X + R * 0.7, EZ + R * 0.7), (0.62, 0.5), (0.72, 0.62)], 12)[:, :2]], 0.022, st)
+        S.tube([(x, max(y(x, z), 0) + 0.05, z) for x, z in S.smooth_line([(X - R * 0.7, EZ + R * 0.7), (0.0, 0.52), (-0.4, 0.66), (-0.66, 0.72)], 24)[:, :2]], 0.022, st)
+    elif n == 10:
+        p = [E((s * X, F - 0.1, EZ + 0.02), (R * 1.45, 0.09, R * 1.1), k=0.08) for s in (-1, 1)] + [E((s * (X + R * 1.2), F - 0.18, EZ + R * 0.75), (R * 0.85, 0.07, R * 0.5), (0, s * -28, 0), k=0.08) for s in (-1, 1)]
+        p += [E((s * X, F - 0.02, EZ), (R * 0.86, 0.5, R * 0.82), k=0.02, cut=True) for s in (-1, 1)]
+        blob(p, mat(0x3A2A7A, 0.35, sheen=0.5, coat=0.4), 0.015)
+        t = np.linspace(0, TAU, 60, endpoint=False)
+        for s in (-1, 1):
+            S.tube(np.stack([s * X + np.cos(t) * R * 0.9, 0 * t + F - 0.02, EZ + np.sin(t) * R * 0.86], 1), 0.016, gold, close=True)
+        S.ball((0, bridge + 0.02, EZ + 0.14 * q), (0.045, 0.03, 0.05), mat(0xE02048, 0.05, coat=1), seg=12)
+        temples(X, EZ, F - 0.1, R * 1.3, mat(0x3A2A7A, 0.4), y)
+    else:
+        w = X + R * 1.25
+        d = F - 0.25
+        t = np.linspace(-1.2, 1.2, 50)
+        h = np.linspace(-1, 1, 14)[:, None]
+        lift = np.maximum(0, bridge + 0.03 - F) * np.exp(-(t / 0.3) ** 2)
+        v = np.stack([np.sin(t) * w * np.ones_like(h), d + np.cos(t) * (F - d) + lift + 0.05 * (1 - h ** 2), EZ + 0.02 + h * R * 0.8 + 0 * t], -1).reshape(-1, 3)
+        S.mesh(v, [(j * 50 + i, j * 50 + i + 1, (j + 1) * 50 + i + 1, (j + 1) * 50 + i) for j in range(13) for i in range(49)], mat(0x12131E, 0.08, coat=1))
+        S.tube(np.stack([np.sin(t) * w * 0.99, d + np.cos(t) * (F - d) + lift + 0.06, 0 * t + EZ + 0.02], 1), 0.032, mat(0x5AF4FF, 0.2, emit=(srgb(0x30E8FF), 2.0)))
+        temples(X, EZ, F - 0.25, R * 1.1, metal(0x8A94AA, 0.25), y)
+
+
+def moustache(parts, y):
+    z0 = parts[-3].c[2] if False else -0.25
+    f0 = max(y(0, z) for z in (-0.3, -0.24, -0.18)) + 0.04
+    for s in (-1, 1):
+        N = 16000
+        t = S.rng.uniform(0, 1, N)
+        c = S.smooth_line([(0, f0, z0 + 0.02), (s * 0.17, f0 - 0.0, z0 - 0.04), (s * 0.36, f0 - 0.08, z0 + 0.0), (s * 0.5, f0 - 0.14, z0 + 0.13)], 50)
+        i = (t * 47).astype(int)
+        d = c[i + 1] - c[i]
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        w = np.interp(t, [0, 0.35, 1], [0.05, 0.075, 0.006])[:, None]
+        S.hairs(c[i] + S.rng.normal(size=(N, 3)) * w * 0.55, d + S.rng.normal(size=(N, 3)) * 0.1, S.rng.uniform(0.07, 0.13, N), np.full(N, 0.006), np.tile(srgb(0x3A2418), (N, 1)) * S.rng.uniform(0.6, 1.5, (N, 1)), S.hair_material(0.3), bend=np.zeros((N, 3)))
+
+
+def beard(parts, y):
+    N = 46000
+    x = S.rng.uniform(-0.62, 0.62, N)
+    z = -0.36 + 0.34 * (np.abs(x) / 0.62) ** 2 - 0.12 * S.rng.uniform(0, 1, N)
+    f = np.maximum(S.front(parts, x, z), 0.0) + 0.01
+    root = np.stack([x, f, z], 1)
+    c = np.stack([S.noise(root, 11, s) for s in (91, 92, 93)], 1) * 0.35
+    d = np.stack([x * 0.45, 0.25 + 0 * x, -0.8 + 0 * x], 1) + c + S.rng.normal(size=(N, 3)) * 0.1
+    S.hairs(root, d, S.rng.uniform(0.24, 0.42, N) * (1.05 - 0.5 * np.abs(x) / 0.62), np.full(N, 0.006), np.tile(srgb(0xF6F6F8), (N, 1)) * S.rng.uniform(0.75, 1.1, (N, 1)), S.hair_material(0.3), bend=np.tile([0, 0, -0.3], (N, 1)), seg=7)
+
+
+def headphones(w, parts=None):
+    k = mat(0x23232F, 0.3, coat=0.5)
+    top = 0.98 if parts is None else max(z for z in np.linspace(0.4, 1.5, 80) if S.blend(parts, np.array([[0.0, 0.0, z]]))[0] < 0)
+    w += 0.1
+    t = np.linspace(-0.1, np.pi + 0.1, 60)
+    S.tube(np.stack([np.cos(t) * w, 0 * t, 0.12 + np.sin(t) * (top - 0.02)], 1), 0.05, k)
+    S.tube(np.stack([np.cos(t) * (w - 0.055), 0 * t, 0.12 + np.sin(t) * (top - 0.075)], 1), 0.04, mat(0x3A3A4A, 0.9, bump=('noise', 20, 0.3)))
+    for s in (-1, 1):
+        blob([E((s * w, 0.05, 0.1), (0.11, 0.25, 0.27), k=0.03)], k, 0.02)
+        blob([E((s * (w - 0.09), 0.05, 0.1), (0.1, 0.24, 0.26), k=0.03)], mat(0x4A4A5C, 0.8, bump=('noise', 20, 0.3)), 0.02)
+        ring(0.15, 0.018, 0.1, metal(0xD8DEE8), 1, f=0.05, x=s * (w + 0.1), a=(0, 90, 0))
+        S.ball((s * (w + 0.09), 0.05, 0.1), (0.03, 0.085, 0.085), mat(0x4AE0FF, 0.2, emit=(srgb(0x30C8F8), 1.0)))
+
+
+def make_extra(n, rear):
+    gold = metal(0xF2B632)
+    if n in (3, 4, 12, 15):
+        ghost(neck=True)
+    if n == 3:
         m = mat(0xD8283E, 0.4, sheen=0.4, bump=('noise', 10, 0.2))
         for s in (-1, 1):
             blob([E((s * 0.2, 0.62, -0.42), (0.17, 0.09, 0.15), k=0.05), E((s * 0.3, 0.62, -0.42), (0.1, 0.1, 0.18), k=0.06)], m, 0.018)
@@ -582,70 +715,16 @@ def extra(n, rear=''):
             S.mesh(v, f, m, np.where((np.sin(v[:, 2] * 32) > 0.2)[:, None], srgb(0xD8283E), srgb(0xF6F4EE)))
             for k in range(9):
                 S.tube([(0.2 + k * 0.022, 0.63, -0.95), (0.195 + k * 0.024, 0.65, -1.06)], 0.012, mat(0xD8283E if k % 2 else 0xF6F4EE, 0.9))
-    elif n == 5:
-        N = 16000
-        for s in (-1, 1):
-            t = S.rng.uniform(0, 1, N)
-            c = S.smooth_line([(0, 1.17, -0.2), (s * 0.2, 1.14, -0.25), (s * 0.4, 1.02, -0.2), (s * 0.54, 0.95, -0.06)], 50)
-            i = (t * 47).astype(int)
-            d = c[i + 1] - c[i]
-            d /= np.linalg.norm(d, axis=1, keepdims=True)
-            w = np.interp(t, [0, 0.35, 1], [0.05, 0.075, 0.006])[:, None]
-            S.hairs(c[i] + S.rng.normal(size=(N, 3)) * w * 0.55, d + S.rng.normal(size=(N, 3)) * 0.1, S.rng.uniform(0.07, 0.13, N), np.full(N, 0.006), np.tile(srgb(0x3A2418), (N, 1)) * S.rng.uniform(0.6, 1.5, (N, 1)), S.hair_material(0.3), bend=np.zeros((N, 3)))
-    elif n == 6:
-        ring(0.29, 0.038, EZ, gold, 1, f=F, x=X, a=(90, 0, 0))
-        line([(X - 0.16, F + 0.03, EZ + 0.08), (X - 0.05, F + 0.03, EZ + 0.18)], [0.005, 0.02, 0.005], mat(0xFFFFFF, 0.1, emit=((1, 1, 1), 0.8)))
-        p = S.smooth_line([(X + 0.27, F, EZ - 0.1), (0.76, 0.9, -0.3), (0.62, 0.7, -0.75)], 30)
-        for k, q in enumerate(p):
-            S.ball(q, (0.02, 0.02, 0.026), gold, seg=10)
-    elif n == 7:
-        k = mat(0x181620, 0.45, coat=0.2, bump=('noise', 16, 0.35))
-        blob([E((X, F - 0.03, EZ - 0.02), (0.3, 0.09, 0.3))], k, 0.02)
-        st = mat(0x181620, 0.6)
-        line([(X + 0.2, F - 0.05, EZ + 0.2), (0.78, 0.55, 0.62), (0.72, 0.0, 0.84)], 0.026, st)
-        line([(X - 0.2, F - 0.05, EZ + 0.2), (0, 0.9, 0.55), (-0.5, 0.6, 0.72), (-0.72, 0.0, 0.8)], 0.026, st)
     elif n == 8:
         from clothes import cape
         cape(srgb(0xC81E34))
-    elif n == 9:
-        k = mat(0x23232F, 0.3, coat=0.5)
-        t = np.linspace(-0.1, np.pi + 0.1, 60)
-        S.tube(np.stack([np.cos(t) * 0.98, 0 * t, 0.2 + np.sin(t) * 0.93], 1), 0.06, k)
-        S.tube(np.stack([np.cos(t) * 0.915, 0 * t, 0.2 + np.sin(t) * 0.865], 1), 0.045, mat(0x3A3A4A, 0.9, bump=('noise', 20, 0.3)))
-        for s in (-1, 1):
-            blob([E((s * 0.98, 0.05, 0.14), (0.13, 0.3, 0.32), k=0.03)], k, 0.022)
-            blob([E((s * 0.87, 0.05, 0.14), (0.11, 0.28, 0.3), k=0.03)], mat(0x4A4A5C, 0.8, bump=('noise', 20, 0.3)), 0.022)
-            ring(0.17, 0.02, 0.14, metal(0xD8DEE8), 1, f=0.05, x=s * 1.1, a=(0, 90, 0))
-            S.ball((s * 1.09, 0.05, 0.14), (0.035, 0.1, 0.1), mat(0x4AE0FF, 0.2, emit=(srgb(0x30C8F8), 1.0)))
-    elif n == 10:
-        p = [E((s * X, F - 0.14, EZ + 0.02), (0.42, 0.13, 0.3), k=0.1) for s in (-1, 1)] + [E((s * 0.72, F - 0.26, EZ + 0.2), (0.24, 0.09, 0.14), (0, s * -28, 0), k=0.1) for s in (-1, 1)]
-        p += [E((s * X, F - 0.02, EZ), (0.25, 0.5, 0.235), k=0.03, cut=True) for s in (-1, 1)]
-        blob(p, mat(0x3A2A7A, 0.35, sheen=0.5, coat=0.4), 0.018)
-        t = np.linspace(0, TAU, 60, endpoint=False)
-        for s in (-1, 1):
-            S.tube(np.stack([s * X + np.cos(t) * 0.265, 0 * t + F - 0.03, EZ + np.sin(t) * 0.25], 1), 0.02, gold, close=True)
-        S.ball((0, F - 0.02, EZ + 0.16), (0.05, 0.03, 0.06), mat(0xE02048, 0.05, coat=1), seg=12)
-    elif n == 11:
-        N = 52000
-        t = S.rng.uniform(-1.5, 1.5, N)
-        u = S.rng.uniform(0, 1, N)
-        root = np.stack([np.sin(t) * (0.42 + 0.4 * u), 0.98 - 0.75 * np.abs(np.sin(t)) ** 1.6 * (0.5 + 0.5 * u), -0.34 - 0.2 * np.cos(t) * (1 - u) + 0.32 * np.abs(np.sin(t)) ** 2], 1)
-        c = np.stack([S.noise(root, 11, s) for s in (91, 92, 93)], 1) * 0.4
-        d = np.stack([np.sin(t) * 0.5, 0.3 + 0 * t, -0.75 + 0 * t], 1) + c + S.rng.normal(size=(N, 3)) * 0.1
-        S.hairs(root, d, S.rng.uniform(0.24, 0.42, N) * (0.65 + 0.45 * np.cos(t)), np.full(N, 0.006), np.tile(srgb(0xF6F6F8), (N, 1)) * S.rng.uniform(0.75, 1.1, (N, 1)), S.hair_material(0.3), bend=np.tile([0, 0, -0.3], (N, 1)), seg=7)
     elif n == 12:
         for s, c in ((-1, 0x2A6AE0), (1, 0xE02A3A)):
             for k in range(3):
                 line([(s * (0.36 + k * 0.03), 0.45, -0.3), (s * (0.2 + k * 0.02), 0.62, -0.5), (s * 0.03 + k * 0.01, 0.68, -0.7)], 0.03, mat(c if k != 1 else 0xF6F6FA, 0.5, sheen=0.4))
         S.ball((0, 0.7, -0.82), (0.18, 0.045, 0.18), gold)
         ring(0.17, 0.02, -0.82, metal(0xFFD870), 1, f=0.73, a=(90, 0, 0))
-        S.tube([(-0.035, 0.76, -0.77), (0.01, 0.765, -0.73), (0.01, 0.765, -0.9)], 0.018, mat(0x8A5A10, 0.4))
-    elif n == 13:
-        blob([E((0, 0.62, EZ + 0.02), (0.86, 0.5, 0.21), k=0.02), E((0, 0.5, EZ), (0.8, 0.44, 0.4), k=0.02, cut=True)], mat(0x12131E, 0.08, coat=1), 0.02)
-        t = np.linspace(-0.95, 0.95, 50)
-        S.tube(np.stack([np.sin(t) * 0.85, 0.62 + np.cos(t) * 0.52, 0 * t + EZ + 0.02], 1), 0.04, mat(0x5AF4FF, 0.2, emit=(srgb(0x30E8FF), 2.0)))
-        for s in (-1, 1):
-            blob([E((s * 0.86, 0.45, EZ + 0.02), (0.08, 0.3, 0.15), k=0.02)], metal(0x8A94AA, 0.25), 0.02)
+        star((0, 0.745, -0.82), 0.12, metal(0xFFE28A, 0.1))
     elif n == 15:
         t = np.linspace(0.12, np.pi - 0.12, 26)
         for k, q in enumerate(t):
@@ -684,6 +763,3 @@ def extra(n, rear=''):
             N = 7000
             root = np.stack([x + S.rng.normal(size=N) * 0.06, -0.55 + S.rng.normal(size=N) * 0.06, np.full(N, -1.0)], 1)
             fire(root, np.stack([(root[:, 0] - x) * 1.2, 0 * root[:, 0], np.full(N, -1.0)], 1), np.full(N, 0.3))
-    if rear:
-        from animals import around
-        around()

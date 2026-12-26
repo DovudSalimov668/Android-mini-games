@@ -189,7 +189,8 @@ public class ShellTest {
         }
         for (String w : Live.WEAR) for (String e : new String[]{"0", "1", "0_rear", "1_rear"}) assertTrue(w + e, Live.has("body_" + w + "_" + e));
         for (int k = 1; k < Look.HATS; k++) assertTrue("hat " + k, Live.has("hat_" + k) && Live.has("hat_" + k + "_rear"));
-        for (int k = 1; k < Look.EXTRAS; k++) assertTrue("extra " + k, Live.has("extra_" + k));
+        for (int k : new int[]{3, 4, 8, 12, 15, 16, 17}) assertTrue("extra " + k, Live.has("extra_" + k));
+        for (int k : new int[]{1, 2, 5, 6, 7, 9, 10, 11, 13, 14}) for (String a : Live.ANIMAL) assertTrue("extra " + k + " " + a, Live.has("face_" + k + "_" + a));
         for (int k : new int[]{4, 8, 9, 16, 17}) assertTrue("extra from behind " + k, Live.has("extra_" + k + "_rear"));
         try {
             Toon.style = Toon.LIVE;

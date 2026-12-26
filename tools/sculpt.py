@@ -3,7 +3,7 @@
 
 Usage: python sculpt.py <out folder> <size> <samples> <job> [job ...]
   job: head:<animal>:<mood>   head:<animal>:rear   limbs:<animal>   body:<clothes>:<0|1>   (0 dark, 1 light: the difference takes the player's colour)
-       hat:<number>   extra:<number>   and :rear at the end of any of them
+       hat:<number>   extra:<number> (neck and back)   and :rear at the end of any of them   face:<number>:<animal> (glasses and the like)
 Needs: pip install bpy scikit-image scipy numpy
 
 Units: the head is about 2 wide; x to the right, f towards the viewer, z up. All layers share one camera, so they fit on each other.
@@ -351,6 +351,32 @@ def studio(size, samples):
     s.world = w
 
 
+TURN = 27
+HEAD = ((0.0, 0.1, 0.59), (0.745, 0.745, 0.745))
+CLOTHES = ((0.0, 0.0, 0.465), (0.76, 0.74, 1.14))
+
+
+def place(where, scale, since=0, turn=True):
+    """Puts everything that was made since a mark at its place on the figure, and turns the figure."""
+    e = bpy.data.objects.new('place', None)
+    bpy.context.scene.collection.objects.link(e)
+    root = bpy.data.objects.get('root')
+    if root is None:
+        root = bpy.data.objects.new('root', None)
+        bpy.context.scene.collection.objects.link(root)
+        root.rotation_euler = (0, 0, math.radians(-TURN if turn else 0))
+    e.parent = root
+    e.location = (where[0], -where[1], where[2])
+    e.scale = scale
+    for o in list(bpy.context.scene.collection.objects)[since:]:
+        if o.type not in ('CAMERA', 'LIGHT') and o.name not in ('place', 'root') and not o.name.startswith('place') and o.parent is None and o is not root:
+            o.parent = e
+
+
+def mark():
+    return len(bpy.context.scene.collection.objects)
+
+
 def shoot(path):
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
@@ -360,12 +386,12 @@ if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from animals import head, limbs
     from clothes import body
-    from things import extra, hat
+    from things import extra, face, hat
     out, size, samples = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     for job in sys.argv[4:]:
         kind, a, *b = job.split(':')
         rng = np.random.default_rng(7)
         studio(size, samples)
-        {'head': head, 'limbs': limbs, 'body': body, 'hat': hat, 'extra': extra}[kind](a, *b)
+        {'head': head, 'limbs': limbs, 'body': body, 'hat': hat, 'extra': extra, 'face': face}[kind](a, *b)
         shoot(os.path.join(out, job.replace(':', '_') + '.png'))
         print('DONE', job, flush=True)

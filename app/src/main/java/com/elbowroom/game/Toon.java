@@ -31,6 +31,9 @@ final class Toon {
         return style == OWN || style == PIXELS || style == PENCIL;
     }
 
+    /** Is the picture being drawn mirrored? */
+    static boolean mirrored;
+
     /** Does the style bring its own heads? */
     static boolean head() {
         return style > 0 && style <= HEADS;
@@ -150,7 +153,7 @@ final class Toon {
     /** The same for square pictures with the centre cx, cy and half the width w. */
     static void pose(Canvas c, Look k, Bitmap back, Bitmap front, float cx, float cy, float w, float x, float y, float r, float lx, float ly, int mood) {
         AT.set(cx - w, cy - w, cx + w, cy + w);
-        pose(c, k, back, front, x, y, r, lx, ly, mood, false, k.hat == 4 ? 1.42f : 0);
+        pose(c, k, back, front, x, y, r, lx, ly, mood, false, k.hat == 4 ? 1.6f : 0);
     }
 
     private static final RectF AT = new RectF();
@@ -196,7 +199,12 @@ final class Toon {
         }
         else if (mood == SLEEPY) for (int q = 0; q < 2; q++) {
             float k0 = (t * 0.5f + q * 0.5f) % 1;
-            text(c, "\u0001z", x + r * (0.6f + k0 * 0.5f), y - r * (0.6f + k0 * 0.7f), r * (0.3f + k0 * 0.3f), alpha(WHITE, 1 - k0));
+            // letters stay readable in a mirrored picture
+            float zx = x + r * (0.6f + k0 * 0.5f);
+            c.save();
+            if (mirrored) c.scale(-1, 1, zx, y);
+            text(c, "\u0001z", zx, y - r * (0.6f + k0 * 0.7f), r * (0.3f + k0 * 0.3f), alpha(WHITE, 1 - k0));
+            c.restore();
         }
     }
 

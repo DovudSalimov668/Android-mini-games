@@ -24,7 +24,7 @@ def ears(kind):
     if kind == 'big':
         return [M((0.86, -0.15, 0.82), (0.47, 0.1, 0.47), k=0.08)], ((0.87, -0.2, 0.82), (0.34, 0.34), 0)
     if kind == 'long':
-        return [M((0.32, -0.12, 1.3), (0.2, 0.13, 0.68), (0, 8, 0), k=0.1)], ((0.325, 0, 1.32), (0.11, 0.54), 8)
+        return [M((0.32, -0.12, 1.24), (0.2, 0.13, 0.62), (0, 8, 0), k=0.1)], ((0.325, 0, 1.26), (0.11, 0.48), 8)
     if kind == 'side':
         return [M((0.98, -0.1, 0.34), (0.34, 0.12, 0.18), (0, 14, 0), k=0.1)], ((0.99, 0, 0.34), (0.22, 0.09), -14)
     if kind == 'monkey':
@@ -36,12 +36,18 @@ def ears(kind):
     return [], None
 
 
-def base(cran=(0.84, 0.78, 0.74), cheek=0.40, muz=(0.33, 0.36, 0.25), mz=-0.2, mf=0.7, cz=-0.06, cx=0.44):
-    p = [E((0, 0, 0.22), cran), E((0, 0.22, -0.3), (0.44, 0.44, 0.3), k=0.24)]
+def base(cran=(0.74, 0.76, 0.7), cheek=0.3, muz=(0.3, 0.42, 0.25), mz=-0.2, mf=0.62, tip=(0.2, 0.3, 0.17), tf=0.5, cz=-0.1, cx=0.4, brow=0.1):
+    """Skull, cheeks, muzzle (width, length, height), its tip further in front, chin and brows."""
+    p = [E((0, -0.04, 0.26), cran), E((0, 0.16, -0.24), (0.4, 0.42, 0.26), k=0.22)]
     if cheek:
-        p.append(M((cx, 0.2, cz), (cheek, cheek, cheek * 0.86), k=0.22))
+        p.append(M((cx, 0.12, cz), (cheek, cheek, cheek * 0.9), k=0.22))
     if muz:
         p.append(E((0, mf, mz), muz, k=0.2))
+        if tip:
+            p.append(E((0, mf + tf, mz - 0.03), tip, k=0.2))
+            p.append(E((0, mf + tf * 0.45, mz - muz[2] * 0.75), (tip[0] * 0.8, 0.34, tip[2] * 0.6), k=0.1))
+    if brow:
+        p.append(M((0.27, 0.56, 0.44), (0.24, 0.16, brow), (0, 10, 0), k=0.14))
     return p
 
 
@@ -51,68 +57,68 @@ def spot(col, x, z, w, h, a=0, soft=0.25, mirror=True, f=-9):
 
 
 ANIMALS = {
-    'fox': dict(fur=0xE8701C, under=0xFFF3E2, ear='point', eartip=0x2E1A16, inner=0xF8E4D0, iris=0xE09A1C, slit=1, parts=base((0.82, 0.76, 0.7), 0.42, (0.25, 0.48, 0.2), -0.16, 0.78), nose='dog',
+    'fox': dict(fur=0xE8701C, under=0xFFF3E2, ear='point', eartip=0x2E1A16, inner=0xF8E4D0, iris=0xE09A1C, slit=1, eye=(0.34, 0.2, 0.165), parts=base((0.7, 0.72, 0.64), 0.3, (0.26, 0.5, 0.21), -0.2, 0.66, (0.13, 0.34, 0.12), 0.56), nose='dog',
                 marks=[spot(0xFFF6EA, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFF6EA, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFFF6EA, 0.24, 0.5, 0.1, 0.06, -20), spot(0x5A2A18, 0.2, 0.0, 0.05, 0.2, 38, 0.6)], long=1.25),
-    'cat': dict(fur=0x8B8F9E, under=0xF4F2F0, ear='cat', inner=0xF0A8A8, iris=0x6FCB4A, slit=1, parts=base((0.82, 0.76, 0.7), 0.4, (0.27, 0.26, 0.2), -0.2, 0.72), nose='pink', whiskers=1,
+    'cat': dict(fur=0x8B8F9E, under=0xF4F2F0, ear='cat', inner=0xF0A8A8, iris=0x6FCB4A, slit=1, eye=(0.36, 0.2, 0.19), parts=base((0.76, 0.7, 0.66), 0.32, (0.26, 0.28, 0.19), -0.18, 0.66, (0.17, 0.16, 0.13), 0.2), nose='pink', whiskers=1,
                 marks=[spot(0xFAF8F6, 0, -0.34, 0.36, 0.26, 0, 0.3, False)] + [spot(0x3C3F4C, x, 0.72, 0.045, 0.2, a, 0.5) for x, a in ((0.0, 0), (0.15, -8), (0.3, -16))]
                 + [spot(0x3C3F4C, 0.78, z, 0.2, 0.035, a, 0.5) for z, a in ((0.22, 14), (0.05, 2), (-0.12, -12))]),
-    'capybara': dict(fur=0xA8713C, under=0xC79A66, ear='small', inner=0x6A4226, iris=0x4A2A16, parts=base((0.76, 0.74, 0.7), 0.42, (0.46, 0.5, 0.42), -0.12, 0.66), nose='capy', eye=(0.5, 0.36, 0.15), lid=0.35, coarse=1.5,
+    'capybara': dict(fur=0xA8713C, under=0xC79A66, ear='small', inner=0x6A4226, iris=0x4A2A16, eye=(0.44, 0.34, 0.12), parts=base((0.68, 0.74, 0.66), 0.32, (0.4, 0.56, 0.36), -0.14, 0.6, (0.34, 0.32, 0.29), 0.56), nose='capy', lid=0.35, coarse=1.5,
                      marks=[spot(0x6E4522, 0, 0.05, 0.36, 0.22, 0, 0.5, False, 0.8), spot(0xD2A876, 0.5, -0.3, 0.26, 0.2)]),
-    'raccoon': dict(fur=0x8E93A0, under=0xF2F2F2, ear='cat', inner=0xECECEC, eartip=0xE8E8E8, iris=0x6A3E1E, parts=base((0.82, 0.76, 0.7), 0.44, (0.24, 0.4, 0.2), -0.16, 0.74), nose='dog', whiskers=1, long=1.2,
+    'raccoon': dict(fur=0x8E93A0, under=0xF2F2F2, ear='cat', inner=0xECECEC, eartip=0xE8E8E8, iris=0x6A3E1E, eye=(0.34, 0.2, 0.16), parts=base((0.76, 0.72, 0.66), 0.34, (0.24, 0.44, 0.2), -0.2, 0.64, (0.13, 0.28, 0.12), 0.48), nose='dog', whiskers=1, long=1.2,
                     marks=[spot(0xF4F4F4, 0.42, 0.52, 0.34, 0.09, -14), spot(0xF4F4F4, 0.7, -0.3, 0.36, 0.2, 30), spot(0xF4F4F4, 0, -0.24, 0.3, 0.28, 0, 0.3, False), spot(0x23252E, 0.44, 0.2, 0.36, 0.2, 24, 0.3), spot(0x23252E, 0, 0.55, 0.07, 0.42, 0, 0.5, False)]),
-    'panda': dict(fur=0xF6F4EE, under=0xFFFFFF, ear='round', earfur=0x1E1E24, inner=0x33333C, iris=0x5A3820, parts=base((0.88, 0.8, 0.76), 0.44, (0.33, 0.32, 0.25), -0.18, 0.72), nose='dog', long=1.1,
+    'panda': dict(fur=0xF6F4EE, under=0xFFFFFF, ear='round', earfur=0x1E1E24, inner=0x33333C, iris=0x5A3820, eye=(0.35, 0.18, 0.145), parts=base((0.86, 0.78, 0.76), 0.38, (0.34, 0.36, 0.26), -0.2, 0.66, (0.24, 0.22, 0.17), 0.3), nose='dog', long=1.1,
                   marks=[spot(0x1E1E24, 0.38, 0.16, 0.23, 0.32, 32, 0.22)]),
-    'red_panda': dict(fur=0xC9491C, under=0xFFF0E0, ear='cat', earfur=0xFFF4E6, inner=0x5A1E14, iris=0x4A2414, parts=base((0.86, 0.78, 0.72), 0.46, (0.27, 0.32, 0.21), -0.18, 0.72), nose='dog', long=1.35, whiskers=1,
+    'red_panda': dict(fur=0xC9491C, under=0xFFF0E0, ear='cat', earfur=0xFFF4E6, inner=0x5A1E14, iris=0x4A2414, eye=(0.35, 0.19, 0.17), parts=base((0.8, 0.74, 0.68), 0.38, (0.27, 0.34, 0.21), -0.2, 0.66, (0.16, 0.22, 0.13), 0.32), nose='dog', long=1.35, whiskers=1,
                       marks=[spot(0xFFF4E8, 0.66, -0.12, 0.34, 0.26, 20), spot(0xFFF4E8, 0.3, 0.52, 0.16, 0.09, -20), spot(0x7A2412, 0.4, -0.2, 0.09, 0.4, 24, 0.4), spot(0xFFF4E8, 0, -0.26, 0.26, 0.24, 0, 0.3, False)]),
-    'wolf': dict(fur=0x6F7A8E, under=0xEEF1F6, ear='point', inner=0xC8CCD6, iris=0xE8C04A, parts=base((0.82, 0.76, 0.72), 0.46, (0.27, 0.5, 0.23), -0.14, 0.76), nose='dog', long=1.5, lid=0.12,
+    'wolf': dict(fur=0x6F7A8E, under=0xEEF1F6, ear='point', inner=0xC8CCD6, iris=0xE8C04A, eye=(0.34, 0.2, 0.15), parts=base((0.74, 0.74, 0.68), 0.32, (0.29, 0.54, 0.24), -0.18, 0.64, (0.17, 0.36, 0.15), 0.6), nose='dog', long=1.5, lid=0.12,
                  marks=[spot(0xF2F5FA, 0.6, -0.26, 0.42, 0.34, 26), spot(0xF2F5FA, 0, -0.4, 0.36, 0.26, 0, 0.3, False), spot(0xF2F5FA, 0.3, 0.46, 0.16, 0.08, -22), spot(0x3A4254, 0, 0.72, 0.24, 0.42, 0, 0.6, False), spot(0x3A4254, 0, 0.08, 0.09, 0.3, 0, 0.6, False)]),
-    'shiba': dict(fur=0xE09A4A, under=0xFFF8EC, ear='cat', inner=0xFFE6CC, iris=0x4A2814, parts=base((0.84, 0.78, 0.72), 0.45, (0.27, 0.42, 0.22), -0.16, 0.74), nose='dog', short=1,
+    'shiba': dict(fur=0xE09A4A, under=0xFFF8EC, ear='cat', inner=0xFFE6CC, iris=0x4A2814, eye=(0.34, 0.2, 0.155), parts=base((0.78, 0.72, 0.68), 0.36, (0.28, 0.42, 0.22), -0.2, 0.64, (0.17, 0.26, 0.14), 0.44), nose='dog', short=1,
                   marks=[spot(0xFFFAF0, 0.6, -0.26, 0.42, 0.3, 22), spot(0xFFFAF0, 0, -0.36, 0.36, 0.3, 0, 0.3, False), spot(0xFFFAF0, 0.27, 0.52, 0.1, 0.06, -14)]),
-    'tiger': dict(fur=0xF08A1E, under=0xFFF8EC, ear='round', inner=0xFFF0DC, iris=0xE8C22E, parts=base((0.86, 0.8, 0.74), 0.46, (0.33, 0.36, 0.25), -0.2, 0.72), nose='pink', whiskers=1,
+    'tiger': dict(fur=0xF08A1E, under=0xFFF8EC, ear='round', inner=0xFFF0DC, iris=0xE8C22E, eye=(0.36, 0.22, 0.16), parts=base((0.82, 0.76, 0.7), 0.36, (0.35, 0.4, 0.26), -0.2, 0.64, (0.26, 0.24, 0.18), 0.34), nose='pink', whiskers=1,
                   marks=[spot(0xFFFAF0, 0.6, -0.24, 0.34, 0.26, 20), spot(0xFFFAF0, 0, -0.38, 0.4, 0.26, 0, 0.3, False), spot(0xFFFAF0, 0.34, 0.5, 0.16, 0.1, -16)]
                   + [spot(0x1E1418, 0, z, w, 0.045, 0, 0.35, False) for z, w in ((0.92, 0.3), (0.76, 0.24), (0.62, 0.15))] + [spot(0x1E1418, 0, 0.72, 0.045, 0.24, 0, 0.35, False)]
                   + [spot(0x1E1418, 0.8, z, 0.24, 0.042, a, 0.35) for z, a in ((0.42, 26), (0.22, 12), (0.02, -4), (-0.2, -20))]),
-    'bunny': dict(fur=0xD9CDC0, under=0xFFFFFF, ear='long', inner=0xF4B0B0, iris=0x7A3A22, parts=base((0.76, 0.74, 0.7), 0.42, (0.27, 0.24, 0.19), -0.2, 0.74), nose='pink', whiskers=1, teeth=1, eye=(0.4, 0.2, 0.2),
+    'bunny': dict(fur=0xD9CDC0, under=0xFFFFFF, ear='long', inner=0xF4B0B0, iris=0x7A3A22, eye=(0.4, 0.2, 0.17), parts=base((0.66, 0.72, 0.7), 0.3, (0.26, 0.34, 0.22), -0.2, 0.62, (0.17, 0.18, 0.14), 0.28), nose='pink', whiskers=1, teeth=1,
                   marks=[spot(0xFFFFFF, 0, -0.32, 0.36, 0.26, 0, 0.3, False), spot(0xF4EEE8, 0.4, 0.2, 0.26, 0.3, 0, 0.4)]),
-    'bear': dict(fur=0x7A4A28, under=0xC99566, ear='round', inner=0x5A3018, iris=0x3A2010, parts=base((0.88, 0.8, 0.76), 0.44, (0.34, 0.42, 0.27), -0.18, 0.72), nose='dog', long=1.15,
+    'bear': dict(fur=0x7A4A28, under=0xC99566, ear='round', inner=0x5A3018, iris=0x3A2010, eye=(0.34, 0.2, 0.135), parts=base((0.84, 0.78, 0.74), 0.34, (0.32, 0.46, 0.26), -0.18, 0.64, (0.22, 0.3, 0.17), 0.46), nose='dog', long=1.15,
                  marks=[spot(0xD8AC7C, 0, -0.2, 0.34, 0.27, 0, 0.2, False, 0.6)]),
     'frog': dict(skin=0x5CB531, under=0xE9F3A8, iris=0xF0B41E, slit=2, parts=[E((0, 0, 0.0), (0.98, 0.8, 0.6)), M((0.47, 0.26, 0.58), (0.3, 0.3, 0.3), k=0.14), E((0, 0.4, -0.2), (0.86, 0.5, 0.36), k=0.2)], eye=(0.47, 0.62, 0.22), mouth='wide',
                  marks=[spot(0xF0F6BE, 0, -0.42, 1.1, 0.34, 0, 0.2, False), spot(0x2F7A22, 0.3, 0.24, 0.08, 0.06), spot(0x2F7A22, 0.72, 0.2, 0.11, 0.08), spot(0x2F7A22, 0.0, 0.36, 0.07, 0.05, 0, 0.3, False)], wet=1),
     'axolotl': dict(skin=0xF7A3BC, under=0xFFDDE6, iris=0x2A2030, parts=[E((0, 0, 0.05), (1.0, 0.76, 0.66)), E((0, 0.4, -0.12), (0.8, 0.44, 0.4), k=0.2)], eye=(0.58, 0.14, 0.13), mouth='smile', gills=1, wet=1,
                     marks=[spot(0xFFE2EA, 0, -0.36, 0.9, 0.3, 0, 0.3, False), spot(0xE0607F, 0.62, -0.1, 0.13, 0.08, 0, 0.8)]),
-    'penguin': dict(fur=0x232B40, under=0xFFFFFF, iris=0x5A3A22, parts=base((0.82, 0.76, 0.76), 0.36, None), beak=(0xF6A01E, 0.17, 0.42, 0.12), bird=1, eye=(0.35, 0.22, 0.17),
+    'penguin': dict(fur=0x232B40, under=0xFFFFFF, iris=0x5A3A22, eye=(0.36, 0.2, 0.14), parts=base((0.72, 0.72, 0.72), 0.26, None, brow=0), beak=(0xF6A01E, 0.17, 0.42, 0.12), bird=1,
                     marks=[spot(0xFFFFFF, 0.36, 0.12, 0.32, 0.4, -12, 0.12), spot(0xFFFFFF, 0, -0.34, 0.6, 0.3, 0, 0.12, False), spot(0xFFC24A, 0.72, -0.1, 0.12, 0.22, 10, 0.6)]),
-    'owl': dict(fur=0x8A5F38, under=0xF3E0BE, ear='cat', inner=0x6A4526, iris=0xF6A81E, parts=base((0.88, 0.76, 0.74), 0.36, None), beak=(0x4A3A34, 0.1, 0.26, 0.17), bird=1, eye=(0.37, 0.2, 0.25), long=1.1,
+    'owl': dict(fur=0x8A5F38, under=0xF3E0BE, ear='cat', inner=0x6A4526, iris=0xF6A81E, eye=(0.35, 0.18, 0.21), parts=base((0.84, 0.7, 0.72), 0.3, None, brow=0), beak=(0x4A3A34, 0.1, 0.26, 0.17), bird=1, long=1.1,
                 marks=[spot(0xF6E6C8, 0.38, 0.18, 0.38, 0.38, 0, 0.1), spot(0x4A2E1A, 0.38, 0.18, 0.44, 0.44, 0, 0.0), spot(0xF6E6C8, 0, -0.4, 0.4, 0.2, 0, 0.4, False)], disc=1),
-    'dragon': dict(skin=0x2FA37C, under=0xF6E3A0, iris=0xFF6A2A, slit=1, parts=base((0.82, 0.78, 0.72), 0.4, (0.4, 0.52, 0.28), -0.14, 0.7) + [M((0.4, 0.62, 0.42), (0.26, 0.2, 0.1), (0, 18, 0), k=0.12)], horns='dragon', nose='holes', scales=1, mouth='smile', lid=0.12,
+    'dragon': dict(skin=0x2FA37C, under=0xF6E3A0, iris=0xFF6A2A, slit=1, eye=(0.38, 0.24, 0.165), parts=base((0.74, 0.76, 0.68), 0.28, (0.38, 0.56, 0.26), -0.16, 0.66, (0.28, 0.34, 0.2), 0.6) + [M((0.4, 0.62, 0.42), (0.26, 0.2, 0.1), (0, 18, 0), k=0.12)], horns='dragon', nose='holes', scales=1, mouth='smile', lid=0.12,
                    marks=[spot(0xF9EBB6, 0, -0.42, 0.6, 0.22, 0, 0.3, False), spot(0x1B6E58, 0, 0.75, 0.3, 0.4, 0, 0.6, False), spot(0x1B6E58, 0.75, 0.3, 0.12, 0.1)]),
-    'lion': dict(fur=0xE0A448, under=0xFFF2D8, ear='round', inner=0xC98A4A, iris=0xC9821E, parts=base((0.76, 0.74, 0.7), 0.4, (0.34, 0.4, 0.26), -0.18, 0.72), nose='lion', whiskers=1, mane=0x8A3E16,
+    'lion': dict(fur=0xE0A448, under=0xFFF2D8, ear='round', inner=0xC98A4A, iris=0xC9821E, eye=(0.34, 0.2, 0.145), parts=base((0.76, 0.74, 0.7), 0.32, (0.35, 0.46, 0.28), -0.2, 0.64, (0.26, 0.28, 0.2), 0.44), nose='lion', whiskers=1, mane=0x8A3E16,
                  marks=[spot(0xFFF6E2, 0, -0.38, 0.38, 0.26, 0, 0.3, False), spot(0xFFF0D4, 0.32, 0.46, 0.13, 0.08, -16)]),
-    'koala': dict(fur=0x959CAA, under=0xE8EBF0, ear='big', inner=0xF2F0EE, iris=0x4A2A18, parts=base((0.84, 0.76, 0.72), 0.42, (0.28, 0.26, 0.24), -0.2, 0.72), nose='koala', long=1.3, eye=(0.44, 0.22, 0.16),
+    'koala': dict(fur=0x959CAA, under=0xE8EBF0, ear='big', inner=0xF2F0EE, iris=0x4A2A18, eye=(0.38, 0.2, 0.13), parts=base((0.8, 0.74, 0.7), 0.36, (0.3, 0.32, 0.26), -0.2, 0.66, None), nose='koala', long=1.3,
                   marks=[spot(0xF2F4F8, 0, -0.42, 0.46, 0.22, 0, 0.3, False)]),
-    'hedgehog': dict(fur=0xD9B48A, under=0xF8E8D0, ear='small', inner=0xC08A6A, iris=0x2A1A14, parts=base((0.78, 0.74, 0.7), 0.4, (0.22, 0.52, 0.19), -0.14, 0.72), nose='dog', spikes=1, short=1, eye=(0.34, 0.16, 0.17),
+    'hedgehog': dict(fur=0xD9B48A, under=0xF8E8D0, ear='small', inner=0xC08A6A, iris=0x2A1A14, eye=(0.32, 0.16, 0.14), parts=base((0.72, 0.72, 0.66), 0.3, (0.24, 0.5, 0.2), -0.18, 0.62, (0.11, 0.34, 0.11), 0.58), nose='dog', spikes=1, short=1,
                      marks=[spot(0xF8EAD4, 0.4, -0.1, 0.4, 0.36, 0, 0.4)]),
     'crocodile': dict(skin=0x5C9A3E, under=0xE6E8A6, iris=0xE8C22E, slit=1, parts=[E((0, 0, 0.0), (0.88, 0.76, 0.62)), M((0.4, 0.3, 0.56), (0.25, 0.26, 0.26), k=0.12), E((0, 0.86, -0.22), (0.52, 0.62, 0.26), k=0.18), M((0.16, 1.3, -0.04), (0.12, 0.1, 0.1), k=0.08)], eye=(0.4, 0.6, 0.2), mouth='croc', scales=1.6, lid=0.15,
                       marks=[spot(0xEEF0B8, 0, -0.5, 0.9, 0.22, 0, 0.2, False), spot(0x33692A, 0, 0.42, 0.22, 0.26, 0, 0.6, False), spot(0x33692A, 0.7, 0.12, 0.13, 0.1)]),
     'shark': dict(skin=0x5F83AE, under=0xF4F8FC, iris=0x1E2A3A, parts=[E((0, 0, 0.14), (0.92, 0.8, 0.76)), E((0, 0.5, 0.1), (0.46, 0.6, 0.36), k=0.3), E((0, -0.2, 1.05), (0.09, 0.36, 0.5), (24, 0, 0), taper=0.7, k=0.16), M((1.06, -0.05, -0.16), (0.42, 0.24, 0.08), (0, 24, 0), k=0.12)], eye=(0.52, 0.24, 0.15), mouth='shark', wet=1,
                   marks=[spot(0xF6FAFE, 0, -0.36, 1.0, 0.3, 0, 0.12, False), spot(0x3E5E88, 0.82, 0.0, 0.03, 0.17, 8, 0.4), spot(0x3E5E88, 0.9, 0.02, 0.03, 0.15, 8, 0.4)]),
-    'unicorn': dict(fur=0xF4ECFA, under=0xFFFFFF, ear='cat', inner=0xF6B8DA, iris=0x9A4AD8, parts=base((0.74, 0.76, 0.74), 0.38, (0.34, 0.44, 0.32), -0.24, 0.7), nose='horse', short=1, horns='unicorn', forelock=(0xFF7CC4, 0xFFD85A, 0x7AC0FF, 0xB48CFF), eye=(0.42, 0.22, 0.2),
+    'unicorn': dict(fur=0xF4ECFA, under=0xFFFFFF, ear='cat', inner=0xF6B8DA, iris=0x9A4AD8, eye=(0.42, 0.26, 0.18), parts=base((0.64, 0.74, 0.7), 0.26, (0.32, 0.56, 0.3), -0.2, 0.62, (0.27, 0.34, 0.24), 0.66), nose='horse', short=1, horns='unicorn', forelock=(0xFF7CC4, 0xFFD85A, 0x7AC0FF, 0xB48CFF),
                     marks=[spot(0xF6D4E6, 0, -0.28, 0.32, 0.2, 0, 0.4, False, 0.8)]),
-    'elephant': dict(skin=0x8D95AC, under=0xA9B0C4, iris=0x4A3426, ear='elephant', inner=0xD8A0AE, parts=base((0.82, 0.76, 0.78), 0.36, None), trunk=1, wrinkle=1, eye=(0.42, 0.18, 0.13), lid=0.2, marks=[spot(0x7C849C, 0, 0.6, 0.5, 0.3, 0, 0.7, False)]),
+    'elephant': dict(skin=0x8D95AC, under=0xA9B0C4, iris=0x4A3426, ear='elephant', inner=0xD8A0AE, eye=(0.42, 0.2, 0.12), parts=base((0.78, 0.74, 0.76), 0.3, None), trunk=1, wrinkle=1, lid=0.2, marks=[spot(0x7C849C, 0, 0.6, 0.5, 0.3, 0, 0.7, False)]),
     'alien': dict(skin=0x7FD84E, under=0xD6FFBE, iris=0x101418, parts=[E((0, 0, 0.3), (0.96, 0.8, 0.82)), E((0, 0.2, -0.26), (0.5, 0.5, 0.36), k=0.3)], eye=(0.43, 0.16, 0.3), black=1, mouth='smile', wet=1, antennae=1,
                   marks=[spot(0x3E9A34, 0.34, 0.84, 0.09, 0.07), spot(0x3E9A34, 0.0, 0.92, 0.07, 0.05, 0, 0.3, False), spot(0x3E9A34, 0.62, 0.66, 0.07, 0.06)]),
-    'fire_fox': dict(fur=0xE8380C, under=0xFFC060, ear='point', eartip=0x3A0A10, inner=0xFF9A2E, iris=0xFFD21A, slit=1, parts=base((0.82, 0.76, 0.7), 0.42, (0.25, 0.48, 0.2), -0.16, 0.78), nose='dog', flames=1, long=1.4,
+    'fire_fox': dict(fur=0xE8380C, under=0xFFC060, ear='point', eartip=0x3A0A10, inner=0xFF9A2E, iris=0xFFD21A, slit=1, eye=(0.34, 0.2, 0.165), parts=base((0.7, 0.72, 0.64), 0.3, (0.26, 0.5, 0.21), -0.2, 0.66, (0.13, 0.34, 0.12), 0.56), nose='dog', flames=1, long=1.4,
                      marks=[spot(0xFFC46A, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFC46A, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFF9A1E, 0, 0.7, 0.16, 0.36, 0, 0.6, False), spot(0xFFE070, 0, 0.62, 0.07, 0.22, 0, 0.6, False), spot(0x5A0C12, 0.2, 0.0, 0.05, 0.2, 38, 0.6)]),
-    'monkey': dict(fur=0x7A4A2A, under=0xF0C49A, ear='monkey', inner=0xEDBE94, iris=0x5A3018, parts=base((0.84, 0.76, 0.74), 0.38, (0.38, 0.34, 0.27), -0.2, 0.68), nose='ape', short=1, bald=1,
+    'monkey': dict(fur=0x7A4A2A, under=0xF0C49A, ear='monkey', inner=0xEDBE94, iris=0x5A3018, eye=(0.3, 0.22, 0.15), parts=base((0.78, 0.74, 0.72), 0.28, (0.38, 0.36, 0.28), -0.22, 0.62, (0.28, 0.2, 0.2), 0.26), nose='ape', short=1, bald=1,
                    marks=[spot(0xF2C8A0, 0.26, 0.22, 0.27, 0.28, 0, 0.12), spot(0xF2C8A0, 0, -0.22, 0.46, 0.32, 0, 0.12, False)]),
-    'pig': dict(skin=0xF79DB2, under=0xFFC4D0, ear='flop', iris=0x3A5A9A, parts=base((0.88, 0.8, 0.74), 0.46, (0.27, 0.36, 0.22), -0.12, 0.72), nose='snout', fuzz=0xFFE0E4, marks=[spot(0xF0708E, 0.6, -0.14, 0.18, 0.12, 0, 0.9)], eye=(0.42, 0.24, 0.16)),
-    'cow': dict(fur=0xF6F2EC, under=0xFFFFFF, ear='side', inner=0xF2B4B4, iris=0x3A2216, parts=base((0.76, 0.76, 0.74), 0.34, (0.46, 0.42, 0.29), -0.28, 0.68), nose='cow', horns='cow', short=1, eye=(0.42, 0.26, 0.18), lashes=1,
+    'pig': dict(skin=0xF79DB2, under=0xFFC4D0, ear='flop', iris=0x3A5A9A, eye=(0.38, 0.24, 0.135), parts=base((0.82, 0.76, 0.7), 0.4, (0.3, 0.44, 0.25), -0.14, 0.64, (0.23, 0.24, 0.18), 0.42), nose='snout', fuzz=0xFFE0E4, marks=[spot(0xF0708E, 0.6, -0.14, 0.18, 0.12, 0, 0.9)]),
+    'cow': dict(fur=0xF6F2EC, under=0xFFFFFF, ear='side', inner=0xF2B4B4, iris=0x3A2216, eye=(0.42, 0.28, 0.15), parts=base((0.68, 0.74, 0.7), 0.26, (0.38, 0.54, 0.3), -0.26, 0.6, (0.36, 0.32, 0.25), 0.56), nose='cow', horns='cow', short=1, lashes=1,
                 marks=[spot(0x2A2024, -0.44, 0.38, 0.36, 0.4, 10, 0.1, False), spot(0x2A2024, 0.62, 0.72, 0.22, 0.22, 0, 0.1, False), spot(0xF6B6B4, 0, -0.3, 0.5, 0.26, 0, 0.12, False, 0.5)]),
-    'mouse': dict(fur=0x9BA0AE, under=0xF2F2F6, ear='big', inner=0xF6B4BE, bareear=1, iris=0x2A1E22, parts=base((0.78, 0.74, 0.68), 0.4, (0.2, 0.5, 0.17), -0.16, 0.76), nose='pinkball', whiskers=1, teeth=1, short=1, eye=(0.36, 0.2, 0.18),
+    'mouse': dict(fur=0x9BA0AE, under=0xF2F2F6, ear='big', inner=0xF6B4BE, bareear=1, iris=0x2A1E22, eye=(0.33, 0.18, 0.155), parts=base((0.72, 0.72, 0.64), 0.32, (0.23, 0.48, 0.19), -0.18, 0.64, (0.1, 0.32, 0.1), 0.54), nose='pinkball', whiskers=1, teeth=1, short=1,
                   marks=[spot(0xF6F6FA, 0, -0.4, 0.5, 0.26, 0, 0.3, False)]),
-    'hamster': dict(fur=0xE59A48, under=0xFFFAF0, ear='small', inner=0xF0A8A0, iris=0x2A1814, parts=base((0.84, 0.78, 0.7), 0.52, (0.25, 0.26, 0.18), -0.18, 0.74, -0.16, 0.5), nose='pink', whiskers=1, teeth=1, eye=(0.38, 0.22, 0.18),
+    'hamster': dict(fur=0xE59A48, under=0xFFFAF0, ear='small', inner=0xF0A8A0, iris=0x2A1814, eye=(0.36, 0.2, 0.15), parts=base((0.78, 0.74, 0.66), 0.44, (0.25, 0.28, 0.18), -0.18, 0.68, (0.15, 0.14, 0.11), 0.2, -0.16, 0.44), nose='pink', whiskers=1, teeth=1,
                     marks=[spot(0xFFFCF4, 0.56, -0.3, 0.48, 0.32, 16), spot(0xFFFCF4, 0, -0.3, 0.4, 0.3, 0, 0.3, False), spot(0xFFFCF4, 0, 0.6, 0.08, 0.4, 0, 0.5, False)]),
-    'chicken': dict(fur=0xFFFCF4, under=0xFFFFFF, iris=0xE08A1E, parts=base((0.76, 0.74, 0.76), 0.32, None), beak=(0xF6A41E, 0.13, 0.42, 0.13), bird=1, comb=1, eye=(0.38, 0.24, 0.16), marks=[spot(0xF07A6A, 0.42, 0.2, 0.24, 0.24, 0, 0.5)]),
+    'chicken': dict(fur=0xFFFCF4, under=0xFFFFFF, iris=0xE08A1E, eye=(0.4, 0.22, 0.13), parts=base((0.64, 0.68, 0.7), 0.22, None, brow=0), beak=(0xF6A41E, 0.13, 0.42, 0.13), bird=1, comb=1, marks=[spot(0xF07A6A, 0.42, 0.2, 0.24, 0.24, 0, 0.5)]),
     'octopus': dict(skin=0xA45CE6, under=0xD9B0FF, iris=0xF0B41E, slit=2, parts=[E((0, 0, 0.42), (0.92, 0.82, 0.92)), E((0, 0.2, -0.2), (0.76, 0.6, 0.4), k=0.3)], eye=(0.38, 0.12, 0.2), mouth='smile', wet=1, suckers=1,
                     marks=[spot(0x7A34C4, 0.4, 0.92, 0.14, 0.11), spot(0x7A34C4, 0.05, 1.05, 0.1, 0.08, 0, 0.3, False), spot(0x7A34C4, 0.68, 0.6, 0.1, 0.12), spot(0x7A34C4, -0.16, 0.72, 0.08, 0.06, 0, 0.3, False)]),
 }
@@ -146,13 +152,14 @@ def paint(a, p, wild=0.0):
 
 def head(name, mood='calm'):
     a = ANIMALS[name]
+    since = S.mark()
     rear = mood == 'rear'
     furry = 'fur' in a
     skull = a['parts']
     earparts, inner = ears(a.get('ear'))
     parts = skull + earparts
-    ex, ez, er = a.get('eye', (0.38, 0.2, 0.24))
-    ef = S.front(skull, [ex], [ez])[0] - er * 0.52
+    ex, ez, er = a.get('eye', (0.35, 0.2, 0.16))
+    ef = S.front(skull, [ex], [ez])[0] - er * 0.42
     if a.get('black') or name == 'frog' or name == 'crocodile':
         ef += er * 0.1
     # sockets
@@ -182,11 +189,12 @@ def head(name, mood='calm'):
             m = S.grad(whole, root)
             S.hairs(root, m * 0.7 + [0, 0, -0.2], np.full(len(root), 0.06), np.full(len(root), 0.0022), np.tile(srgb(a['fuzz']), (len(root), 1)), S.hair_material())
     extras(a, name, whole, rear)
+    if not rear:
+        eyes(a, ex, ef, ez, er, mood, whole)
+        nose_and_mouth(a, name, whole, mood)
+    S.place(*S.HEAD, since, turn=not rear)
     if rear:
         around()
-        return
-    eyes(a, ex, ef, ez, er, mood, whole)
-    nose_and_mouth(a, name, whole, mood)
 
 
 def around():
@@ -201,6 +209,38 @@ def around():
         if o.type == 'LIGHT':
             o.location.y = -o.location.y
             o.rotation_euler.z = math.pi - o.rotation_euler.z
+
+
+def eye_place(name):
+    """Distance from the middle, depth, height and radius of the eyes."""
+    a = ANIMALS[name]
+    ex, ez, er = a.get('eye', (0.35, 0.2, 0.16))
+    ef = S.front(a['parts'], [ex], [ez])[0] - er * 0.42
+    if a.get('black') or name in ('frog', 'crocodile'):
+        ef += er * 0.1
+    return ex, ef, ez, er
+
+
+# width and height of the head under a hat, compared with the one that the hats were made for
+SEAT = {'frog': (1.0, -0.1), 'crocodile': (0.95, -0.12), 'axolotl': (1.05, -0.22), 'shark': (1.0, -0.02), 'alien': (1.08, 0.16), 'octopus': (1.04, 0.38), 'lion': (1.2, 0.14), 'fire_fox': (0.9, 0.0), 'owl': (0.98, 0.02), 'hedgehog': (1.12, 0.1)}
+
+
+def seat(name):
+    if name in SEAT:
+        return SEAT[name]
+    e = ANIMALS[name]['parts'][0]
+    return 0.12 + e.r[0], e.c[2] + e.r[2] - 0.96
+
+
+def on_picture(p):
+    """From the head to the picture: right and up in units of the camera."""
+    import math
+    (x0, f0, z0), k = S.HEAD[0], S.HEAD[1][0]
+    x, f, z = p[0] * k + x0, p[1] * k + f0, p[2] * k + z0
+    t = math.radians(S.TURN)
+    x, f = x * math.cos(t) - f * math.sin(t), x * math.sin(t) + f * math.cos(t)
+    q = math.radians(4.3)
+    return x, z * math.cos(q) - f * math.sin(q)
 
 
 def earpaint(a, p, col, on, inner):
@@ -324,16 +364,17 @@ def eyes(a, ex, ef, ez, er, mood, whole):
     at.attribute_name = 'col'
     t.links.new(at.outputs['Color'], b.inputs['Base Color'])
     t.links.new(at.outputs['Color'], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 0.16
+    b.inputs['Emission Strength'].default_value = 0.05
     big = mood == 'scared'
     r = er * (1.1 if big else 1)
     seg = 128
+    look = np.radians(S.TURN * 0.5)
     for s in (-1, 1):
         u, v = np.meshgrid(np.linspace(0, 2 * np.pi, seg, endpoint=False), np.linspace(0, np.pi, 97))
         p = np.stack([np.sin(v) * np.cos(u), np.cos(v), np.sin(v) * np.sin(u)], -1).reshape(-1, 3)
         ang, th = v.ravel(), u.ravel()
         fib = S.noise(np.stack([np.cos(th) * 9, np.sin(th) * 9, ang * 1.5], 1), 3.2, 5) + 0.6 * S.noise(np.stack([np.cos(th) * 22, np.sin(th) * 22, ang * 2], 1), 3, 6)
-        R, P = 1.0, 0.58 * (0.62 if big else 1.0)
+        R, P = 0.86, 0.4 * (0.62 if big else 1.0)
         c = np.tile(srgb(0xF6F2EC), (len(p), 1))
         k = np.clip(ang / R, 0, 1)
         ir = iris * (0.55 + 0.75 * np.clip(k - 0.35, 0, 1) * 1.5)[:, None] * (1 + 0.42 * fib)[:, None] + iris * 0.35
@@ -358,17 +399,19 @@ def eyes(a, ex, ef, ez, er, mood, whole):
         for j in range(96):
             i = np.arange(seg)
             f += list(zip(j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i))
-        S.mesh(p * r * np.array([1, 0.92, 1.06]) + [s * ex, ef, ez], f, m, c)
+        g = p.copy()
+        # they look at the viewer, not past them
+        g[:, 0], g[:, 1] = p[:, 0] * np.cos(look) + p[:, 1] * np.sin(look), p[:, 1] * np.cos(look) - p[:, 0] * np.sin(look)
+        S.mesh(g * r * np.array([1, 0.95, 1.04]) + [s * ex, ef, ez], f, m, c)
         # dark rim of the lids
         rim = S.material('rim', col=DARK * 0.35, rough=0.35, coat=0.4)
         w = np.linspace(0, 2 * np.pi, 60, endpoint=False)
         ff = ef + r * 0.92 * np.sqrt(np.clip(1 - 0.985 ** 2, 0, 1)) + 0.02
-        S.tube(np.stack([s * ex + np.cos(w) * r * 1.0, np.full(60, ff), ez + np.sin(w) * r * 1.07], 1), er * 0.085, rim, close=True)
+        S.tube(np.stack([s * ex + np.cos(w) * r * 1.0, np.full(60, ff), ez + np.sin(w) * r * 1.07], 1), er * 0.07, rim, close=True)
         # a second small light, as in a photograph
         if not (mood in ('happy', 'closed')):
-            g = S.material('spark', col=(1, 1, 1), emit=((1, 1, 1), 3))
-            S.ball((s * ex - r * 0.3, ef + r * 0.9, ez + r * 0.4), (r * 0.17, r * 0.05, r * 0.2), g)
-            S.ball((s * ex + r * 0.28, ef + r * 0.9, ez - r * 0.36), (r * 0.075, r * 0.04, r * 0.075), g)
+            g = S.material('spark', col=(1, 1, 1), emit=((1, 1, 1), 1.6))
+            S.ball((s * ex + r * 0.2, ef + r * 0.88, ez + r * 0.42), (r * 0.13, r * 0.05, r * 0.14), g)
         lid(a, s, ex, ef, ez, r, mood, whole)
         if a.get('lashes') or mood in ('happy', 'closed'):
             for k in range(5):
@@ -387,7 +430,7 @@ def lid(a, s, ex, ef, ez, r, mood, whole):
     if mood == 'calm' and a.get('lid'):
         cut = 0.95 - a['lid'] * 1.6
     if mood in ('calm', 'angry') and cut is None:
-        cut = 0.86
+        cut = 0.8
     if mood == 'scared':
         return
     seg = 40
@@ -706,6 +749,7 @@ def furry_tube(c, r, colour, length, count, thick=0.0055, mat=None):
 
 def limbs(name, rear=''):
     a = ANIMALS[name]
+    since = S.mark()
     fur = srgb(a.get('fur', a.get('skin')))
     under = srgb(a['under'])
     dark = {'fox': 0x3A1C14, 'fire_fox': 0x4A0A10, 'raccoon': 0x2A2C36, 'panda': 0x1E1E24, 'red_panda': 0x3A1410, 'cow': 0x3A2C2E, 'unicorn': 0xC9A8E8, 'penguin': 0xF29A1E, 'chicken': 0xF29A1E, 'owl': 0xC98A3A}.get(name)
@@ -792,35 +836,39 @@ def limbs(name, rear=''):
                 S.tube(c, r, m)
                 for q in range(6, 48, 5):
                     S.ball(c[q] + [0, r[q] * 0.8, -r[q] * 0.45], (r[q] * 0.42, r[q] * 0.42, r[q] * 0.42), su, seg=16)
-    # paws
+    S.place((0, 0, 0.36), (0.86, 0.86, 0.92), since, turn=not rear)
+    since = S.mark()
     smooth = S.material('paw', col=paw, rough=0.4 if not furry else 0.7, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=None if furry else ('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
-    foot = [M((0.33, 0.16, -1.08), (0.25, 0.36, 0.15), k=0.05)] + [M((0.33 + k * 0.145, 0.44, -1.1), (0.095, 0.12, 0.1), k=0.05) for k in (-1, 0, 1)]
-    hand = [M((0.76, 0.1, -0.76), (0.17, 0.18, 0.18), k=0.05)] + [M((0.76 + k * 0.085, 0.24, -0.86), (0.06, 0.08, 0.075), k=0.04) for k in (-1, 0, 1)]
-    if name in ('cow', 'unicorn', 'pig'):
-        foot, hand = [M((0.33, 0.16, -1.08), (0.25, 0.3, 0.16), k=0.05)], [M((0.76, 0.1, -0.78), (0.17, 0.18, 0.18), k=0.05)]
-    if name in ('penguin', 'chicken', 'owl'):
-        foot = [M((0.33, 0.12, -1.12), (0.17, 0.24, 0.09), k=0.05)] + [M((0.33 + k * 0.17, 0.4, -1.14), (0.075, 0.2, 0.07), (0, 0, k * -16), k=0.05) for k in (-1, 0, 1)]
-        hand = [M((0.78, 0.02, -0.64), (0.13, 0.22, 0.36), (0, -18, 0), k=0.05)]
-    if not rear and not a.get('bird'):
-        # arms, for shirts with short sleeves
-        hand = hand + [M((0.65, 0.0, -0.52), (0.15, 0.16, 0.28), (0, -16, 0), k=0.06)]
-    for part, is_hand in ((foot, False), (hand, True)):
-        v, f = S.surface(part, 0.03, (-1.3, -0.4, -1.4), (1.3, 0.9, -0.2))
-        wing = is_hand and a.get('bird')
-        c = fur if wing else paw
-        if not furry or (a.get('bird') and not is_hand):
-            S.mesh(v, f, smooth)
+    skin = S.material('arm', col=fur, rough=0.4, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
+    hoof = name in ('cow', 'unicorn', 'pig')
+    bird = a.get('bird')
+    leg = [M((0.2, 0.0, -0.86), (0.13, 0.14, 0.34), k=0.06)]
+    arm = [M((0.44, 0.0, -0.16), (0.12, 0.12, 0.26), (0, -20, 0), k=0.06), M((0.57, 0.05, -0.46), (0.095, 0.1, 0.22), (14, -8, 0), k=0.06)]
+    neck = [E((0, 0.0, 0.2), (0.24, 0.24, 0.26), k=0.05)]
+    foot = [M((0.22, 0.12, -1.17), (0.135, 0.25, 0.09), k=0.05)] + [M((0.22 + k * 0.08, 0.32, -1.185), (0.055, 0.075, 0.06), k=0.03) for k in (-1, 0, 1)]
+    hand = [M((0.605, 0.1, -0.68), (0.095, 0.11, 0.115), k=0.04)] + [M((0.6 + k * 0.055, 0.15 - abs(k) * 0.02, -0.79), (0.037, 0.045, 0.07), k=0.025) for k in (-1, 0, 1)] + [M((0.53, 0.19, -0.7), (0.035, 0.05, 0.06), k=0.025)]
+    if hoof:
+        foot, hand = [M((0.22, 0.1, -1.17), (0.13, 0.19, 0.1), k=0.04)], [M((0.605, 0.1, -0.7), (0.095, 0.11, 0.12), k=0.04)]
+    if bird:
+        foot = [M((0.22, 0.08, -1.18), (0.1, 0.15, 0.06), k=0.04)] + [M((0.22 + k * 0.1, 0.27, -1.2), (0.045, 0.14, 0.045), (0, 0, k * -16), k=0.04) for k in (-1, 0, 1)]
+        arm, hand = [M((0.5, 0.0, -0.3), (0.09, 0.19, 0.44), (0, -14, 0), k=0.05)], None
+    for part, c, bare in ((leg, fur if not bird else paw, bird), (arm, fur, False), (neck, fur, False), (foot, paw, bird), (hand, paw, False)):
+        if not part:
+            continue
+        v, f = S.surface(part, 0.022, (-0.95, -0.5, -1.4), (0.95, 0.7, 0.6))
+        if not furry or bare:
+            S.mesh(v, f, smooth if part in (foot, hand) or bare else skin)
             continue
         S.mesh(v, f, S.material('pw', col=c * 0.5, rough=0.8))
-        N = 14000
+        N = 16000 if part is not neck else 9000
         root = S.sprinkle(v, f, N)
         n = S.grad(part, root)
-        S.hairs(root, n * 0.4 + [0, 0.25, -0.5] + S.rng.normal(size=(N, 3)) * 0.16, S.rng.uniform(0.04, 0.075, N), np.full(N, 0.005), c * S.rng.uniform(0.7, 1.3, (N, 1)), S.hair_material())
-        if not a.get('bird') and name not in ('cow', 'unicorn'):
-            cl = S.material('claw', col=srgb(0x2A2020 if name != 'panda' else 0x6A6468), rough=0.3, coat=0.5)
-            for s in (-1, 1):
-                for k in (-1, 0, 1):
-                    if not is_hand:
-                        S.ball((s * (0.33 + k * 0.145), 0.555, -1.13), (0.022, 0.05, 0.022), cl, seg=12)
+        S.hairs(root, n * 0.4 + [0, 0.05, -0.75] + S.rng.normal(size=(N, 3)) * 0.14, S.rng.uniform(0.035, 0.065, N) * (0.7 if part is hand else 1), np.full(N, 0.0036), c * S.rng.uniform(0.7, 1.3, (N, 1)), S.hair_material())
+    if furry and not hoof and not bird:
+        cl = S.material('claw', col=srgb(0x2A2020 if name != 'panda' else 0x6A6468), rough=0.3, coat=0.5)
+        for s in (-1, 1):
+            for k in (-1, 0, 1):
+                S.ball((s * (0.22 + k * 0.08), 0.39, -1.2), (0.014, 0.035, 0.014), cl, seg=12)
+    S.place((0, 0, 0), (1, 1, 1), since, turn=not rear)
     if rear:
         around()

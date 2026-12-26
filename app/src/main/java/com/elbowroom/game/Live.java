@@ -20,6 +20,7 @@ import java.util.HashMap;
  * The detailed characters: photographs of models with fur, cloth and glass eyes (see tools/sculpt.py). A
  * character is laid together from tail and paws, clothes, head, hat and extras. All pictures come from one
  * camera, so they fit without any measuring; heads exist in five moods and from behind.
+ * The models look a little to the left; for the other side the picture is mirrored.
  */
 final class Live {
     private Live() {}
@@ -31,12 +32,6 @@ final class Live {
     private static final String[] FACE = {"calm", "happy", "angry", "scared", "closed"};
     /** The camera sees 3.6 units, 1 is the radius of the body; its centre lies 0.36 above that of the body. */
     private static final float SPAN = 3.6f, RISE = 0.36f;
-    /** Eyes of the animals, where they differ from the usual place: animal, distance from the middle, height, radius. */
-    private static final float[][] EYE = {{Look.CAPYBARA, 0.5f, 0.36f, 0.15f}, {Look.BUNNY, 0.4f, 0.2f, 0.2f}, {Look.FROG, 0.47f, 0.62f, 0.22f}, {Look.AXOLOTL, 0.58f, 0.14f, 0.13f}, {Look.PENGUIN, 0.35f, 0.22f, 0.17f},
-            {Look.OWL, 0.37f, 0.2f, 0.25f}, {Look.KOALA, 0.44f, 0.22f, 0.16f}, {Look.HEDGEHOG, 0.34f, 0.16f, 0.17f}, {Look.CROCODILE, 0.4f, 0.6f, 0.2f}, {Look.SHARK, 0.52f, 0.24f, 0.15f}, {Look.UNICORN, 0.42f, 0.22f, 0.2f},
-            {Look.ELEPHANT, 0.42f, 0.18f, 0.13f}, {Look.ALIEN, 0.43f, 0.16f, 0.3f}, {Look.PIG, 0.42f, 0.24f, 0.16f}, {Look.COW, 0.42f, 0.26f, 0.18f}, {Look.MOUSE, 0.36f, 0.2f, 0.18f}, {Look.HAMSTER, 0.38f, 0.22f, 0.18f},
-            {Look.CHICKEN, 0.38f, 0.24f, 0.16f}, {Look.OCTOPUS, 0.38f, 0.12f, 0.2f}};
-
     private static HashMap<String, int[]> places;
 
     private static void index() {
@@ -90,18 +85,17 @@ final class Live {
     private static final RectF R = new RectF();
 
     /** One picture at its place. A canvas unit is the width of the view. */
-    private static void lay(Canvas c, Bitmap b, String name, float dx, float dz, float sx, Paint p) {
+    private static void lay(Canvas c, Bitmap b, String name, Paint p) {
         if (b == null) return;
         int[] at = places.get(name);
-        float u = SPAN / at[2], mid = SPAN / 2;
-        float l = at[0] * u - mid, r = l + b.getWidth() * u, t = at[1] * u;
-        R.set((mid + l * sx + dx) / SPAN, (t - dz) / SPAN, (mid + r * sx + dx) / SPAN, (t + b.getHeight() * u - dz) / SPAN);
+        float u = 1f / at[2];
+        R.set(at[0] * u, at[1] * u, (at[0] + b.getWidth()) * u, (at[1] + b.getHeight()) * u);
         c.drawBitmap(b, null, R, p);
         b.recycle();
     }
 
     private static void lay(Canvas c, String name, Paint p) {
-        lay(c, load(name), name, 0, 0, 1, p);
+        lay(c, load(name), name, p);
     }
 
     /** From stored brightness to real light and back, in 256 and 1024 steps. */
@@ -143,7 +137,7 @@ final class Live {
         b.recycle();
         Bitmap o = Bitmap.createBitmap(q, w, h, Bitmap.Config.ARGB_8888);
         a.recycle();
-        lay(c, o, dark, 0, 0, 1, PIC);
+        lay(c, o, dark, PIC);
     }
 
     /** Other furs: brightness of the photograph, colour of the fur. */
@@ -155,19 +149,6 @@ final class Live {
         Paint p = new Paint(PIC);
         p.setColorFilter(new ColorMatrixColorFilter(m));
         return p;
-    }
-
-    /** How much higher than usual a hat sits. */
-    private static float lift(int animal) {
-        switch (animal) {
-            case Look.OCTOPUS: return 0.42f;
-            case Look.ALIEN: return 0.18f;
-            case Look.LION: return 0.16f;
-            case Look.AXOLOTL: return -0.2f;
-            case Look.CROCODILE: return -0.1f;
-            case Look.FROG: return -0.04f;
-            default: return 0;
-        }
     }
 
     /** Tail, paws, clothes and what is worn on the back or round the neck. */
@@ -184,46 +165,52 @@ final class Live {
         if (pack) lay(c, "extra_" + k.extra, PIC);
         lay(c, limbs, fur);
         clothes(c, k.wear, Look.PAINT[k.color], false);
-        // the chin would hide them
-        String around = "extra_" + k.extra;
-        if (neck) lay(c, load(around), around, 0, k.extra == 3 ? -0.26f : k.extra == 4 ? -0.12f : -0.06f, 1, PIC);
+        if (neck) lay(c, "extra_" + k.extra, PIC);
     }
 
     /** Head, hat and what is worn on the face. face is a number of FACE, or -1 from behind. */
     private static void head(Canvas c, Look k, int face) {
-        String head = "head_" + ANIMAL[k.animal] + "_" + (face < 0 ? "rear" : FACE[face]);
-        float ex = 0.38f, ez = 0.2f, er = 0.24f;
-        for (float[] e : EYE) if (e[0] == k.animal) {
-            ex = e[1];
-            ez = e[2];
-            er = e[3];
-        }
+        String animal = ANIMAL[k.animal], head = "head_" + animal + "_" + (face < 0 ? "rear" : FACE[face]);
         lay(c, head, fur(k));
         if (k.fur != 0 && (face == 0 || face == 3)) {
-            // open eyes are not dyed; the camera looks down a little, so they appear lower
+            // open eyes are not dyed
             Path eyes = new Path();
-            float r = er * (face == 3 ? 1.02f : 0.95f), z = ez - 0.064f;
-            for (int q = -1; q <= 1; q += 2) eyes.addCircle(0.5f + q * ex / SPAN, 0.5f - (z - RISE) / SPAN, r / SPAN, Path.Direction.CW);
+            float top = 0;
+            for (int q = 0; q < 2; q++) {
+                int[] e = places.get((q == 0 ? "eyea_" : "eyeb_") + animal);
+                if (e == null) continue;
+                float r = e[2] / 1000f, z = e[1] / 1000f;
+                eyes.addCircle(0.5f + e[0] / 1000f / SPAN, 0.5f - (z - RISE) / SPAN, r / SPAN, Path.Direction.CW);
+                top = 0.5f - (z + r * (k.animal == Look.CAPYBARA ? 0.35f : 0.72f) - RISE) / SPAN;
+            }
             c.save();
             c.clipPath(eyes);
-            if (face == 0) c.clipRect(0, 0.5f - (z + er * (k.animal == Look.CAPYBARA ? 0.3f : 0.72f) - RISE) / SPAN, 1, 1);
+            if (face == 0) c.clipRect(0, top, 1, 1);
             lay(c, head, PIC);
             c.restore();
         }
-        String extra = "extra_" + k.extra, hat = "hat_" + k.hat + (face < 0 ? "_rear" : "");
-        boolean wide = k.extra == 1 || k.extra == 2 || k.extra == 10 || k.extra == 13 || k.extra == 14;
-        if (face >= 0) {
-            if (wide) lay(c, load(extra), extra, 0, ez - 0.2f, ex / 0.38f, PIC);
-            else if (k.extra == 6 || k.extra == 7) lay(c, load(extra), extra, ex - 0.38f, ez - 0.2f, 1, PIC);
-            else if (k.extra == 5 || k.extra == 11) lay(c, extra, PIC);
+        boolean worn = k.extra == 1 || k.extra == 2 || k.extra >= 5 && k.extra <= 7 || k.extra >= 9 && k.extra <= 11 || k.extra == 13 || k.extra == 14, ears = k.extra == 9;
+        String thing = face < 0 ? "extra_9_rear" : "face_" + k.extra + "_" + animal;
+        if (worn && !ears && face >= 0) lay(c, thing, PIC);
+        if (k.hat > 0) {
+            String hat = "hat_" + k.hat + (face < 0 ? "_rear" : "");
+            int[] seat = places.get("seat_" + animal);
+            boolean helmet = k.hat == 20 || k.hat == 26;
+            float z = seat == null || helmet ? 1 : seat[0] / 1000f, up = seat == null || helmet ? 0 : seat[1] / 1000f;
+            // wider or narrower round the crown of the head
+            float x0 = 0.5f - (face < 0 ? 0 : 0.045f) / SPAN, y0 = 0.5f - (1.21f - RISE) / SPAN;
+            c.save();
+            c.translate(0, -up / SPAN);
+            c.scale(z, z, x0, y0);
+            lay(c, hat, PIC);
+            c.restore();
         }
-        if (k.hat > 0) lay(c, load(hat), hat, 0, k.hat == 20 || k.hat == 26 ? 0 : lift(k.animal), 1, PIC);
-        if (k.extra == 9) lay(c, extra + (face < 0 ? "_rear" : ""), PIC);
+        if (ears) lay(c, thing, PIC);
     }
 
     // ---------------------------------------------------------------- finished pictures
 
-    private static final int SMALL = 238, LARGE = 448, KEEP = 40, KEEP_LARGE = 9;
+    private static final int SMALL = 256, LARGE = 512, KEEP = 40, KEEP_LARGE = 9;
     private static final long[] key = new long[KEEP + KEEP_LARGE], used = new long[KEEP + KEEP_LARGE];
     private static final Bitmap[] done = new Bitmap[KEEP + KEEP_LARGE];
     private static long clock;
@@ -284,6 +271,22 @@ final class Live {
         return mood == HAPPY ? 1 : mood == ANGRY ? 2 : mood == SCARED ? 3 : mood == DIZZY || mood == SLEEPY ? 4 : 0;
     }
 
+    private static final float[] facing = new float[Look.PAINT.length], turned = new float[Look.PAINT.length];
+
+    /** 1 for a character that looks to the left, -1 to the right; in between while it turns. */
+    private static float turn(Look k, float lx) {
+        int i = k.color;
+        if (facing[i] == 0) facing[i] = i % 2 == 0 ? -1 : 1;
+        if (lx > 0.3f && facing[i] > 0 || lx < -0.3f && facing[i] < 0) {
+            facing[i] = -facing[i];
+            turned[i] = time;
+        }
+        float t = (time - turned[i]) / 0.14f;
+        if (t < 0 || t >= 1) return facing[i];
+        float v = facing[i] * (2 * t - 1);
+        return Math.abs(v) < 0.12f ? 0.12f * (v < 0 ? -1 : 1) : v;
+    }
+
     static void draw(Canvas c, Look k, float x, float y, float r, float lx, float ly, int mood) {
         boolean large = r * res > 105, blink = mood == CALM && (time + k.color * 1.7f + k.animal) % 3.4f < 0.12f;
         int f = blink ? 4 : face(mood);
@@ -292,7 +295,14 @@ final class Live {
         // a blink is not worth a wait
         if (blink && find(id(k, 3 + f), large) < 0 && Math.abs(time - made) < 0.3f) f = 0;
         head = get(k, 3 + f, large);
-        Toon.pose(c, k, trunk, head, x, y - r * RISE, w, x, y, r, lx, ly, mood);
+        float side = turn(k, lx);
+        c.save();
+        c.scale(side, 1, x, y);
+        Toon.mirrored = side < 0;
+        // the picture looks to the left already
+        Toon.pose(c, k, trunk, head, x, y - r * RISE, w, x, y, r, lx * 0.4f * Math.signum(side), ly, mood);
+        Toon.mirrored = false;
+        c.restore();
         if (Math.abs(time - made) > 0.35f) {
             // get the other faces ready one by one, before they are needed
             for (int q = 1; q < 5; q++) if (find(id(k, 3 + (q == 1 ? 4 : q - 1)), large) < 0 && clock % 5 == 0) {
