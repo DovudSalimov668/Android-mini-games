@@ -24,7 +24,12 @@ final class Toon {
     static final String[] NAME = {"OISHA ROOM", "3D TOYS", "STICKERS", "CARTOON", "COMIC", "BIG EYES", "PIXELS", "PENCIL", "REAL FUR"};
     /** The order on the page where the style is chosen. */
     static final int[] ORDER = {LIVE, OWN, 1, 2, 3, 4, 5, PIXELS, PENCIL};
-    static int style;
+    static int style = LIVE;
+
+    /** Can the eyes be chosen in the wardrobe? */
+    static boolean eyes() {
+        return style == OWN || style == PIXELS || style == PENCIL;
+    }
 
     /** Does the style bring its own heads? */
     static boolean head() {

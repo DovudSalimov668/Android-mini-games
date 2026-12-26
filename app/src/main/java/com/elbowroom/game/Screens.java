@@ -621,7 +621,9 @@ final class Screens {
         float l = split + 26, r = W - 22, t = 24, b = H - 26;
         Ui.panel(c, l, t, r, b);
         int was = part;
-        part = ui.tabs(c, PART, part, l + 18, t + 44, r - l - 36, 54);
+        // in most styles the eyes belong to the drawing
+        String[] tabs = Toon.eyes() ? PART : java.util.Arrays.copyOf(PART, PART.length - 1);
+        part = ui.tabs(c, tabs, Math.min(part, tabs.length - 1), l + 18, t + 44, r - l - 36, 54);
         if (was != part) {
             s.at = 0.3f;
             trial = null;

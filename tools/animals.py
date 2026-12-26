@@ -714,7 +714,7 @@ def limbs(name, rear=''):
     kind = TAILS.get(name)
     line = lambda *p, n=50: S.smooth_line(p, n)
     if kind == 'brush' or kind == 'fire':
-        c = line((0.25, -0.35, -0.95), (0.95, -0.4, -1.0), (1.25, -0.42, -0.5), (1.3, -0.42, 0.05))
+        c = line((0.25, -0.35, -0.85), (0.95, -0.4, -0.86), (1.25, -0.42, -0.42), (1.3, -0.42, 0.05))
         r = np.interp(np.linspace(0, 1, 50), [0, 0.45, 0.8, 1], [0.1, 0.27, 0.2, 0.03])
         if kind == 'brush':
             tip = under
@@ -723,7 +723,7 @@ def limbs(name, rear=''):
             ramp = np.stack([srgb(v) for v in (0xC81408, 0xFF5A10, 0xFFB020, 0xFFF0A0)])
             furry_tube(c, r, lambda t, w: np.stack([np.interp(t + w, [0, 0.4, 0.75, 1], ramp[:, i]) for i in range(3)], 1), 0.3, 30000, 0.008)
     elif kind == 'rings':
-        c = line((0.25, -0.35, -0.95), (0.95, -0.4, -1.0), (1.3, -0.42, -0.55), (1.32, -0.42, 0.0))
+        c = line((0.25, -0.35, -0.85), (0.95, -0.4, -0.88), (1.3, -0.42, -0.45), (1.32, -0.42, 0.0))
         r = np.interp(np.linspace(0, 1, 50), [0, 0.45, 0.85, 1], [0.1, 0.22, 0.2, 0.06])
         ring = srgb(0x23252E) if name == 'raccoon' else srgb(0x8A2E14)
         furry_tube(c, r, lambda t, w: np.where((np.sin((t + w) * 34) > 0.1)[:, None], ring, fur), 0.16, 30000)
@@ -771,11 +771,11 @@ def limbs(name, rear=''):
         t = np.linspace(0, 13, 90)
         S.tube(np.stack([0.5 + t * 0.03, -0.35 + np.cos(t) * 0.09, -0.75 + np.sin(t) * 0.1], 1), np.linspace(0.05, 0.02, 90), S.material('sp', col=fur, rough=0.4, sss=0.3))
     elif kind == 'rope':
-        c = line((0.2, -0.35, -0.8), (0.75, -0.4, -0.85), (1.05, -0.4, -1.0), (1.12, -0.4, -1.12))
+        c = line((0.2, -0.35, -0.8), (0.75, -0.4, -0.75), (1.05, -0.4, -0.9), (1.12, -0.4, -1.0))
         S.tube(c, np.linspace(0.07, 0.035, 50), S.material('ro', col=fur, rough=0.6))
         furry_tube(c[-9:], np.linspace(0.035, 0.07, 9), lambda t, w: srgb(0x3A2A2C)[None] * np.ones((len(t), 1)), 0.2, 5000)
     elif kind == 'rainbow':
-        c = line((0.25, -0.35, -0.85), (0.9, -0.4, -0.75), (1.25, -0.4, -0.95), (1.42, -0.4, -0.7))
+        c = line((0.25, -0.35, -0.85), (0.9, -0.4, -0.6), (1.2, -0.4, -0.78), (1.32, -0.4, -0.6))
         cols = np.stack([srgb(v) for v in a['forelock']])
         furry_tube(c, np.interp(np.linspace(0, 1, 50), [0, 0.5, 1], [0.08, 0.2, 0.05]), lambda t, w: cols[S.rng.integers(0, 4, len(t))], 0.32, 26000)
     elif kind == 'fan':

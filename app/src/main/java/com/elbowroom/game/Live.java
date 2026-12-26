@@ -7,8 +7,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffXfermode;
+import android.graphics.Path;
 import android.graphics.RectF;
 
 import java.io.BufferedReader;
@@ -32,10 +31,11 @@ final class Live {
     private static final String[] FACE = {"calm", "happy", "angry", "scared", "closed"};
     /** The camera sees 3.6 units, 1 is the radius of the body; its centre lies 0.36 above that of the body. */
     private static final float SPAN = 3.6f, RISE = 0.36f;
-    /** Eyes of the animals, where they differ from the usual place: animal, distance from the middle, height. */
-    private static final float[][] EYE = {{Look.CAPYBARA, 0.5f, 0.36f}, {Look.BUNNY, 0.4f, 0.2f}, {Look.FROG, 0.47f, 0.62f}, {Look.AXOLOTL, 0.58f, 0.14f}, {Look.PENGUIN, 0.35f, 0.22f}, {Look.KOALA, 0.44f, 0.22f},
-            {Look.HEDGEHOG, 0.34f, 0.16f}, {Look.CROCODILE, 0.4f, 0.6f}, {Look.SHARK, 0.52f, 0.24f}, {Look.UNICORN, 0.42f, 0.22f}, {Look.ELEPHANT, 0.42f, 0.18f}, {Look.ALIEN, 0.43f, 0.16f}, {Look.PIG, 0.42f, 0.24f},
-            {Look.COW, 0.42f, 0.26f}, {Look.OCTOPUS, 0.38f, 0.12f}};
+    /** Eyes of the animals, where they differ from the usual place: animal, distance from the middle, height, radius. */
+    private static final float[][] EYE = {{Look.CAPYBARA, 0.5f, 0.36f, 0.15f}, {Look.BUNNY, 0.4f, 0.2f, 0.2f}, {Look.FROG, 0.47f, 0.62f, 0.22f}, {Look.AXOLOTL, 0.58f, 0.14f, 0.13f}, {Look.PENGUIN, 0.35f, 0.22f, 0.17f},
+            {Look.OWL, 0.37f, 0.2f, 0.25f}, {Look.KOALA, 0.44f, 0.22f, 0.16f}, {Look.HEDGEHOG, 0.34f, 0.16f, 0.17f}, {Look.CROCODILE, 0.4f, 0.6f, 0.2f}, {Look.SHARK, 0.52f, 0.24f, 0.15f}, {Look.UNICORN, 0.42f, 0.22f, 0.2f},
+            {Look.ELEPHANT, 0.42f, 0.18f, 0.13f}, {Look.ALIEN, 0.43f, 0.16f, 0.3f}, {Look.PIG, 0.42f, 0.24f, 0.16f}, {Look.COW, 0.42f, 0.26f, 0.18f}, {Look.MOUSE, 0.36f, 0.2f, 0.18f}, {Look.HAMSTER, 0.38f, 0.22f, 0.18f},
+            {Look.CHICKEN, 0.38f, 0.24f, 0.16f}, {Look.OCTOPUS, 0.38f, 0.12f, 0.2f}};
 
     private static HashMap<String, int[]> places;
 
@@ -150,7 +150,7 @@ final class Live {
     private static Paint fur(Look k) {
         if (k.fur == 0) return PIC;
         int f = k.coat();
-        float r = (f >> 16 & 255) / 255f, g = (f >> 8 & 255) / 255f, b = (f & 255) / 255f, z = k.fur == 2 || k.fur == 6 ? 1.7f : 1.25f, keep = 0.12f;
+        float r = (f >> 16 & 255) / 255f, g = (f >> 8 & 255) / 255f, b = (f & 255) / 255f, z = k.fur == 2 || k.fur == 6 ? 1.6f : 1.08f, keep = 0.14f;
         float[] m = {0.42f * r * z + keep, 0.8f * r * z, 0.16f * r * z, 0, 0, 0.42f * g * z, 0.8f * g * z + keep, 0.16f * g * z, 0, 0, 0.42f * b * z, 0.8f * b * z, 0.16f * b * z + keep, 0, 0, 0, 0, 0, 1, 0};
         Paint p = new Paint(PIC);
         p.setColorFilter(new ColorMatrixColorFilter(m));
@@ -184,16 +184,31 @@ final class Live {
         if (pack) lay(c, "extra_" + k.extra, PIC);
         lay(c, limbs, fur);
         clothes(c, k.wear, Look.PAINT[k.color], false);
-        if (neck) lay(c, "extra_" + k.extra, PIC);
+        // the chin would hide them
+        String around = "extra_" + k.extra;
+        if (neck) lay(c, load(around), around, 0, k.extra == 3 ? -0.26f : k.extra == 4 ? -0.12f : -0.06f, 1, PIC);
     }
 
     /** Head, hat and what is worn on the face. face is a number of FACE, or -1 from behind. */
     private static void head(Canvas c, Look k, int face) {
-        lay(c, "head_" + ANIMAL[k.animal] + "_" + (face < 0 ? "rear" : FACE[face]), fur(k));
-        float ex = 0.38f, ez = 0.2f;
+        String head = "head_" + ANIMAL[k.animal] + "_" + (face < 0 ? "rear" : FACE[face]);
+        float ex = 0.38f, ez = 0.2f, er = 0.24f;
         for (float[] e : EYE) if (e[0] == k.animal) {
             ex = e[1];
             ez = e[2];
+            er = e[3];
+        }
+        lay(c, head, fur(k));
+        if (k.fur != 0 && (face == 0 || face == 3)) {
+            // open eyes are not dyed; the camera looks down a little, so they appear lower
+            Path eyes = new Path();
+            float r = er * (face == 3 ? 1.02f : 0.95f), z = ez - 0.064f;
+            for (int q = -1; q <= 1; q += 2) eyes.addCircle(0.5f + q * ex / SPAN, 0.5f - (z - RISE) / SPAN, r / SPAN, Path.Direction.CW);
+            c.save();
+            c.clipPath(eyes);
+            if (face == 0) c.clipRect(0, 0.5f - (z + er * (k.animal == Look.CAPYBARA ? 0.3f : 0.72f) - RISE) / SPAN, 1, 1);
+            lay(c, head, PIC);
+            c.restore();
         }
         String extra = "extra_" + k.extra, hat = "hat_" + k.hat + (face < 0 ? "_rear" : "");
         boolean wide = k.extra == 1 || k.extra == 2 || k.extra == 10 || k.extra == 13 || k.extra == 14;
@@ -257,7 +272,7 @@ final class Live {
         Paint rim = new Paint(Paint.FILTER_BITMAP_FLAG);
         rim.setColor(light(Look.PAINT[k.color], 0.2f));
         Bitmap a = b.extractAlpha();
-        float w = size * 0.0155f;
+        float w = size * 0.0125f;
         for (int q = 0; q < 16; q++) m.drawBitmap(a, (float) Math.cos(q * Math.PI / 8) * w, (float) Math.sin(q * Math.PI / 8) * w, rim);
         m.drawBitmap(b, 0, 0, null);
         a.recycle();
