@@ -1039,7 +1039,7 @@ public class Nightfall extends BigGame {
             Scene.grass(c, 0, 0, WW, WH, 260, 0xFF4A7552, r);
             // the road
             gbox(c, 0, WH / 2 - 96, WW, WH / 2 + 96, 0, 0xFF565B70, 0xFF474B60);
-            Scene.skin(c, Scene.STONE, 0, WH / 2 - 96, WW, WH / 2 + 96, 0);
+            Scene.asphalt(c, 0, WH / 2 - 96, WW, WH / 2 + 96);
             for (int k = 0; k < 160; k++) circ(c, r.nextFloat() * WW, WH / 2 - 90 + r.nextFloat() * 180, 2 + r.nextFloat() * 4, 0x33202338);
             for (float x0 = 0; x0 < WW; x0 += 110) box(c, x0, WH / 2 - 5, x0 + 62, WH / 2 + 5, 2, 0xFFD8C878);
             for (int e = -1; e <= 1; e += 2) line(c, 0, WH / 2 + e * 96, WW, WH / 2 + e * 96, 8, 0xFF8A8FA8);

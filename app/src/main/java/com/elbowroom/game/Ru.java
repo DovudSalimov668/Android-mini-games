@@ -184,7 +184,7 @@ final class Ru {
             "Tap a character to change its clothes.", "Нажми на героя, чтобы переодеть его.",
             "START THE PARTY", "НАЧАТЬ", "BUTTON", "КНОПКА", "STEER", "РУЛИТЬ", "OWN PANEL", "СВОЁ ПОЛЕ", "TURNS", "ПО ОЧЕРЕДИ", "RANDOM", "НАУГАД",
             "SETTINGS", "НАСТРОЙКИ", "LANGUAGE", "ЯЗЫК", "AUTO", "АВТО", "MUSIC", "МУЗЫКА", "SOUND", "ЗВУКИ", "VIBRATION", "ВИБРАЦИЯ", "CREDITS", "АВТОРЫ",
-            "Version 7.2", "Версия 7.2", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
+            "Version 7.3", "Версия 7.3", "CHOOSE THE MUSIC", "ВЫБЕРИ МУЗЫКУ", "EVERY GAME ITS OWN", "СВОЯ ДЛЯ КАЖДОЙ ИГРЫ", "MY SONGS: #", "МОИ ПЕСНИ: #", "ADD MY OWN SONGS", "ДОБАВИТЬ СВОИ ПЕСНИ",
             "ONE BUTTON: press anywhere in your corner", "ОДНА КНОПКА: жми где угодно в своём углу",
             "STEER: drag your thumb in your corner", "РУЛИТЬ: веди палец в своём углу",
             "OWN PANEL: touch inside your panel", "СВОЁ ПОЛЕ: играй внутри своей рамки",
@@ -335,6 +335,8 @@ final class Ru {
     /** The third grade. */
     static final String[] THIRD = {
             "GRADE 3", "3 КЛАСС",
+            "GROUNDS", "ПОВЕРХНОСТИ",
+            "Photographs of grass, sand, snow, wood, stone and more: Poly Haven, CC0.", "Фотографии травы, песка, снега, дерева, камня и другие: Poly Haven, CC0.",
             "GRAPHICS", "ГРАФИКА",
             "LIGHT", "ЛЁГКАЯ",
             "FULL", "ПОЛНАЯ",
@@ -891,7 +893,7 @@ final class Ru {
             "Geese: U.S. Fish and Wildlife Service, public domain", "Гуси: U.S. Fish and Wildlife Service, общественное достояние", "Ducks: Bert76, CC0", "Утки: Bert76, CC0",
             "Frog: Ammoniumnitrat, public domain", "Лягушка: Ammoniumnitrat, общественное достояние", "Sheep: Eviatar Bach, CC0", "Овца: Eviatar Bach, CC0", "Cat: freemaster2, CC0", "Кошка: freemaster2, CC0",
             "The recordings were cut, mixed and changed in pitch.", "Записи обрезаны, смешаны и изменены по высоте.",
-            "LETTERS", "БУКВЫ", Credits.LINES[36], "Rubik (Hubert & Fischer и другие) и Unbounded (NaumType и другие): лицензия SIL Open Font License.",
-            "THANK YOU", "СПАСИБО", Credits.LINES[39], "всем, кто делится с миром звуками, мелодиями и буквами.",
+            "LETTERS", "БУКВЫ", Credits.LINES[39], "Rubik (Hubert & Fischer и другие) и Unbounded (NaumType и другие): лицензия SIL Open Font License.",
+            "THANK YOU", "СПАСИБО", Credits.LINES[42], "всем, кто делится с миром звуками, мелодиями и буквами.",
     };
 }

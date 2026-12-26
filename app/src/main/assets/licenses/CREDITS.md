@@ -25,6 +25,24 @@ The music of commercial games such as Undertale and Deltarune (Toby Fox) is copy
 
 The recordings in `assets/say` were spoken by [Flite](https://github.com/festvox/flite) 2.2 with its voice "slt", Carnegie Mellon University, under a BSD-style licence that allows free use, also commercially, with this notice: *Copyright (c) 1999-2016 Carnegie Mellon University. This software is provided "as is" without warranty of any kind.* They are made by `tools/audio/say.sh`. If the phone has an English voice of its own, that one is used.
 
+## Grounds
+
+Photographs from [Poly Haven](https://polyhaven.com/textures), all [CC0](https://polyhaven.com/license). `tools/textures.py` turns them into grey reliefs that the game colours itself.
+
+| File | Photograph |
+| --- | --- |
+| `tex/grass.webp` | [leafy_grass](https://polyhaven.com/a/leafy_grass) |
+| `tex/sand.webp` | [sand_01](https://polyhaven.com/a/sand_01) |
+| `tex/snow.webp` | [snow_02](https://polyhaven.com/a/snow_02) |
+| `tex/planks.webp` | [raw_plank_wall](https://polyhaven.com/a/raw_plank_wall) |
+| `tex/stone.webp` | [rock_08](https://polyhaven.com/a/rock_08) |
+| `tex/metal.webp` | [blue_metal_plate](https://polyhaven.com/a/blue_metal_plate) |
+| `tex/carpet.webp` | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) |
+| `tex/dirt.webp` | [dirt_floor](https://polyhaven.com/a/dirt_floor) |
+| `tex/rock.webp` | [rock_face_03](https://polyhaven.com/a/rock_face_03) |
+| `tex/leaves.webp` | [leaves_forest_ground](https://polyhaven.com/a/leaves_forest_ground) |
+| `tex/asphalt.webp` | [asphalt_02](https://polyhaven.com/a/asphalt_02) |
+
 ## Sounds
 
 Everything is cut, mixed and changed in pitch by `tools/audio/effects.py`.

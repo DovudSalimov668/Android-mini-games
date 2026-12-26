@@ -1,6 +1,8 @@
 package com.elbowroom.game;
 
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
@@ -8,6 +10,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Random;
 
 /**
@@ -80,5 +84,66 @@ final class Grain {
 
     static void rub(Canvas c, int kind, float l, float t, float r, float b, float size, int col) {
         rub(c, kind, l, t, r, b, 0, size, size, 0, col);
+    }
+
+    // ---------------------------------------------------------------- photographs
+
+    /** Photographed surfaces in grey, one file each in assets/tex; what they show is in CREDITS.md. */
+    static final int GRASS = 0, SAND = 1, SNOW = 2, PLANKS = 3, STONE = 4, METAL = 5, CARPET = 6, DIRT = 7, ROCK = 8, LEAVES = 9, ASPHALT = 10;
+    static final String[] FILE = {"grass", "sand", "snow", "planks", "stone", "metal", "carpet", "dirt", "rock", "leaves", "asphalt"};
+    private static AssetManager assets;
+    private static final BitmapShader[][] PHOTO = new BitmapShader[FILE.length][];
+    private static final int[] WIDE = new int[FILE.length];
+
+    static void photos(AssetManager a) {
+        assets = a;
+    }
+
+    /** A photograph as two patterns: where it is darker, and where it is lighter than the middle. */
+    private static BitmapShader[] photo(int k) {
+        if (PHOTO[k] != null || assets == null) return PHOTO[k];
+        PHOTO[k] = new BitmapShader[0];
+        try {
+            InputStream in = assets.open("tex/" + FILE[k] + ".webp");
+            Bitmap b;
+            try {
+                b = BitmapFactory.decodeStream(in);
+            } finally {
+                in.close();
+            }
+            if (b == null) return PHOTO[k];
+            int w = b.getWidth(), h = b.getHeight();
+            int[] px = new int[w * h], dark = new int[w * h], light = new int[w * h];
+            b.getPixels(px, 0, w, 0, 0, w, h);
+            b.recycle();
+            for (int q = 0; q < px.length; q++) {
+                int v = (px[q] >> 8 & 255) - 128;
+                dark[q] = Math.min(255, Math.max(0, -v * 2)) << 24;
+                light[q] = Math.min(255, Math.max(0, v * 2)) << 24;
+            }
+            WIDE[k] = w;
+            BitmapShader[] r = new BitmapShader[2];
+            for (int e = 0; e < 2; e++) r[e] = new BitmapShader(Bitmap.createBitmap(e == 0 ? dark : light, w, h, Bitmap.Config.ARGB_8888).extractAlpha(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+            PHOTO[k] = r;
+        } catch (IOException e) {
+            // Without the picture the computed patterns do the work alone.
+        }
+        return PHOTO[k];
+    }
+
+    /** Lays the relief of a photograph over a painted surface. size is the width of one tile in units. */
+    static void lay(Canvas c, int k, float l, float t, float r, float b, float rad, float size, int dark, int light) {
+        BitmapShader[] s = photo(k);
+        if (s == null || s.length == 0) return;
+        for (int e = 0; e < 2; e++) {
+            M.setScale(size / WIDE[k], size / WIDE[k]);
+            M.postTranslate(l * 0.37f, t * 0.61f);
+            s[e].setLocalMatrix(M);
+            P.setShader(s[e]);
+            P.setColor(e == 0 ? dark : light);
+            R.set(l, t, r, b);
+            c.drawRoundRect(R, rad, rad, P);
+        }
+        P.setShader(null);
     }
 }

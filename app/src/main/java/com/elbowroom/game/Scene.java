@@ -442,6 +442,7 @@ public final class Scene {
 
     /** Wind ripples: a bright line with its shade underneath, again and again. */
     private static void dunes(Canvas c, float l, float t, float r0, float b, int col, Random r) {
+        Grain.lay(c, Grain.SAND, l, t, r0, b, 0, 440, 0x99A05A1C, 0x88FFF4CE);
         Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 3.4f, 1.8f, 6, 0x4AC0702A);
         Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 1.4f, 0.8f, 14, 0x55FFF0BC);
         Grain.rub(c, Grain.DUST, l, t, r0, b, 1, 0x3A8A4A18);
@@ -458,6 +459,11 @@ public final class Scene {
                 py = ny;
             }
         }
+    }
+
+    /** The surface of a real road. */
+    public static void asphalt(Canvas c, float l, float t, float r0, float b) {
+        Grain.lay(c, Grain.ASPHALT, l, t, r0, b, 0, 460, 0xAA120C24, 0x55FFFFFF);
     }
 
     /** Ripples of light over water that a game has painted itself. */
@@ -511,12 +517,14 @@ public final class Scene {
         Random r = new Random((long) (l * 7 + b));
         switch (kind) {
             case GRASS:
+                Grain.lay(c, Grain.GRASS, l, t, r0, b, rad, 420 * z, 0x99184A10, 0x77F4FFA0);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 1.6f, z * 1.6f, 0, 0x33104A18);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 0.9f, z * 0.9f, 50, 0x33FFFFA0);
                 Grain.rub(c, Grain.DUST, l, t, r0, b, rad, z * 1.3f, z * 2.2f, 0, 0x33104A18);
                 break;
             case ICE:
             case SNOWY:
+                if (kind == SNOWY) Grain.lay(c, Grain.SNOW, l, t, r0, b, rad, 460 * z, 0x885A86C0, 0x88FFFFFF);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 2.2f, z * 1.2f, -20, 0x445FB4EC);
                 Grain.rub(c, Grain.VEINS, l, t, r0, b, rad, z * 1.5f, z * 1.5f, 0, 0x99FFFFFF);
                 break;
@@ -526,11 +534,13 @@ public final class Scene {
                 break;
             case SAND:
             case DIRT:
+                Grain.lay(c, kind == SAND ? Grain.SAND : Grain.DIRT, l, t, r0, b, rad, 400 * z, 0x99683208, 0x88FFF2C8);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 1.2f, z * 0.9f, 0, 0x55703A10);
                 Grain.rub(c, Grain.DUST, l, t, r0, b, rad, z * 1.2f, z * 1.2f, 0, 0x55502408);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 0.6f, z * 0.5f, 40, 0x33FFE8B8);
                 break;
             default:
+                Grain.lay(c, Grain.STONE, l, t, r0, b, rad, 380 * z, 0x4A100828, 0x30FFFFFF);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, rad, z * 1.4f, z * 1.4f, 0, 0x33100828);
                 Grain.rub(c, Grain.DUST, l, t, r0, b, rad, z * 1, z * 1, 0, 0x2A100828);
         }
@@ -553,7 +563,8 @@ public final class Scene {
         float o = rr(r, 0, 90);
         c.save();
         c.clipRect(l, t, r0, b);
-        Grain.rub(c, Grain.CLOUDS, l - o, t - o, r0, b, 0, 2.6f, 0.1f, 0, 0x66502608);
+        Grain.lay(c, Grain.PLANKS, l - o * 7, t - o * 3, r0, b, 0, 900, 0x88401C06, 0x66FFE8C0);
+        Grain.rub(c, Grain.CLOUDS, l - o, t - o, r0, b, 0, 2.6f, 0.1f, 0, 0x44502608);
         Grain.rub(c, Grain.CLOUDS, l - o, t - o - 30, r0, b, 0, 1.7f, 0.055f, 0, 0x44FFE2B0);
         if (r.nextInt(3) == 0) {
             float x = rr(r, l + 24, r0 - 24), y = (t + b) / 2 + rr(r, -8, 8);
@@ -577,6 +588,8 @@ public final class Scene {
                 int g = dusk ? 0xFF6F8F4A : 0xFF5FB04F;
                 bg(c, w, h, light(g, 0.06f), shade(g, 0.22f));
                 for (int k = 0; k < 26; k++) glow(c, rr(r, 0, w), rr(r, 0, h), rr(r, 60, 150), k % 2 == 0 ? 0x22FFFFFF : 0x22003010);
+                Grain.lay(c, Grain.GRASS, 0, 0, w, h, 0, 420, 0x99143C10, 0x66F4FFA0);
+                if (dusk) Grain.lay(c, Grain.LEAVES, 0, 0, w, h, 0, 520, 0x55401808, 0x66E8A040);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 2.2f, alpha(shade(g, 0.5f), 0.4f));
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 0, 1.3f, 1.3f, 40, alpha(0xFFFFF7A0, 0.16f));
                 grass(c, 0, 0, w, h, 170, g, r);
@@ -600,6 +613,7 @@ public final class Scene {
             case SNOW:
                 bg(c, w, h, 0xFFCFE4FA, 0xFF93B9E6);
                 for (int k = 0; k < 40; k++) glow(c, rr(r, 0, w), rr(r, 0, h), rr(r, 50, 150), k % 2 == 0 ? 0x55FFFFFF : 0x223A6FB0);
+                Grain.lay(c, Grain.SNOW, 0, 0, w, h, 0, 480, 0x774A78B8, 0x88FFFFFF);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 0, 3.4f, 1.6f, 0, 0x3A5F98DE);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 0, 1.6f, 0.8f, 12, 0x77FFFFFF);
                 for (int k = 0; k < 40; k++) arc(c, rr(r, 0, w), rr(r, 0, h), rr(r, 12, 26), 200, 130, 3, 0x66FFFFFF);
@@ -731,7 +745,8 @@ public final class Scene {
             case CAVE:
                 bg(c, w, h, 0xFF4A3A7A, 0xFF1F1642);
                 for (int k = 0; k < 40; k++) glow(c, rr(r, 0, w), rr(r, 0, h), rr(r, 60, 170), k % 2 == 0 ? 0x2A8F6BFF : 0x44100828);
-                Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 1.7f, 0x66140A34);
+                Grain.lay(c, Grain.ROCK, 0, 0, w, h, 0, 620, 0xCC120830, 0x66B0A0FF);
+                Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 1.7f, 0x44140A34);
                 Grain.rub(c, Grain.VEINS, 0, 0, w, h, 1.5f, 0x55120828);
                 Grain.rub(c, Grain.VEINS, 0, 0, w, h, 0, 1.5f, 1.5f, 1, 0x228F7BFF);
                 pebbles(c, 0, 40, w, h, many(70), 0xFF7A68B8, r);
@@ -783,6 +798,7 @@ public final class Scene {
                     gbox(c, x + 6, -20, x + 14, h, 4, 0x66FFA8D0, 0x11FFA8D0);
                     gbox(c, x + 46, -20, x + 58, h, 4, 0x77180420, 0x99180420);
                 }
+                Grain.lay(c, Grain.CARPET, 0, 0, w, h, 0, 260, 0x66200830, 0x33FFC8E8);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 0, 0.4f, 3.5f, 0, 0x44200830);
                 Grain.rub(c, Grain.DUST, 0, 0, w, h, 1.2f, 0x18FFC8E8);
                 for (float x = 0; x < w; x += 26) {
@@ -800,6 +816,7 @@ public final class Scene {
             case JUNGLE:
                 bg(c, w, h, 0xFF2F9A6A, 0xFF10503F);
                 for (int k = 0; k < 30; k++) glow(c, rr(r, 0, w), rr(r, 0, h), rr(r, 70, 170), k % 2 == 0 ? 0x226FE090 : 0x33002018);
+                Grain.lay(c, Grain.LEAVES, 0, 0, w, h, 0, 460, 0x99042A1C, 0x556FE090);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 1.5f, 0x55052A20);
                 for (int k = 0; k < nn(w * h, 520); k++) {
                     // the floor of the forest: small leaves on top of each other
@@ -844,6 +861,7 @@ public final class Scene {
                         dot(c, x + 42 + v * 18, y + 14, 5, v == 1 ? 0xFF7CFFB0 : 0xFFFF7F8F);
                     }
                 }
+                Grain.lay(c, Grain.METAL, 0, 0, w, h, 0, 700, 0x88101838, 0x66C8DCFF);
                 Grain.rub(c, Grain.CLOUDS, 0, 0, w, h, 0, 2, 2, 0, 0x26101838);
                 Grain.rub(c, Grain.VEINS, 0, 0, w, h, 0, 1.2f, 0.7f, 30, 0x14FFFFFF);
                 for (int k = 0; k < 8; k++) glow(c, rr(r, 0, w), rr(r, 0, h), 150, 0x2A7FE8FF);
@@ -897,6 +915,7 @@ public final class Scene {
             case GRASS:
                 for (float x = l; x < r0; x += 92) rect(c, x, t, x + 46, b, 0x12FFFFFF);
                 for (int k = 0; k < 14; k++) glow(c, rr(r, l, r0), rr(r, t, b), rr(r, 50, 120), k % 2 == 0 ? 0x1E1A6A20 : 0x22FFFFB0);
+                Grain.lay(c, Grain.GRASS, l, t, r0, b, 0, 420, 0x88205A14, 0x66FAFFB0);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 2, alpha(shade(base, 0.5f), 0.3f));
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 1.1f, 1.1f, 50, 0x26FFFFA0);
                 grass(c, l + 10, t + 14, r0 - 10, b - 6, 90, base, r);
@@ -950,6 +969,7 @@ public final class Scene {
                     }
                     if (kind == STONE && r.nextInt(6) == 0) for (int e = 0; e < 7; e++) oval(c, x + rr(r, 0, 26), y + z - rr(r, 0, 9), rr(r, 3, 6), 2.6f, e % 2 == 0 ? 0xAA6F9F5A : 0xAA4F7F4A);
                 }
+                Grain.lay(c, Grain.STONE, l, t, r0, b, 0, 420, kind == STONE ? 0x44201838 : 0x1E201838, kind == STONE ? 0x44FFFFFF : 0x33FFFFFF);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 1.1f, 0x2E201838);
                 Grain.rub(c, Grain.DUST, l, t, r0, b, 0.9f, kind == STONE ? 0x22201838 : 0x0A201838);
                 break;
@@ -966,11 +986,12 @@ public final class Scene {
                 }
                 for (float y = t; y < b; y += 5) line(c, l, y, r0, y, 1, 0x1C2A1038);
                 for (float x = l; x < r0; x += 5) line(c, x, t, x, b, 1, 0x14FFFFFF);
-                Grain.rub(c, Grain.DUST, l, t, r0, b, 1.3f, 0x3A2A1038);
+                Grain.lay(c, Grain.CARPET, l, t, r0, b, 0, 300, 0x882A1038, 0x55FFFFFF);
                 for (float y = t + 12; y < b - 12; y += 9) for (int e = 0; e < 2; e++) line(c, e == 0 ? l + 3 : r0 - 3, y, e == 0 ? l + 17 : r0 - 17, y, 3, 0xAAFFF0D8);
                 break;
             case SNOWY:
                 for (int k = 0; k < 30; k++) glow(c, rr(r, l, r0), rr(r, t, b), rr(r, 40, 120), k % 2 == 0 ? 0x66FFFFFF : 0x28A0C4F0);
+                Grain.lay(c, Grain.SNOW, l, t, r0, b, 0, 480, 0x666A9CD8, 0xAAFFFFFF);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 2.8f, 1.5f, 8, 0x4A9CC8F6);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 1.1f, 0.6f, 14, 0x99FFFFFF);
                 for (int k = 0; k < 24; k++) {
@@ -1001,11 +1022,13 @@ public final class Scene {
                     }
                     if (r.nextInt(3) == 0) for (int e = 0; e < 16; e++) line(c, x + 22 + e % 4 * 12 + e / 4 % 2 * 5, y + 26 + e / 4 * 10, x + 28 + e % 4 * 12 + e / 4 % 2 * 5, y + 22 + e / 4 * 10, 2.6f, 0x44FFFFFF);
                 }
+                Grain.lay(c, Grain.METAL, l, t, r0, b, 0, 700, 0x88101838, 0x77E8F0FF);
                 Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 0, 2, 2, 0, 0x26101830);
                 Grain.rub(c, Grain.VEINS, l, t, r0, b, 0, 1.3f, 0.6f, 30, 0x1EFFFFFF);
                 break;
             case DIRT:
-                Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 1.3f, 0x77502A10);
+                Grain.lay(c, Grain.DIRT, l, t, r0, b, 0, 380, 0xBB401C08, 0x88FFE0B0);
+                Grain.rub(c, Grain.CLOUDS, l, t, r0, b, 1.3f, 0x55502A10);
                 Grain.rub(c, Grain.VEINS, l, t, r0, b, 1, 0x55401C08);
                 pebbles(c, l + 8, t + 8, r0 - 8, b - 8, many(60), 0xFFB09070, r);
                 for (int k = 0; k < 120; k++) circ(c, rr(r, l, r0), rr(r, t, b), rr(r, 2, 6), k % 2 == 0 ? 0x44603818 : 0x44FFE0B0);
