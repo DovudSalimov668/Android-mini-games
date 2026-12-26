@@ -30,8 +30,8 @@ final class Live {
             "lion", "koala", "hedgehog", "crocodile", "shark", "unicorn", "elephant", "alien", "fire_fox", "monkey", "pig", "cow", "mouse", "hamster", "chicken", "octopus"};
     static final String[] WEAR = {"hoodie", "tshirt", "bomber", "tracksuit", "armour", "ninja", "space", "tuxedo", "puffer", "overalls", "hawaii", "cyber", "football", "pirate", "hero", "royal"};
     private static final String[] FACE = {"calm", "happy", "angry", "scared", "closed"};
-    /** The camera sees 3.6 units, 1 is the radius of the body; its centre lies 0.36 above that of the body. */
-    private static final float SPAN = 3.6f, RISE = 0.36f;
+    /** The camera sees 4 units, 1 is the radius of the body; its centre lies 0.5 above that of the body. */
+    private static final float SPAN = 4, RISE = 0.5f;
     private static HashMap<String, int[]> places;
 
     private static void index() {
@@ -198,7 +198,7 @@ final class Live {
             boolean helmet = k.hat == 20 || k.hat == 26;
             float z = seat == null || helmet ? 1 : seat[0] / 1000f, up = seat == null || helmet ? 0 : seat[1] / 1000f;
             // wider or narrower round the crown of the head
-            float x0 = 0.5f - (face < 0 ? 0 : 0.045f) / SPAN, y0 = 0.5f - (1.21f - RISE) / SPAN;
+            float x0 = 0.5f - (face < 0 ? 0 : 0.027f) / SPAN, y0 = 0.5f - (1.234f - RISE) / SPAN;
             c.save();
             c.translate(0, -up / SPAN);
             c.scale(z, z, x0, y0);

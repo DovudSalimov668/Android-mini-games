@@ -153,7 +153,7 @@ final class Toon {
     /** The same for square pictures with the centre cx, cy and half the width w. */
     static void pose(Canvas c, Look k, Bitmap back, Bitmap front, float cx, float cy, float w, float x, float y, float r, float lx, float ly, int mood) {
         AT.set(cx - w, cy - w, cx + w, cy + w);
-        pose(c, k, back, front, x, y, r, lx, ly, mood, false, k.hat == 4 ? 1.6f : 0);
+        pose(c, k, back, front, x, y, r, lx, ly, mood, false, k.hat == 4 ? 1.78f : 0);
     }
 
     private static final RectF AT = new RectF();

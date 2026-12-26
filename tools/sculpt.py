@@ -17,7 +17,7 @@ import numpy as np
 from skimage import measure
 
 rng = np.random.default_rng(7)
-CX, CZ, SPAN = 0.0, 0.36, 3.6
+CX, CZ, SPAN = 0.0, 0.5, 4.0
 
 
 def srgb(c):
@@ -351,9 +351,11 @@ def studio(size, samples):
     s.world = w
 
 
-TURN = 27
-HEAD = ((0.0, 0.1, 0.59), (0.745, 0.745, 0.745))
-CLOTHES = ((0.0, 0.0, 0.465), (0.76, 0.74, 1.14))
+# a big head on a small body
+TURN = 20
+HEAD = ((0.0, 0.08, 0.42), (0.98, 0.98, 0.98))
+BODY = ((0.0, 0.0, -0.33), (1.08, 1.12, 0.74))
+CLOTHES = ((0.0, 0.0, 0.014), (0.82, 0.86, 0.84))
 
 
 def place(where, scale, since=0, turn=True):

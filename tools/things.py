@@ -655,8 +655,8 @@ def goggles(n, X, EZ, R, F, y):
 
 
 def moustache(parts, y):
-    z0 = parts[-3].c[2] if False else -0.25
-    f0 = max(y(0, z) for z in (-0.3, -0.24, -0.18)) + 0.04
+    z0 = -0.2
+    f0 = max(y(0, z) for z in (-0.28, -0.22, -0.16)) + 0.04
     for s in (-1, 1):
         N = 16000
         t = S.rng.uniform(0, 1, N)

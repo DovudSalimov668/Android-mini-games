@@ -24,7 +24,7 @@ def ears(kind):
     if kind == 'big':
         return [M((0.86, -0.15, 0.82), (0.47, 0.1, 0.47), k=0.08)], ((0.87, -0.2, 0.82), (0.34, 0.34), 0)
     if kind == 'long':
-        return [M((0.32, -0.12, 1.24), (0.2, 0.13, 0.62), (0, 8, 0), k=0.1)], ((0.325, 0, 1.26), (0.11, 0.48), 8)
+        return [M((0.34, -0.12, 1.2), (0.22, 0.13, 0.58), (0, 8, 0), k=0.1)], ((0.345, 0, 1.22), (0.12, 0.45), 8)
     if kind == 'side':
         return [M((0.98, -0.1, 0.34), (0.34, 0.12, 0.18), (0, 14, 0), k=0.1)], ((0.99, 0, 0.34), (0.22, 0.09), -14)
     if kind == 'monkey':
@@ -38,6 +38,14 @@ def ears(kind):
 
 def base(cran=(0.74, 0.76, 0.7), cheek=0.3, muz=(0.3, 0.42, 0.25), mz=-0.2, mf=0.62, tip=(0.2, 0.3, 0.17), tf=0.5, cz=-0.1, cx=0.4, brow=0.1):
     """Skull, cheeks, muzzle (width, length, height), its tip further in front, chin and brows."""
+    # everything a little rounder and shorter than in nature: that is what makes them cute
+    cran = (cran[0] * 0.45 + 0.47, cran[1], cran[2] * 0.5 + 0.35)
+    cheek, cz, brow = cheek * 0.5 + 0.22, cz - 0.06, 0
+    if muz:
+        muz, mf, mz = (muz[0] * 0.86, muz[1] * 0.78, muz[2] * 0.82), mf + 0.02, mz - 0.06
+        tf *= 0.62
+        if tip:
+            tip = (tip[0] * 0.95, tip[1] * 0.75, tip[2] * 0.95)
     p = [E((0, -0.04, 0.26), cran), E((0, 0.16, -0.24), (0.4, 0.42, 0.26), k=0.22)]
     if cheek:
         p.append(M((cx, 0.12, cz), (cheek, cheek, cheek * 0.9), k=0.22))
@@ -58,7 +66,7 @@ def spot(col, x, z, w, h, a=0, soft=0.25, mirror=True, f=-9):
 
 ANIMALS = {
     'fox': dict(fur=0xE8701C, under=0xFFF3E2, ear='point', eartip=0x2E1A16, inner=0xF8E4D0, iris=0xE09A1C, slit=1, eye=(0.34, 0.2, 0.165), parts=base((0.7, 0.72, 0.64), 0.3, (0.26, 0.5, 0.21), -0.2, 0.66, (0.13, 0.34, 0.12), 0.56), nose='dog',
-                marks=[spot(0xFFF6EA, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFF6EA, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFFF6EA, 0.24, 0.5, 0.1, 0.06, -20), spot(0x5A2A18, 0.2, 0.0, 0.05, 0.2, 38, 0.6)], long=1.25),
+                marks=[spot(0xFFF6EA, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFF6EA, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFFF6EA, 0.24, 0.5, 0.1, 0.06, -20)], long=1.25),
     'cat': dict(fur=0x8B8F9E, under=0xF4F2F0, ear='cat', inner=0xF0A8A8, iris=0x6FCB4A, slit=1, eye=(0.36, 0.2, 0.19), parts=base((0.76, 0.7, 0.66), 0.32, (0.26, 0.28, 0.19), -0.18, 0.66, (0.17, 0.16, 0.13), 0.2), nose='pink', whiskers=1,
                 marks=[spot(0xFAF8F6, 0, -0.34, 0.36, 0.26, 0, 0.3, False)] + [spot(0x3C3F4C, x, 0.72, 0.045, 0.2, a, 0.5) for x, a in ((0.0, 0), (0.15, -8), (0.3, -16))]
                 + [spot(0x3C3F4C, 0.78, z, 0.2, 0.035, a, 0.5) for z, a in ((0.22, 14), (0.05, 2), (-0.12, -12))]),
@@ -108,7 +116,7 @@ ANIMALS = {
     'alien': dict(skin=0x7FD84E, under=0xD6FFBE, iris=0x101418, parts=[E((0, 0, 0.3), (0.96, 0.8, 0.82)), E((0, 0.2, -0.26), (0.5, 0.5, 0.36), k=0.3)], eye=(0.43, 0.16, 0.3), black=1, mouth='smile', wet=1, antennae=1,
                   marks=[spot(0x3E9A34, 0.34, 0.84, 0.09, 0.07), spot(0x3E9A34, 0.0, 0.92, 0.07, 0.05, 0, 0.3, False), spot(0x3E9A34, 0.62, 0.66, 0.07, 0.06)]),
     'fire_fox': dict(fur=0xE8380C, under=0xFFC060, ear='point', eartip=0x3A0A10, inner=0xFF9A2E, iris=0xFFD21A, slit=1, eye=(0.34, 0.2, 0.165), parts=base((0.7, 0.72, 0.64), 0.3, (0.26, 0.5, 0.21), -0.2, 0.66, (0.13, 0.34, 0.12), 0.56), nose='dog', flames=1, long=1.4,
-                     marks=[spot(0xFFC46A, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFC46A, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFF9A1E, 0, 0.7, 0.16, 0.36, 0, 0.6, False), spot(0xFFE070, 0, 0.62, 0.07, 0.22, 0, 0.6, False), spot(0x5A0C12, 0.2, 0.0, 0.05, 0.2, 38, 0.6)]),
+                     marks=[spot(0xFFC46A, 0.62, -0.32, 0.5, 0.34, 28), spot(0xFFC46A, 0, -0.42, 0.42, 0.3, 0, 0.3, False), spot(0xFF9A1E, 0, 0.7, 0.16, 0.36, 0, 0.6, False), spot(0xFFE070, 0, 0.62, 0.07, 0.22, 0, 0.6, False)]),
     'monkey': dict(fur=0x7A4A2A, under=0xF0C49A, ear='monkey', inner=0xEDBE94, iris=0x5A3018, eye=(0.3, 0.22, 0.15), parts=base((0.78, 0.74, 0.72), 0.28, (0.38, 0.36, 0.28), -0.22, 0.62, (0.28, 0.2, 0.2), 0.26), nose='ape', short=1, bald=1,
                    marks=[spot(0xF2C8A0, 0.26, 0.22, 0.27, 0.28, 0, 0.12), spot(0xF2C8A0, 0, -0.22, 0.46, 0.32, 0, 0.12, False)]),
     'pig': dict(skin=0xF79DB2, under=0xFFC4D0, ear='flop', iris=0x3A5A9A, eye=(0.38, 0.24, 0.135), parts=base((0.82, 0.76, 0.7), 0.4, (0.3, 0.44, 0.25), -0.14, 0.64, (0.23, 0.24, 0.18), 0.42), nose='snout', fuzz=0xFFE0E4, marks=[spot(0xF0708E, 0.6, -0.14, 0.18, 0.12, 0, 0.9)]),
@@ -137,6 +145,9 @@ def inside(p, m):
     return k * (p[:, 1] > f)
 
 
+PALE = srgb(0xFF7F8E)
+
+
 def paint(a, p, wild=0.0):
     """Colour of the coat or skin at points on the head."""
     c = np.tile(srgb(a.get('fur', a.get('skin', 0))), (len(p), 1))
@@ -147,7 +158,20 @@ def paint(a, p, wild=0.0):
     for m in (sorted(a['marks'], key=lambda m: -m[3]) if a.get('disc') else a['marks']):
         k = inside(q, m)[:, None] * face[:, None]
         c = c * (1 - k) + m[0] * k
+    if not a.get('black'):
+        x, z = (0.6, -0.17) if 'fur' in a else (0.62, -0.08)
+        k = inside(p, (None, x, z, 0.17, 0.11, 0, 1.3, True, 0))[:, None] * (0.62 if a.get('fur') not in (0x232B40,) else 0.3)
+        c = c * (1 - k) + PALE * k
     return c
+
+
+def eye_of(a, name):
+    ex, ez, er = a.get('eye', (0.35, 0.2, 0.16))
+    if name in ('frog', 'crocodile'):
+        return ex, ez + 0.02, er * 1.12
+    if a.get('black'):
+        return ex, ez, er
+    return ex * 0.75 + 0.145, ez * 0.6 - 0.03, min(0.235, er * 0.62 + 0.115)
 
 
 def head(name, mood='calm'):
@@ -158,7 +182,7 @@ def head(name, mood='calm'):
     skull = a['parts']
     earparts, inner = ears(a.get('ear'))
     parts = skull + earparts
-    ex, ez, er = a.get('eye', (0.35, 0.2, 0.16))
+    ex, ez, er = eye_of(a, name)
     ef = S.front(skull, [ex], [ez])[0] - er * 0.42
     if a.get('black') or name == 'frog' or name == 'crocodile':
         ef += er * 0.1
@@ -214,7 +238,7 @@ def around():
 def eye_place(name):
     """Distance from the middle, depth, height and radius of the eyes."""
     a = ANIMALS[name]
-    ex, ez, er = a.get('eye', (0.35, 0.2, 0.16))
+    ex, ez, er = eye_of(a, name)
     ef = S.front(a['parts'], [ex], [ez])[0] - er * 0.42
     if a.get('black') or name in ('frog', 'crocodile'):
         ef += er * 0.1
@@ -222,7 +246,7 @@ def eye_place(name):
 
 
 # width and height of the head under a hat, compared with the one that the hats were made for
-SEAT = {'frog': (1.0, -0.1), 'crocodile': (0.95, -0.12), 'axolotl': (1.05, -0.22), 'shark': (1.0, -0.02), 'alien': (1.08, 0.16), 'octopus': (1.04, 0.38), 'lion': (1.2, 0.14), 'fire_fox': (0.9, 0.0), 'owl': (0.98, 0.02), 'hedgehog': (1.12, 0.1)}
+SEAT = {'frog': (1.0, -0.1), 'crocodile': (0.95, -0.12), 'axolotl': (1.05, -0.22), 'shark': (1.0, -0.02), 'alien': (1.08, 0.16), 'octopus': (1.04, 0.38), 'lion': (1.08, 0.05), 'fire_fox': (0.9, 0.0), 'owl': (0.98, 0.02), 'hedgehog': (1.12, 0.1)}
 
 
 def seat(name):
@@ -280,13 +304,13 @@ def coat(a, name, whole, skull, earparts, inner, vert, face, eye):
     up = np.tile([0, -0.2, 1.0], (N, 1))
     flow = flow * (1 - on[:, None]) + up * on[:, None]
     # tufts: neighbours lean the same way
-    clump = np.stack([S.noise(root, 13, 21), S.noise(root, 13, 22), S.noise(root, 13, 23)], 1) * 0.34 + np.stack([S.noise(root, 34, 24), S.noise(root, 34, 25), S.noise(root, 34, 26)], 1) * 0.2
-    d = n * 0.42 + flow * 0.85 + clump + S.rng.normal(size=(N, 3)) * 0.1
+    clump = np.stack([S.noise(root, 13, 21), S.noise(root, 13, 22), S.noise(root, 13, 23)], 1) * 0.16 + np.stack([S.noise(root, 34, 24), S.noise(root, 34, 25), S.noise(root, 34, 26)], 1) * 0.12
+    d = n * 0.62 + flow * 0.7 + clump + S.rng.normal(size=(N, 3)) * 0.1
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     side = np.clip((np.abs(x) - 0.35) / 0.5, 0, 1)
     muzzle = np.clip((f - 0.62) / 0.3, 0, 1)
     long = 0.62 if a.get('short') else a.get('long', 1.0)
-    l = (0.085 + 0.12 * side * (z < 0.45) + 0.05 * np.clip(z - 0.5, 0, 1)) * long
+    l = (0.062 + 0.045 * side * (z < 0.45) + 0.02 * np.clip(z - 0.5, 0, 1)) * (0.45 + 0.55 * long)
     l = l * (1 - 0.72 * muzzle) * np.clip((de - er) / 0.25, 0.22, 1)
     l = l * (1 - on * 0.45)
     if a.get('bird'):
@@ -305,7 +329,7 @@ def coat(a, name, whole, skull, earparts, inner, vert, face, eye):
     if name == 'cow' or name == 'unicorn':
         l *= 0.7
     l *= S.rng.uniform(0.72, 1.2, N)
-    tone = 1 + 0.2 * S.rng.normal(size=N) + 0.16 * S.noise(root, 5, 31) + 0.14 * S.noise(root, 24, 32)
+    tone = 1.06 + 0.11 * S.rng.normal(size=N) + 0.07 * S.noise(root, 5, 31) + 0.06 * S.noise(root, 24, 32)
     col = col * np.clip(tone, 0.45, 1.6)[:, None]
     r = np.full(N, 0.0052 if not a.get('bird') else 0.0085) * a.get('coarse', 1.0)
     S.hairs(root, d, l, r, col, S.hair_material(0.3 if a.get('bird') else 0.38))
@@ -338,12 +362,12 @@ def mane(a):
     N = 46000
     t = S.rng.uniform(0, 2 * np.pi, N)
     d = S.rng.uniform(0, 1, N)
-    r = 0.72 + d * 0.22
+    r = 0.74 + d * 0.16
     root = np.stack([np.sin(t) * r, 0.32 - d * 0.75, 0.16 + np.cos(t) * r * 0.95], 1)
     out = np.stack([np.sin(t), np.full(N, 0.05), np.cos(t)], 1)
     lock = np.stack([S.noise(root, 11, 41), S.noise(root, 11, 42), S.noise(root, 11, 43)], 1) * 0.5
     dirs = out + lock + S.rng.normal(size=(N, 3)) * 0.1
-    l = S.rng.uniform(0.4, 0.58, N) * (1 - 0.22 * np.clip(np.cos(t), 0, 1) - 0.45 * np.clip(-np.cos(t), 0, 1))
+    l = S.rng.uniform(0.27, 0.4, N) * (1 - 0.22 * np.clip(np.cos(t), 0, 1) - 0.45 * np.clip(-np.cos(t), 0, 1))
     base_ = srgb(a['mane'])
     c = base_ * (0.7 + 0.6 * S.noise(root, 9, 44)[:, None] * 0.5 + S.rng.uniform(0, 0.6, (N, 1))) + srgb(0xE08A2A) * 0.35 * (1 - d[:, None])
     S.hairs(root, dirs, l, np.full(N, 0.006), c, S.hair_material(), bend=np.tile([0, 0, -0.45], (N, 1)), seg=7)
@@ -352,6 +376,7 @@ def mane(a):
 def eyes(a, ex, ef, ez, er, mood, whole):
     import bpy
     iris = srgb(a['iris'])
+    name_is_wild = a.get('scales')
     m = bpy.data.materials.new('eye')
     m.use_nodes = True
     t = m.node_tree
@@ -364,7 +389,7 @@ def eyes(a, ex, ef, ez, er, mood, whole):
     at.attribute_name = 'col'
     t.links.new(at.outputs['Color'], b.inputs['Base Color'])
     t.links.new(at.outputs['Color'], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 0.05
+    b.inputs['Emission Strength'].default_value = 0.12
     big = mood == 'scared'
     r = er * (1.1 if big else 1)
     seg = 128
@@ -374,10 +399,10 @@ def eyes(a, ex, ef, ez, er, mood, whole):
         p = np.stack([np.sin(v) * np.cos(u), np.cos(v), np.sin(v) * np.sin(u)], -1).reshape(-1, 3)
         ang, th = v.ravel(), u.ravel()
         fib = S.noise(np.stack([np.cos(th) * 9, np.sin(th) * 9, ang * 1.5], 1), 3.2, 5) + 0.6 * S.noise(np.stack([np.cos(th) * 22, np.sin(th) * 22, ang * 2], 1), 3, 6)
-        R, P = 0.86, 0.4 * (0.62 if big else 1.0)
+        R, P = 1.02, 0.66 * (0.62 if big else 1.0)
         c = np.tile(srgb(0xF6F2EC), (len(p), 1))
         k = np.clip(ang / R, 0, 1)
-        ir = iris * (0.55 + 0.75 * np.clip(k - 0.35, 0, 1) * 1.5)[:, None] * (1 + 0.42 * fib)[:, None] + iris * 0.35
+        ir = iris * (0.75 + 0.8 * np.clip(k - 0.35, 0, 1) * 1.5)[:, None] * (1 + 0.42 * fib)[:, None] + iris * 0.35
         low = np.clip(-np.sin(th), 0, 1) * np.clip(k - 0.3, 0, 1)
         ir = ir * (1 + 0.9 * low)[:, None]
         if a.get('black'):
@@ -389,8 +414,8 @@ def eyes(a, ex, ef, ez, er, mood, whole):
             c = c * (1 - q * 0.85)
             slit = a.get('slit', 0)
             pr = ang
-            if slit == 1 and not big:
-                pr = np.sqrt((np.sin(ang) * np.cos(th) / 0.62) ** 2 + (np.sin(ang) * np.sin(th) / 1.18) ** 2)
+            if slit == 1 and name_is_wild and not big:
+                pr = np.sqrt((np.sin(ang) * np.cos(th) / 0.72) ** 2 + (np.sin(ang) * np.sin(th) / 1.18) ** 2)
             elif slit == 2:
                 pr = np.sqrt((np.sin(ang) * np.cos(th) / 1.25) ** 2 + (np.sin(ang) * np.sin(th) / 0.62) ** 2)
             q = np.clip((P - pr) / 0.05, 0, 1)[:, None]
@@ -407,11 +432,12 @@ def eyes(a, ex, ef, ez, er, mood, whole):
         rim = S.material('rim', col=DARK * 0.35, rough=0.35, coat=0.4)
         w = np.linspace(0, 2 * np.pi, 60, endpoint=False)
         ff = ef + r * 0.92 * np.sqrt(np.clip(1 - 0.985 ** 2, 0, 1)) + 0.02
-        S.tube(np.stack([s * ex + np.cos(w) * r * 1.0, np.full(60, ff), ez + np.sin(w) * r * 1.07], 1), er * 0.07, rim, close=True)
+        S.tube(np.stack([s * ex + np.cos(w) * r * 1.0, np.full(60, ff), ez + np.sin(w) * r * 1.07], 1), er * (0.035 + 0.045 * np.clip(np.sin(w), 0, 1)), rim, close=True)
         # a second small light, as in a photograph
         if not (mood in ('happy', 'closed')):
-            g = S.material('spark', col=(1, 1, 1), emit=((1, 1, 1), 1.6))
-            S.ball((s * ex + r * 0.2, ef + r * 0.88, ez + r * 0.42), (r * 0.13, r * 0.05, r * 0.14), g)
+            g = S.material('spark', col=(1, 1, 1), emit=((1, 1, 1), 2.6))
+            S.ball((s * ex + r * 0.3, ef + r * 0.88, ez + r * 0.4), (r * 0.23, r * 0.06, r * 0.25), g)
+            S.ball((s * ex - r * 0.26, ef + r * 0.92, ez - r * 0.38), (r * 0.11, r * 0.04, r * 0.11), g)
         lid(a, s, ex, ef, ez, r, mood, whole)
         if a.get('lashes') or mood in ('happy', 'closed'):
             for k in range(5):
@@ -426,19 +452,19 @@ def eyes(a, ex, ef, ez, er, mood, whole):
 def lid(a, s, ex, ef, ez, r, mood, whole):
     """Lids are shells round the eye; hair grows on them too."""
     shut = mood in ('happy', 'closed')
-    cut = {'angry': 0.18}.get(mood, None)
+    cut = {'angry': 0.42}.get(mood, None)
     if mood == 'calm' and a.get('lid'):
-        cut = 0.95 - a['lid'] * 1.6
+        cut = 0.95 - a['lid'] * 0.9
     if mood in ('calm', 'angry') and cut is None:
-        cut = 0.8
+        cut = 0.88
     if mood == 'scared':
         return
     seg = 40
     u, v = np.meshgrid(np.linspace(-np.pi / 2, np.pi / 2, seg), np.linspace(-np.pi / 2, np.pi / 2, seg))
     p = np.stack([np.cos(v) * np.sin(u), np.cos(v) * np.cos(u), np.sin(v)], -1)
     x, z = p[..., 0], p[..., 2]
-    tilt = (0.62 if mood == 'angry' else 0) * -s
-    line = np.full_like(x, -9.0) if shut else cut + tilt * x * 1.0 + (0.0 if mood == 'angry' else -0.25 * x * x)
+    tilt = (0.5 if mood == 'angry' else 0) * s
+    line = np.full_like(x, -9.0) if shut else cut + tilt * x * 1.0 + (0.0 if mood == 'angry' else -0.3 * x * x - 0.045 * s * x)
     ok = z > line
     f = [(j * seg + i, j * seg + i + 1, (j + 1) * seg + i + 1, (j + 1) * seg + i) for j in range(seg - 1) for i in range(seg - 1) if ok[j, i] and ok[j + 1, i + 1] and ok[j, i + 1] and ok[j + 1, i]]
     if not f:
@@ -462,7 +488,7 @@ def lid(a, s, ex, ef, ez, r, mood, whole):
         g = np.sqrt(np.clip(1 - t * t - e * e, 0.0, 1))
         S.tube(np.stack([s * ex + t * r * 1.07, ef + g * r * 1.04 + 0.02, ez + e * r * 1.1], 1), er_width(r) * np.sqrt(1.05 - t * t), dark)
     else:
-        e = cut + tilt * t + (0.0 if mood == 'angry' else -0.25 * t * t)
+        e = cut + tilt * t + (0.0 if mood == 'angry' else -0.3 * t * t - 0.045 * s * t)
         g = 1 - t * t - e * e
         k = g > 0
         S.tube(np.stack([s * ex + t[k] * r * 1.07, ef + np.sqrt(g[k]) * r * 1.03 + 0.012, ez + e[k] * r * 1.13], 1), er_width(r) * 0.8, dark)
@@ -492,8 +518,8 @@ def nose_and_mouth(a, name, whole, mood):
     nz = None
     if kind in ('dog', 'pink', 'lion', 'pinkball'):
         m = {'dog': wet, 'pink': pink, 'pinkball': pink}.get(kind) or S.material('ln', col=srgb(0x8A3A34), rough=0.3, coat=0.7, bump=('scales', 42, 0.3))
-        w = {'dog': 0.165, 'pink': 0.12, 'lion': 0.19, 'pinkball': 0.12}[kind]
-        nz = -0.03 if kind != 'pinkball' else -0.1
+        w = {'dog': 0.115, 'pink': 0.09, 'lion': 0.13, 'pinkball': 0.1}[kind]
+        nz = -0.12 if kind != 'pinkball' else -0.16
         f = y(0, nz)
         p = [E((0, f, nz), (w, 0.07, w * 0.55), k=0.05), E((0, f + 0.01, nz - w * 0.42), (w * 0.5, 0.06, w * 0.42), k=0.06)]
         if kind == 'pinkball':
@@ -571,15 +597,17 @@ def nose_and_mouth(a, name, whole, mood):
                 S.ball((x0, y(x0, z1) + 0.012, z1 - 0.045), (0.036, 0.03, 0.075), ivory, (180, 0, 0), 20, 0.9)
         return
     z0 = (nz if nz is not None else -0.15)
-    mz = z0 - 0.13
+    mz = z0 - 0.075
     if opened:
         hole(whole, 0, mz - 0.06, 0.2 if mood == 'happy' else 0.12, 0.15 if mood == 'happy' else 0.15, mood == 'happy', 0.1 if 'fur' in a else 0.05)
+    if mood == 'scared':
+        return
     S.tube(np.stack([np.zeros(8), S.front(whole, np.zeros(8), np.linspace(z0 + 0.02, mz, 8)) + 0.03, np.linspace(z0 + 0.02, mz, 8)], 1), 0.013, line)
     for s in (-1, 1):
         t = np.linspace(0, 1, 18)
-        w = 0.25 if name not in ('cow', 'capybara', 'monkey') else 0.3
+        w = 0.2 if name not in ('cow', 'capybara', 'monkey') else 0.25
         x = s * t * w
-        zz = mz + (0.1 * np.sin(t * 3.0) - 0.02 if mood == 'angry' else -0.085 * np.sin(t * np.pi * 0.86) + 0.05 * t)
+        zz = mz + (0.1 * np.sin(t * 3.0) - 0.02 if mood == 'angry' else -0.075 * np.sin(t * np.pi * 0.8) + 0.075 * t * t)
         S.tube(np.stack([x, S.front(whole, x, zz) + 0.03, zz], 1), 0.02 * np.sqrt(1.1 - t * t), line)
     if a.get('teeth'):
         ivory = S.material('tooth', col=srgb(0xFFFDF2), rough=0.25, coat=0.6)
@@ -836,7 +864,7 @@ def limbs(name, rear=''):
                 S.tube(c, r, m)
                 for q in range(6, 48, 5):
                     S.ball(c[q] + [0, r[q] * 0.8, -r[q] * 0.45], (r[q] * 0.42, r[q] * 0.42, r[q] * 0.42), su, seg=16)
-    S.place((0, 0, 0.36), (0.86, 0.86, 0.92), since, turn=not rear)
+    S.place((0, 0, 0.02), (0.82, 0.82, 0.82), since, turn=not rear)
     since = S.mark()
     smooth = S.material('paw', col=paw, rough=0.4 if not furry else 0.7, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=None if furry else ('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
     skin = S.material('arm', col=fur, rough=0.4, sss=0.12, coat=0.3 if a.get('wet') else 0, bump=('scales', 13, 0.4) if a.get('scales') else ('noise', 12, 0.12))
@@ -869,6 +897,6 @@ def limbs(name, rear=''):
         for s in (-1, 1):
             for k in (-1, 0, 1):
                 S.ball((s * (0.22 + k * 0.08), 0.39, -1.2), (0.014, 0.035, 0.014), cl, seg=12)
-    S.place((0, 0, 0), (1, 1, 1), since, turn=not rear)
+    S.place(*S.BODY, since, turn=not rear)
     if rear:
         around()
